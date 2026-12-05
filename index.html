@@ -48,7 +48,7 @@
   .hero h1{font-size:clamp(30px,7.2vw,54px);line-height:1.14;letter-spacing:-1px;font-weight:800;max-width:760px;margin:0 auto 20px}
   .hero .sub{font-size:clamp(17px,3.6vw,21px);color:#cfeeea;max-width:660px;margin:0 auto 28px}
   .hero .sub b{color:#fff}
-  .hero .btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .hero .btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:0}
   .hero .fine{margin-top:18px;font-size:14px;color:#9cd5cf}
 
   /* TRUTH */
@@ -111,6 +111,31 @@
   .card .top .lg{width:54px;height:54px;border-radius:14px}
   footer .brand .lg{width:24px;height:24px;border-radius:6px}
   .final .fin-logo{width:92px;height:92px;border-radius:22px;margin:0 auto 16px}
+
+  .hero-grid{display:grid;gap:34px;align-items:center}
+  @media(min-width:900px){.hero-grid{grid-template-columns:1.15fr .85fr}.hero-text{text-align:left}.hero .sub{margin-left:0}.hero .btns{justify-content:flex-start}}
+  .hero-text{text-align:center}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:0 auto 22px}
+  @media(min-width:900px){.chips{margin-left:0}}
+  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+  .chip .ci{font-size:26px}.chip b{font-size:15px}.chip small{color:#9cd5cf;font-size:12px}
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{width:250px;background:#fff;color:#0f172a;border-radius:34px;border:7px solid #0b1f1d;box-shadow:0 30px 60px rgba(0,0,0,.45);padding:18px 14px 16px;position:relative}
+  .notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:70px;height:6px;border-radius:6px;background:#0b1f1d}
+  .p-head{display:flex;align-items:center;gap:8px;margin:8px 0 10px;font-size:14px}
+  .p-head .lg{width:24px;height:24px;border-radius:7px}
+  .pcard{border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:10px;background:#f8fafc}
+  .pc-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px}
+  .pc-top b{flex:1}
+  .pc-top i{font-style:normal;font-size:10px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 7px;border-radius:999px}
+  .pc-ico{width:20px;height:20px;border-radius:6px;color:#fff;font-weight:900;font-size:11px;display:grid;place-items:center}
+  .pc-ico.g{background:#4285f4}.pc-ico.s{background:#02a092}
+  .bar{height:7px;border-radius:5px;background:#dbe4ea;margin:5px 0}
+  .w90{width:90%}.w80{width:80%}.w70{width:70%}.w60{width:60%}
+  .pc-img{height:62px;border-radius:10px;background:linear-gradient(135deg,#02a092,#7de3d8);margin-top:8px}
+  .pc-img.alt{background:linear-gradient(135deg,#fde047,#fb923c)}
+  .pc-foot{text-align:center;font-weight:800;font-size:13px;color:#047857;background:#d1fae5;border-radius:12px;padding:9px}
+  @media(min-width:900px){.hero .hero-text{text-align:left}.hero .hero-text .sub{margin-left:0;margin-right:0}.hero .hero-text h1{margin-left:0}.hero .hero-text .chips{margin-left:0}.hero .hero-text .btns{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -126,27 +151,30 @@
 
   <!-- HERO -->
   <section class="hero">
-    <div class="wrap">
-      <div class="warn">DON'T LET YOUR COMPETITOR TAKE YOUR BUSINESS</div>
-      <div class="dino logo-big" role="img" aria-label="LocalDino mascot"></div>
-      <h1>Hands-Free <mark>Google &amp; Social Media</mark> Posting Machines.</h1>
-      <p class="sub">Meet <b>Review Dino</b> and <b>Social Dino</b>. They get you found on Google and seen on social media, automatically, so your competitor doesn't get the customers that should be yours. <b>Done for you. You just run your business.</b></p>
-      <div class="btns">
-        <a class="btn hot" href="#products">Show Me The Two Machines ↓</a>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <div class="warn">DON'T LET YOUR COMPETITOR TAKE YOUR BUSINESS</div>
+        <h1>Auto-Post To <mark>Google</mark> And <mark>Social Media.</mark> Hands-Free.</h1>
+        <p class="sub">Two dinos keep your Google profile and your social pages active, so customers find you and pick you. <b>You just run your business.</b></p>
+        <div class="chips">
+          <a class="chip" href="#products"><span class="ci">📍</span><b>Auto Google posts</b><small>Review Dino</small></a>
+          <a class="chip" href="#products"><span class="ci">📱</span><b>Auto social posts</b><small>Social Dino</small></a>
+        </div>
+        <div class="btns">
+          <a class="btn hot" href="#products">Show Me How →</a>
+        </div>
+        <p class="fine">Pick one, or run both.</p>
       </div>
-      <p class="fine">Pick one, or run both.</p>
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="p-head"><span class="lg logo-sm"></span><b>LocalDino</b></div>
+          <div class="pcard"><div class="pc-top"><span class="pc-ico g">G</span><b>Google Business Profile</b><i>✓ Posted</i></div><div class="bar w90"></div><div class="bar w70"></div><div class="pc-img"></div></div>
+          <div class="pcard"><div class="pc-top"><span class="pc-ico s">▶</span><b>Social media</b><i>✓ Posted</i></div><div class="bar w80"></div><div class="bar w60"></div><div class="pc-img alt"></div></div>
+          <div class="pc-foot">✓ Done for you</div>
+        </div>
+      </div>
     </div>
-  </section>
-
-  <!-- THE TRUTH -->
-  <section class="truth wrap">
-    <h2>Customers Find You In Two Places. Miss Either One And They Call Someone Else.</h2>
-    <div class="pain">
-      <div><b>They scroll social media.</b>If your page is empty or stale, they assume you're closed, or not worth the call. You never even know you lost them.</div>
-      <div><b>They search Google.</b>If you're buried on the map or your reviews are thin, they call the business at the top. Even if you're better.</div>
-      <div><b>And doing it all yourself? It never gets done.</b>You're busy running the business. Marketing is the first thing that slides. Your competitors are counting on that.</div>
-    </div>
-    <p class="turn">So we built two machines that <mark>run in the background while you work.</mark></p>
   </section>
 
   <!-- PRODUCTS -->
@@ -192,7 +220,7 @@
   <!-- HOW -->
   <section class="how">
     <div class="wrap">
-      <h2>Setup Is Easier Than Your Morning Coffee Order</h2>
+      <h2>Set Up In Minutes. Then It Runs.</h2>
       <div class="steps">
         <div class="step"><b>1</b><h3>Sign up in minutes</h3><p>Pick the dino you need and create your account. No tech skills required.</p></div>
         <div class="step"><b>2</b><h3>Connect your business</h3><p>Add your business details once, so everything is tailored to you.</p></div>
