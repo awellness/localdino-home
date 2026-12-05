@@ -136,6 +136,41 @@
   .pc-img.alt{background:linear-gradient(135deg,#fde047,#fb923c)}
   .pc-foot{text-align:center;font-weight:800;font-size:13px;color:#047857;background:#d1fae5;border-radius:12px;padding:9px}
   @media(min-width:900px){.hero .hero-text{text-align:left}.hero .hero-text .sub{margin-left:0;margin-right:0}.hero .hero-text h1{margin-left:0}.hero .hero-text .chips{margin-left:0}.hero .hero-text .btns{justify-content:flex-start}}
+
+  /* nicer phone */
+  .phone-wrap .phone{display:none}
+  .ph{position:relative;width:268px;height:548px;border-radius:50px;padding:10px;background:linear-gradient(145deg,#2b3a3a,#0a1413 40%,#1c2a29);box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3b4b4a}
+  .ph-btn{position:absolute;background:#1c2a29;border-radius:3px;width:4px}
+  .ph-btn.b1{left:-3px;top:96px;height:26px}.ph-btn.b2{left:-3px;top:140px;height:46px}.ph-btn.b3{left:-3px;top:196px;height:46px}.ph-btn.pwr{right:-3px;top:150px;height:70px}
+  .ph-screen{position:relative;height:100%;border-radius:40px;background:#f1f5f9;overflow:hidden;padding:0 12px;color:#0f172a}
+  .ph-screen:after{content:"";position:absolute;inset:0;border-radius:40px;background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 32%);pointer-events:none}
+  .ph-island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:78px;height:22px;border-radius:14px;background:#05100f;z-index:3}
+  .ph-status{display:flex;justify-content:space-between;padding:14px 8px 0;font-size:12px;font-weight:700;height:40px}
+  .ph-app{display:flex;align-items:center;gap:8px;padding:6px 2px 10px}
+  .ph-app .lg{width:26px;height:26px;border-radius:8px}
+  .ph-app b{font-size:15px;flex:1}
+  .ph-app em{font-style:normal;font-size:10px;font-weight:800;color:#047857;background:#d1fae5;padding:3px 8px;border-radius:999px}
+  .ph-post{background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  .ph-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
+  .av.a1{background:#e8eef7}.av.a2{background:#02a092;font-size:11px}
+  .ph-who{flex:1;min-width:0;text-align:left}
+  .ph-who b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ph-who small{font-size:10px;color:#64748b}
+  .ph-row i{font-style:normal;font-size:11px;font-weight:900;color:#047857;background:#d1fae5;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .ph-img{height:76px;border-radius:11px}
+  .ph-img.i1{background:linear-gradient(135deg,#0b5b55,#02a092 55%,#7de3d8)}
+  .ph-img.i2{background:linear-gradient(135deg,#f59e0b,#fde047 60%,#fef9c3)}
+  .ph-cap{padding-top:8px}.ph-cap span{display:block;height:6px;border-radius:4px;background:#dbe4ea;margin:5px 0}
+  .w50{width:50%}
+  .ph-done{margin-top:2px;text-align:center;font-weight:800;font-size:13px;color:#047857;background:#d1fae5;border-radius:14px;padding:10px}
+  .ph-home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:96px;height:4px;border-radius:4px;background:#0f172a;opacity:.85}
+  .works{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:16px;font-size:13px;color:#9cd5cf}
+  .works b{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:4px 11px;font-size:12px}
+  @media(min-width:900px){.works{justify-content:flex-start}}
+  /* no overlapping highlight lines (Windows fonts) */
+  .hero h1{line-height:1.3}
+  mark{padding:0 .2em}
 </style>
 </head>
 <body>
@@ -164,14 +199,28 @@
           <a class="btn hot" href="#products">Show Me How →</a>
         </div>
         <p class="fine">Pick one, or run both.</p>
+        <div class="works"><span>Works with</span><b>Google</b><b>Facebook</b><b>Instagram</b><b>TikTok</b></div>
       </div>
       <div class="phone-wrap" aria-hidden="true">
-        <div class="phone">
-          <div class="notch"></div>
-          <div class="p-head"><span class="lg logo-sm"></span><b>LocalDino</b></div>
-          <div class="pcard"><div class="pc-top"><span class="pc-ico g">G</span><b>Google Business Profile</b><i>✓ Posted</i></div><div class="bar w90"></div><div class="bar w70"></div><div class="pc-img"></div></div>
-          <div class="pcard"><div class="pc-top"><span class="pc-ico s">▶</span><b>Social media</b><i>✓ Posted</i></div><div class="bar w80"></div><div class="bar w60"></div><div class="pc-img alt"></div></div>
-          <div class="pc-foot">✓ Done for you</div>
+        <div class="ph">
+          <span class="ph-btn b1"></span><span class="ph-btn b2"></span><span class="ph-btn b3"></span><span class="ph-btn pwr"></span>
+          <div class="ph-screen">
+            <div class="ph-island"></div>
+            <div class="ph-status"><span>9:41</span><span>●●●</span></div>
+            <div class="ph-app"><span class="lg logo-sm"></span><b>LocalDino</b><em>Autopilot</em></div>
+            <div class="ph-post">
+              <div class="ph-row"><span class="av a1">📍</span><div class="ph-who"><b>Google Business Profile</b><small>Posted just now</small></div><i>✓</i></div>
+              <div class="ph-img i1"></div>
+              <div class="ph-cap"><span class="w90"></span><span class="w60"></span></div>
+            </div>
+            <div class="ph-post">
+              <div class="ph-row"><span class="av a2">▶</span><div class="ph-who"><b>Social media</b><small>Posted just now</small></div><i>✓</i></div>
+              <div class="ph-img i2"></div>
+              <div class="ph-cap"><span class="w80"></span><span class="w50"></span></div>
+            </div>
+            <div class="ph-done">✓ Done for you</div>
+            <div class="ph-home"></div>
+          </div>
         </div>
       </div>
     </div>
