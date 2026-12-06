@@ -1,0 +1,53 @@
+/* Shared styles for localdino.com Privacy Policy and Terms pages.
+   EASY SWAPS: brand colors are the variables below. */
+:root{--g:#059669;--gm:#10b981;--gt:#0e7490;--gd:#064e3b;--ink:#0f172a;--muted:#475569;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--g)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+header{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:20}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo img{width:38px;height:38px;border-radius:10px}
+.logo em{font-style:normal;font-weight:800;font-size:1.15rem}.logo em b{color:var(--g)}
+.topnav{display:flex;gap:10px}
+.topnav a{text-decoration:none;font-weight:600;font-size:.9rem;border:1px solid var(--line);border-radius:12px;padding:.45rem .9rem;color:var(--ink);background:#fff}
+.topnav a.pri{background:var(--g);border-color:var(--g);color:#fff}
+@media(max-width:560px){.topnav a:not(.pri){display:none}}
+
+.legal-hero{background:radial-gradient(900px 400px at 85% 0%,#d1fae5 0%,rgba(209,250,229,0) 60%),linear-gradient(180deg,#f0fdf8 0%,#fff 100%);border-bottom:1px solid var(--line);padding:48px 0 32px}
+.legal-hero h1{font-size:clamp(1.9rem,4vw,2.6rem);letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+.legal-hero p{color:var(--muted)}
+
+.legal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:40px 20px 80px;align-items:start}
+@media(max-width:860px){.legal{grid-template-columns:1fr;gap:0;padding-top:28px}.toc{display:none}}
+.toc{position:sticky;top:88px;font-size:.9rem}
+.toc b{display:block;margin-bottom:8px;font-size:.8rem;color:#64748b}
+.toc a{display:block;color:#334155;text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--gd);border-left-color:var(--gm)}
+
+.doc{max-width:720px;font-size:1rem;line-height:1.7;color:#1e293b}
+.doc h2{font-size:1.25rem;margin:36px 0 10px;scroll-margin-top:90px}
+.doc h3{font-size:1.02rem;margin:20px 0 6px}
+.doc p,.doc li{color:#334155}
+.doc p{margin:0 0 12px}
+.doc ul{padding-left:22px;margin:0 0 12px}
+.doc li{margin:4px 0}
+.summary{background:#f0fdf8;border:1px solid #d1fae5;border-radius:14px;padding:18px 20px;margin-bottom:28px}
+.summary b{color:var(--gd)}
+.summary ul{margin:8px 0 0}
+.note{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.95rem;margin:12px 0}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px 16px;font-size:.95rem;margin:12px 0}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
+@media(max-width:560px){.products{grid-template-columns:1fr}}
+.products div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.products b{display:block;color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center}
+footer .brand{display:flex;align-items:center;gap:8px}
+footer .brand img{width:24px;height:24px;border-radius:6px}
+footer nav{display:flex;gap:18px}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--g)}
