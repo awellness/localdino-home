@@ -198,7 +198,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;min-h
 .works{color:#64748b}.works b{background:#fff;border:1px solid #e2e8f0;color:#0f172a}
 .stage{position:relative;display:grid;place-items:center;min-height:560px}
 .stage:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:linear-gradient(135deg,var(--gm),var(--gt));opacity:.14}
-.stage .ph{position:relative}
+.stage .ph{position:relative;z-index:2}
 .products{padding-top:72px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06)}
 .card .badge{background:#d1fae5;color:var(--gd);border:0;box-shadow:none}
@@ -228,6 +228,58 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
 .works b.wl.tt{background:#000;border-color:#000;padding:6px 12px}
 .works b.wl.tt img{width:auto;height:15px;border-radius:0}
 .tmnote{margin:0;padding:10px 0 0;font-size:.75rem;color:#94a3b8;text-align:center}
+/* ===== hero polish (Dec 2026) ===== */
+.chips{gap:14px}
+.hero{overflow-x:clip}
+.chip{flex-direction:row;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:18px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.chip:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,185,129,.18)}
+.chip .ci{width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:22px;border-radius:12px;background:linear-gradient(135deg,#d1fae5,#ccfbf1)}
+.chip .ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chip b{font-size:15px;line-height:1.2}.chip small{color:var(--g);font-weight:600}
+.btn.hot{padding:.95rem 1.6rem;font-size:1.02rem;box-shadow:0 10px 24px rgba(5,150,105,.28)}
+.proofrow span{font-weight:500}
+.works b{display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:6px 12px}
+
+.stage:before{width:460px;height:460px;opacity:.18;filter:blur(2px)}
+.stage:after{content:"";position:absolute;z-index:0;width:300px;height:300px;border-radius:50%;border:1px dashed rgba(5,150,105,.35);pointer-events:none}
+.ph-screen{background:linear-gradient(180deg,#f8fafc,#eef2f7)}
+.ph-post{padding:9px;margin-bottom:9px;border:1px solid #edf1f5}
+.ph-row{margin-bottom:7px}
+.av.a1{background:#fff;border:1px solid #e2e8f0}.av img{width:16px;height:16px}
+.ph-img{position:relative;height:70px;padding:9px 10px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;text-align:left}
+.ph-img.i1{background:radial-gradient(120px 80px at 85% 15%,rgba(255,255,255,.35),transparent 70%),linear-gradient(135deg,#064e3b,#059669 55%,#34d399)}
+.ph-img.i2{height:74px;background:radial-gradient(140px 90px at 20% 10%,rgba(255,255,255,.4),transparent 70%),linear-gradient(135deg,#7c3aed,#db2777 55%,#f59e0b)}
+.ph-img strong{color:#fff;font-size:13px;line-height:1.2;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.ph-img .tag{position:absolute;top:8px;left:9px;background:rgba(255,255,255,.92);color:#065f46;font-size:9px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 7px;border-radius:999px}
+.ph-img .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-70%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:#db2777;display:grid;place-items:center;font-size:13px;padding-left:2px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ph-txt{margin:6px 1px 5px;font-size:11px;line-height:1.35;color:#334155;text-align:left}
+.ph-cta{display:flex;gap:6px}
+.ph-cta span{flex:1;text-align:center;font-size:11px;font-weight:700;padding:6px 0;border-radius:9px;background:#ecfdf5;color:#047857}
+.ph-cta span:first-child{background:#059669;color:#fff}
+.ph-note{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #fde68a;border-radius:12px;padding:7px 9px;margin-bottom:8px;font-size:11px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.ph-note .stars{color:#f59e0b;font-size:10px;letter-spacing:-1px}
+.ph-note b{flex:1;font-size:11px;text-align:left}
+.ph-note em{font-style:normal;font-size:9px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 7px;border-radius:999px}
+.ph-plats{display:flex;gap:5px;margin-top:7px}
+.ph-plats span{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;padding:3px 7px 3px 3px;border-radius:999px}
+.ph-plats img{width:13px;height:13px;border-radius:4px;display:block}
+.ph-plats img.fb{background:#1877f2;border-radius:50%}
+.ph-plats span.tt{background:#000;border-color:#000;padding:3px 7px}
+.ph-plats span.tt img{width:auto;height:10px;border-radius:0}
+.float i.lg-g{background:#fff;border:1px solid #e2e8f0}
+.ph-done{padding:8px;font-size:12px}
+
+@media(max-width:520px){.chip{flex-direction:column;text-align:center;padding:14px 10px;gap:8px}.chip .ct{align-items:center}.proofrow{justify-content:center}}
+/* floating badges beside the phone (desktop) */
+.float{display:none}
+@media(min-width:900px){
+  .float{display:flex;align-items:center;gap:8px;position:absolute;z-index:4;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:9px 13px;font-size:13px;font-weight:700;color:#0f172a;box-shadow:0 12px 30px rgba(15,23,42,.12);animation:bob 5s ease-in-out infinite}
+  .float i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#d1fae5;font-size:14px}
+  .float.f1{top:70px;left:-90px}
+  .float.f2{bottom:150px;right:-80px;animation-delay:-2.5s}
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
 </style>
 </head>
 <body>
@@ -249,8 +301,8 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
         <h1>Auto-post to Google and social media.<br><span class="grad2">Hands-free.</span></h1>
         <p class="sub">Two dinos keep your Google profile and your social pages active, so customers find you and pick you. <b>You just run your business.</b></p>
         <div class="chips">
-          <a class="chip" href="#products"><span class="ci">📍</span><b>Auto Google posts</b><small>Review Dino</small></a>
-          <a class="chip" href="#products"><span class="ci">📱</span><b>Auto social posts</b><small>Social Dino</small></a>
+          <a class="chip" href="#products"><span class="ci">📍</span><span class="ct"><b>Auto Google posts</b><small>Review Dino →</small></span></a>
+          <a class="chip" href="#products"><span class="ci">📱</span><span class="ct"><b>Auto social posts</b><small>Social Dino →</small></span></a>
         </div>
         <div class="btns">
           <a class="btn hot" href="#products">Show me how</a>
@@ -264,6 +316,8 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
         <div class="works"><span>Works with</span><b class="wl"><img class="gg" src="assets/logos/google.png" alt="" width="20" height="20">Google</b><b class="wl"><img class="fb" src="assets/logos/facebook.png" alt="" width="20" height="20">Facebook</b><b class="wl"><img src="assets/logos/instagram.png" alt="" width="20" height="20">Instagram</b><b class="wl tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok" height="16"></b></div>
       </div>
       <div class="phone-wrap" aria-hidden="true"><div class="stage">
+        <div class="float f1"><i class="lg-g"><img src="assets/logos/google.png" alt="" width="16" height="16"></i>Posted to Google</div>
+        <div class="float f2"><i>💬</i>Review reply sent</div>
         <div class="ph">
           <span class="ph-btn b1"></span><span class="ph-btn b2"></span><span class="ph-btn b3"></span><span class="ph-btn pwr"></span>
           <div class="ph-screen">
@@ -271,16 +325,17 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
             <div class="ph-status"><span>9:41</span><span>●●●</span></div>
             <div class="ph-app"><span class="lg logo-sm"></span><b>LocalDino</b><em>Autopilot</em></div>
             <div class="ph-post">
-              <div class="ph-row"><span class="av a1">📍</span><div class="ph-who"><b>Google Business Profile</b><small>Posted just now</small></div><i>✓</i></div>
-              <div class="ph-img i1"></div>
-              <div class="ph-cap"><span class="w90"></span><span class="w60"></span></div>
+              <div class="ph-row"><span class="av a1"><img src="assets/logos/google.png" alt="" width="16" height="16"></span><div class="ph-who"><b>Google Business Profile</b><small>Update · just now</small></div><i>✓</i></div>
+              <div class="ph-img i1"><span class="tag">New this week</span><strong>Same-day appointments</strong></div>
+              <p class="ph-txt">Now booking same-day visits. Tap to call or book online.</p>
+              <div class="ph-cta"><span>Call now</span><span>Book</span></div>
             </div>
+            <div class="ph-note"><span class="stars">★★★★★</span><b>New review</b><em>Reply sent</em></div>
             <div class="ph-post">
-              <div class="ph-row"><span class="av a2">▶</span><div class="ph-who"><b>Social media</b><small>Posted just now</small></div><i>✓</i></div>
-              <div class="ph-img i2"></div>
-              <div class="ph-cap"><span class="w80"></span><span class="w50"></span></div>
+              <div class="ph-row"><span class="av a2" data-logo="social">▶</span><div class="ph-who"><b>Social media</b><small>Video · just now</small></div><i>✓</i></div>
+              <div class="ph-img i2"><span class="play">▶</span><strong>3 quick tips from our team</strong></div>
+              <div class="ph-plats"><span><img class="fb" src="assets/logos/facebook.png" alt="">Facebook</span><span><img src="assets/logos/instagram.png" alt="">Instagram</span><span class="tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok"></span></div>
             </div>
-            <div class="ph-done">✓ Done for you</div>
             <div class="ph-home"></div>
           </div>
         </div>
