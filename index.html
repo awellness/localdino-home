@@ -212,6 +212,22 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;min-h
 .final .ps{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
 footer{background:#fff;border-top:1px solid #e2e8f0;color:#475569}
 footer a{color:#475569}footer a:hover{color:var(--g)}
+
+/* setup + rank strip */
+.rankbar{display:flex;align-items:center;gap:14px;margin-top:22px;padding:14px 18px;background:#fff;border:1px solid #d1fae5;border-radius:16px;box-shadow:0 6px 22px rgba(5,150,105,.08);max-width:560px}
+.rankbar .rb-time{text-align:center;min-width:96px}
+.rankbar .rb-time b{display:block;white-space:nowrap;font-size:1.25rem;line-height:1.1;color:#047857;font-weight:800}
+.rankbar .rb-time small,.rankbar .rb-up small{display:block;color:#64748b;font-size:.8rem;margin-top:2px}
+.rankbar svg{flex:0 0 74px;width:74px;height:46px}
+.rankbar .rb-up b{display:block;font-size:1rem;line-height:1.25;color:#0f172a;font-weight:800}
+@media(max-width:560px){.rankbar{gap:10px;padding:12px 14px}.rankbar .rb-time{min-width:76px}.rankbar svg{flex-basis:56px;width:56px}}
+.works b.wl{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 6px}
+.works b.wl img{width:20px;height:20px;border-radius:6px;display:block}
+.works b.wl img.fb{background:#1877f2}
+.works b.wl img.gg{border-radius:0;object-fit:contain;padding:1px}
+.works b.wl.tt{background:#000;border-color:#000;padding:6px 12px}
+.works b.wl.tt img{width:auto;height:15px;border-radius:0}
+.tmnote{margin:0;padding:10px 0 0;font-size:.75rem;color:#94a3b8;text-align:center}
 </style>
 </head>
 <body>
@@ -239,8 +255,13 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
         <div class="btns">
           <a class="btn hot" href="#products">Show me how</a>
         </div>
+        <div class="rankbar">
+          <div class="rb-time"><b>5–10 min</b><small>to set up</small></div>
+          <svg viewBox="0 0 74 46" fill="none" aria-hidden="true"><path d="M4 40 L22 28 L36 33 L54 12" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 10 L58 8 L56 24" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="rb-up"><b>Then Dino goes to work to help you rank higher</b><small>Posts, reviews and map position, on autopilot</small></div>
+        </div>
         <div class="proofrow"><span>✓ No contracts</span><span>✓ Free during the beta</span><span>✓ Pick one, or run both</span></div>
-        <div class="works"><span>Works with</span><b>Google</b><b>Facebook</b><b>Instagram</b><b>TikTok</b></div>
+        <div class="works"><span>Works with</span><b class="wl"><img class="gg" src="assets/logos/google.png" alt="" width="20" height="20">Google</b><b class="wl"><img class="fb" src="assets/logos/facebook.png" alt="" width="20" height="20">Facebook</b><b class="wl"><img src="assets/logos/instagram.png" alt="" width="20" height="20">Instagram</b><b class="wl tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok" height="16"></b></div>
       </div>
       <div class="phone-wrap" aria-hidden="true"><div class="stage">
         <div class="ph">
@@ -344,6 +365,7 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
       <a href="mailto:support@localdino.com">Contact</a>
     </nav>
   </div>
+<p class="tmnote">Google, Facebook, Instagram and TikTok are trademarks of their respective owners. LocalDino is not affiliated with or endorsed by them.</p>
 </footer>
 
 </body>
