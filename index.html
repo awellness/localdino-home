@@ -290,6 +290,34 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
 .card .pl.tt{background:#000;border-color:#000;padding:7px 12px}
 .card .pl.tt img{width:auto;height:16px;border-radius:0}
 @media(max-width:480px){.card .pl-lbl{display:none}.card .plats{gap:6px}}
+
+/* two dinos (Dec 6) */
+.pick-lbl{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#047857;margin:4px 0 10px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:0 auto 18px}
+.pk{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;text-decoration:none;color:#0f172a;text-align:left;box-shadow:0 2px 10px rgba(15,23,42,.05);transition:transform .15s,box-shadow .15s,border-color .15s}
+.pk>img{width:56px;height:56px;border-radius:14px;flex:none}
+.pk-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.pk-t b{font-size:1.02rem;line-height:1.15}
+.pk-t small{display:flex;align-items:center;gap:5px;font-size:.8rem;color:#475569;line-height:1.25}
+.pk-t small img{width:14px;height:14px;flex:none}
+.pk i{font-style:normal;font-weight:800;color:#94a3b8;transition:transform .15s}
+.pk.rd:hover{border-color:#60a5fa;box-shadow:0 10px 26px rgba(37,99,235,.16);transform:translateY(-2px)}
+.pk.sd:hover{border-color:#f472b6;box-shadow:0 10px 26px rgba(219,39,119,.16);transform:translateY(-2px)}
+.pk:hover i{transform:translateX(3px);color:#0f172a}
+@media(min-width:900px){.pick{margin-left:0}}
+@media(max-width:520px){.pk-t small img{display:none}.pick{gap:10px}.pk{flex-direction:column;text-align:center;padding:14px 10px;gap:8px}.pk-t{align-items:center}.pk-t small{justify-content:center;text-align:center}.pk i{display:none}}
+.card .top img.dino{width:54px;height:54px;border-radius:14px;flex:none}
+.card.rd{border-top:4px solid #2563eb}.card.sd{border-top:4px solid #db2777}
+.card.rd .badge{background:#dbeafe;color:#1e40af}.card.sd .badge{background:#fce7f3;color:#9d174d}
+.card .rankbar{margin:auto 0 18px;max-width:none}
+.card .sdbar{border-color:#fce7f3}.card .sdbar .rb-time b{color:#be185d}
+.av.a2 img{width:28px;height:28px;border-radius:50%;display:block}
+.av.a2{background:none;overflow:hidden}
+.hero h1 .grad2{background:linear-gradient(90deg,#7c3aed,#db2777 60%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .g-rd{background:linear-gradient(90deg,#1d4ed8,#0891b2 60%,#059669);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1{font-size:clamp(2.1rem,4.2vw,3.2rem)}.hero h1 span{white-space:nowrap}
+@media(max-width:400px){.hero h1{font-size:1.9rem}}
+.card.rd,.card.sd{border-left-color:#e2e8f0;border-right-color:#e2e8f0;border-bottom-color:#e2e8f0}
 </style>
 </head>
 <body>
@@ -297,7 +325,7 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
 <header>
   <div class="wrap">
     <a class="logo" href="/"><span class="lg logo-sm" role="img" aria-label="LocalDino logo"></span><em>Local<b>Dino</b></em></a>
-    <nav class="topnav"><a href="#products">Our machines</a><a href="#how">How it works</a><a href="https://review.localdino.com/#login" class="lg-in">Log in</a><a class="nav-cta" href="#products">Get started</a></nav>
+    <nav class="topnav"><a href="#products">Products</a><a href="#how">How it works</a><a href="https://review.localdino.com/#login" class="lg-in">Log in</a><a class="nav-cta" href="#products">Get started</a></nav>
   </div>
 </header>
 
@@ -308,21 +336,14 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
     <div class="wrap hero-grid">
       <div class="hero-text">
         <div class="warn">🔥 Don't let your competitor take your business</div>
-        <h1>Auto-post to Google and social media.<br><span class="grad2">Hands-free.</span></h1>
-        <p class="sub">Two dinos keep your Google profile and your social pages active, so customers find you and pick you. <b>You just run your business.</b></p>
-        <div class="chips">
-          <a class="chip" href="#products"><span class="ci">📍</span><span class="ct"><b>Auto Google posts</b><small>Review Dino →</small></span></a>
-          <a class="chip" href="#products"><span class="ci">📱</span><span class="ct"><b>Auto social posts</b><small>Social Dino →</small></span></a>
+        <h1><span class="g-rd">Get found on Google.</span><br><span class="grad2">Get seen on social.</span></h1>
+        <p class="sub">Two dinos that keep your business showing up, so customers find you and pick you. Pick one, or run both. <b>You just run your business.</b></p>
+        <div class="pick-lbl">Pick your dino</div>
+        <div class="pick">
+          <a class="pk rd" href="#review-dino"><img src="assets/dinos/review-dino-96.png" alt="" width="56" height="56"><span class="pk-t"><b>Review Dino</b><small><img src="assets/logos/google.png" alt="" width="14" height="14">Rank higher on Google</small></span><i>→</i></a>
+          <a class="pk sd" href="#social-dino"><img src="assets/dinos/social-dino-96.png" alt="" width="56" height="56"><span class="pk-t"><b>Social Dino</b><small>Social media on autopilot</small></span><i>→</i></a>
         </div>
-        <div class="btns">
-          <a class="btn hot" href="#products">Show me how</a>
-        </div>
-        <div class="rankbar">
-          <div class="rb-time"><b>5–10 min</b><small>to set up</small></div>
-          <svg viewBox="0 0 74 46" fill="none" aria-hidden="true"><path d="M4 40 L22 28 L36 33 L54 12" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 10 L58 8 L56 24" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div class="rb-up"><b>Then Dino goes to work to help you rank higher</b><small>Posts, reviews and map position, on autopilot</small></div>
-        </div>
-        <div class="proofrow"><span>✓ No contracts</span><span>✓ Free during the beta</span><span>✓ Pick one, or run both</span></div>
+        <div class="proofrow"><span>✓ No contracts</span><span>✓ Free during the beta</span><span>✓ Set up in 5–10 min</span></div>
         <div class="works"><span>Works with</span><b class="wl"><img class="gg" src="assets/logos/google.png" alt="" width="20" height="20">Google</b><b class="wl"><img class="fb" src="assets/logos/facebook.png" alt="" width="20" height="20">Facebook</b><b class="wl"><img src="assets/logos/instagram.png" alt="" width="20" height="20">Instagram</b><b class="wl tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok" height="16"></b></div>
       </div>
       <div class="phone-wrap" aria-hidden="true"><div class="stage">
@@ -342,7 +363,7 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
             </div>
             <div class="ph-note"><span class="stars">★★★★★</span><b>New review</b><em>Reply sent</em></div>
             <div class="ph-post">
-              <div class="ph-row"><span class="av a2" data-logo="social">▶</span><div class="ph-who"><b>Social media</b><small>Video · just now</small></div><i>✓</i></div>
+              <div class="ph-row"><span class="av a2"><img src="assets/dinos/social-dino-96.png" alt="" width="28" height="28"></span><div class="ph-who"><b>Social media</b><small>Video · just now</small></div><i>✓</i></div>
               <div class="ph-img i2"><span class="play">▶</span><strong>3 quick tips from our team</strong></div>
               <div class="ph-plats"><span><img class="fb" src="assets/logos/facebook.png" alt="">Facebook</span><span><img src="assets/logos/instagram.png" alt="">Instagram</span><span class="tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok"></span></div>
             </div>
@@ -357,38 +378,49 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
   <section class="products wrap" id="products">
     <div class="grid">
 
-      <!-- SOCIAL DINO -->
-      <article class="card review">
-        <span class="badge">MACHINE #1 · GET SEEN</span>
-        <div class="top"><span class="lg logo-sm" role="img" aria-label="Social Dino"></span><h3>Social Dino</h3></div>
-        <div class="plats"><span class="pl-lbl">Posts to</span><span class="pl"><img class="fb" src="assets/logos/facebook.png" alt="" width="18" height="18">Facebook</span><span class="pl"><img src="assets/logos/instagram.png" alt="" width="18" height="18">Instagram</span><span class="pl tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok" height="14"></span></div>
-        <div class="hook">Your Social Media, Done For You. Videos And Posts Go Out On Autopilot.</div>
-        <p class="lead">Stop wondering what to post. Social Dino creates your videos and posts and publishes them automatically, so customers keep seeing you everywhere they scroll.</p>
+      <!-- REVIEW DINO -->
+      <article class="card review rd" id="review-dino">
+        <span class="badge">MACHINE #1 · GET FOUND</span>
+        <div class="top"><img class="dino" src="assets/dinos/review-dino-192.png" alt="Review Dino" width="54" height="54"><h3>Review Dino</h3></div>
+        <div class="plats"><span class="pl-lbl">Works on</span><span class="pl"><img src="assets/logos/google.png" alt="" width="18" height="18">Google Business Profile</span></div>
+        <div class="hook">Rank higher on Google Maps.</div>
+        <p class="lead">When someone searches "near me", be the business they see and call. Review Dino keeps your Google profile active, brings in 5-star reviews, and shows you exactly where you rank.</p>
         <ul>
-          <li>Videos and posts created for your business</li>
-          <li>Auto-posted on a schedule, with no daily effort</li>
-          <li>Stay consistent, so you stay top of mind</li>
+          <li>Auto Google posts that keep your profile fresh</li>
+          <li>A review link and QR code, plus AI that helps customers write reviews and helps you reply</li>
+          <li>A rank heat map: see where you show up on the map, and where you don't</li>
         </ul>
+        <div class="rankbar">
+          <div class="rb-time"><b>5–10 min</b><small>to set up</small></div>
+          <svg viewBox="0 0 74 46" fill="none" aria-hidden="true"><path d="M4 40 L22 28 L36 33 L54 12" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 10 L58 8 L56 24" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="rb-up"><b>Then Dino goes to work to help you rank higher</b><small>Posts, reviews and map position, on autopilot</small></div>
+        </div>
         <div class="btns">
-          <a class="btn teal" href="https://social.localdino.com">Put My Social On Autopilot →</a>
+          <a class="btn teal" href="https://review.localdino.com">Start with Review Dino →</a>
+          <a class="btn ghost" href="https://review.localdino.com/upgrade.html">See plans &amp; pricing</a>
         </div>
       </article>
 
-      <!-- REVIEW DINO -->
-      <article class="card review">
-        <span class="badge">MACHINE #2 · GET FOUND</span>
-        <div class="top"><span class="lg logo-sm" role="img" aria-label="Review Dino"></span><h3>Review Dino</h3></div>
-        <div class="plats"><span class="pl-lbl">Works on</span><span class="pl"><img src="assets/logos/google.png" alt="" width="18" height="18">Google Business Profile</span></div>
-        <div class="hook">Your AI Google Business Profile Ranking Machine.</div>
-        <p class="lead">When someone searches "near me", you want to be the one they see and the one they call. Review Dino helps you earn the 5-star reviews and shows you exactly where you rank.</p>
+      <!-- SOCIAL DINO -->
+      <article class="card review sd" id="social-dino">
+        <span class="badge">MACHINE #2 · GET SEEN</span>
+        <div class="top"><img class="dino" src="assets/dinos/social-dino-192.png" alt="Social Dino" width="54" height="54"><h3>Social Dino</h3></div>
+        <div class="plats"><span class="pl-lbl">Posts to</span><span class="pl"><img class="fb" src="assets/logos/facebook.png" alt="" width="18" height="18">Facebook</span><span class="pl"><img src="assets/logos/instagram.png" alt="" width="18" height="18">Instagram</span><span class="pl tt"><img src="assets/logos/tiktok-white.svg" alt="TikTok" height="14"></span></div>
+        <div class="hook">Your social media, on autopilot.</div>
+        <p class="lead">Stop wondering what to post. Social Dino creates your videos and posts and publishes them for you, so customers keep seeing you everywhere they scroll.</p>
         <ul>
-          <li>A simple review link and QR code that turns happy customers into 5-star reviews</li>
-          <li>AI that helps customers write reviews and helps you reply to them</li>
-          <li>A ranking heat map: see where you show up on the map, and where you don't</li>
+          <li>Videos and posts made for your business</li>
+          <li>Posted on a schedule, with no daily effort</li>
+          <li>Stay consistent, so you stay top of mind</li>
         </ul>
+        <div class="rankbar sdbar">
+          <div class="rb-time"><b>You approve</b><small>every post</small></div>
+          <svg viewBox="0 0 74 46" fill="none" aria-hidden="true"><path d="M4 23 H60" stroke="#db2777" stroke-width="4" stroke-linecap="round"/><path d="M48 11 L62 23 L48 35" stroke="#db2777" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="rb-up"><b>Then Dino gets them ready to post</b><small>Videos and posts made for your business</small></div>
+        </div>
         <div class="btns">
-          <a class="btn teal" href="https://review.localdino.com">Get Me Found On Google →</a>
-          <a class="btn ghost" href="https://review.localdino.com/upgrade.html">See Plans &amp; Pricing</a>
+          <a class="btn teal" href="https://social.localdino.com">Start with Social Dino →</a>
+          <a class="btn ghost" href="https://social.localdino.com/#how">See how it works</a>
         </div>
       </article>
 
@@ -414,8 +446,8 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
       <h2>Every Day You Wait, Someone Else Gets The Call.</h2>
       <p>Your next customer is scrolling and searching right now. Make sure they find you, and pick you.</p>
       <div class="btns">
-        <a class="btn hot" href="https://social.localdino.com">Social Dino: Get Seen →</a>
-        <a class="btn ghost" href="https://review.localdino.com" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">Review Dino: Get Found →</a>
+        <a class="btn hot" href="https://review.localdino.com">Review Dino: Get Found →</a>
+        <a class="btn ghost" href="https://social.localdino.com" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">Social Dino: Get Seen →</a>
       </div>
       <div class="ps"><b>P.S.</b> Customers find you two ways: they see you on social, or they find you on Google. Cover one, or cover both, and stop leaving customers on the table. Pick your machine above.</div>
     </div>
