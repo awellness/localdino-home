@@ -10,6 +10,7 @@ create table public.local_dino_hub_profiles (
   revision bigint not null default 1 check(revision > 0),
   ready boolean not null default false,
   profile jsonb not null default '{}'::jsonb check(jsonb_typeof(profile)='object'),
+  product_baselines jsonb not null default '{}'::jsonb check(jsonb_typeof(product_baselines)='object'),
   updated_by uuid,
   updated_at timestamptz not null default now(),
   unique(business_id,account_id),
