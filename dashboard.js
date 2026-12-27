@@ -2,13 +2,13 @@
 
 // Display contract only. /api/auth/me currently returns signedIn and email.
 // A future account-scoped, server-verified entitlement response can add:
-// entitlements: { verified: true, plan: 'review_basic' | 'review_advanced' | 'social' | 'complete' | 'none',
+// entitlements: { verified: true, plan: 'review_basic' | 'review_pro' | 'social' | 'complete' | 'none',
 //                 modules?: { review: boolean, advanced: boolean, social: boolean, blog: boolean } }
 // handoffs: { review: true } only after the receiving Review Dino bridge is deployed and tested.
 // This file never grants access; each product must enforce its own permissions on the server.
-const PLAN_NAMES = {review_basic:'Review Dino Basic',review_advanced:'Review Dino Advanced',social:'Social Dino',complete:'Local Dino Complete',none:'No active subscription'};
-const PLAN_MODULES = {review_basic:['review'],review_advanced:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
-const MODULE_NAMES = {review:'Review Dino',advanced:'Review Dino Advanced',social:'Social Dino',blog:'Blog Dino'};
+const PLAN_NAMES = {review_basic:'Review Dino Basic',review_pro:'Review Dino Pro',social:'Social Dino',complete:'Local Dino Complete',none:'No active subscription'};
+const PLAN_MODULES = {review_basic:['review'],review_pro:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
+const MODULE_NAMES = {review:'Review Dino',advanced:'Review Dino Pro',social:'Social Dino',blog:'Blog Dino'};
 const VIEWS = {overview:'Overview',settings:'Settings',business:'Business Setup',media:'Media Library',approvals:'Approvals',ask:'Ask Dino'};
 
 function accessFor(session, module) {
@@ -40,7 +40,7 @@ function destination(session,m,v){return accessFor(session,m)==='locked'?'/prici
 if(typeof module!=='undefined'&&module.exports)module.exports={accessFor,planName,productUrl,getView,destination,REVIEW_ITEMS,SOCIAL_ITEMS,requestedProduct};
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
- let session=null;
+ let session=null, disposeHub=null;
  const state=m=>accessFor(session,m);
  const status=m=>state(m)==='locked'?'🔒 Not included':state(m)==='open'?'Included':'Beta · access pending';
  const link=(label,m,v,cls='secondary')=>`<a class="${cls}" href="${destination(session,m,v)}">${state(m)==='locked'?'🔒 ':''}${label}${cls==='product-action'?' <span aria-hidden="true">→</span>':''}</a>`;
@@ -54,12 +54,13 @@ if(typeof document!=='undefined'){
  const pages={
  overview,
  settings:()=>head('Settings','Manage your Local Dino sign-in and plan.')+`<section class="account-card"><h2>Account details</h2><div class="account-field"><span>Signed in as</span><strong id="account-email"></strong></div><div class="account-field"><span>Current access</span><strong>${planName(session)}</strong></div><p class="note">${session?.entitlements?.verified===true?'Your subscription access is based on your account’s verified plan.':'Subscription access is not connected yet. Existing beta permissions still apply in each workspace.'}</p><div class="actions"><a class="primary" href="/pricing">View plans</a><a class="secondary" href="/api/auth/logout">Sign out</a></div></section>`,
- business:()=>head('Business Setup','Your business profile, services, branding and connections.')+card('Business information & services','Shared profile and service data are not connected yet. Edit the existing records here without creating duplicate profiles.',[link('Review Dino business setup','review','dashboard'),link('Social Dino My Business','social','setup')])+card('Connections','Manage existing product integrations.',[link('Google Business Profile','advanced','reviews'),link('Social connections','social','connections')]),
+ business:()=>head('Business Setup','Manage your business information once, for both Dino products.')+'<div id="business-hub" class="hub-root"></div>',
  media:()=>head('Media Library','Photos, videos, recordings and B-roll.')+card('Existing media library','Social Dino’s full library remains available. A shared, account-scoped catalog with asset origins and service tags is planned.',[link('Open media library','social','media')]),
  approvals:()=>head('Approvals','Open the existing queues. A combined live queue is not connected yet.')+card('Review Dino','Google reviews and posts.',[link('Review replies','advanced','reviews'),link('Google Posts','advanced','posts')])+card('Social Dino','Review social content and blog drafts.',[link('Content approvals','social','approve'),link('Blog drafts','blog','blog')]),
  ask:()=>head('Ask Dino','A shared cross-product assistant is planned.')+card('Existing assistants','Use the assistant in your current product while we connect shared business data.',[link('Review Dino','review','dashboard'),link('Social Dino','social','home')])
  };
- function render(){if(!session)return;const view=getView(location.hash);document.querySelectorAll('[data-view]').forEach(a=>{if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('main-content').innerHTML=pages[view]();const email=typeof session.email==='string'?session.email:'';if(view==='settings')$('account-email').textContent=email||'Signed in';$('header-avatar').textContent=email?email.split('@')[0].slice(0,2).toUpperCase():'LD';}
+ function render(){if(!session)return;if(disposeHub){disposeHub();disposeHub=null;}const view=getView(location.hash);document.querySelectorAll('[data-view]').forEach(a=>{if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('main-content').innerHTML=pages[view]();if(view==='business'&&window.LocalDinoBusinessHub)disposeHub=window.LocalDinoBusinessHub.mount($('business-hub'),{linkFor:(m,v)=>destination(session,m,v)});const email=typeof session.email==='string'?session.email:'';if(view==='settings')$('account-email').textContent=email||'Signed in';$('header-avatar').textContent=email?email.split('@')[0].slice(0,2).toUpperCase():'LD';}
  async function start(){$('loading').hidden=false;$('auth-error').hidden=true;$('workspace').hidden=true;try{const res=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(res.status===401){location.replace('/login');return;}if(!res.ok)throw Error('Session lookup failed');const data=await res.json();if(data.signedIn!==true){location.replace('/login');return;}session=data;const product=requestedProduct(location.search);if(product){location.replace(destination(session,product,product==='review'?'dashboard':'home'));return;}navigation();render();$('workspace').hidden=false;$('loading').hidden=true;}catch{$('loading').hidden=true;$('auth-error').hidden=false;}}
  window.addEventListener('hashchange',()=>{render();$('main-content').focus({preventScroll:true});window.scrollTo(0,0);});$('retry').addEventListener('click',start);start();
 }
+
