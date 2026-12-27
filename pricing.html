@@ -7,7 +7,7 @@
 <style>
   :root{
     --ink:#1c2233; --muted:#5d6478; --line:#e6e9f2;
-    --teal:#0f9d8a; --violet:#7b4ce0; --pink:#e0457b; --amber:#f2a33a;
+    --teal:#0f9d8a; --violet:#7b4ce0; --pink:#d3356c; --amber:#c77a08;
   }
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:#fbfbfe}
@@ -19,18 +19,29 @@
   .brand img{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px}
   h1{font-size:36px;margin:30px 0 8px;letter-spacing:-.5px}
   .sub{margin:0;opacity:.92;font-size:17px}
-  .wrap{max-width:1080px;margin:-64px auto 0;padding:0 20px 40px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+  .wrap{max-width:1240px;margin:-64px auto 0;padding:0 20px 40px}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
   .plan{background:#fff;border-radius:18px;padding:26px;box-shadow:0 14px 40px rgba(40,30,90,.10);display:flex;flex-direction:column;border-top:6px solid var(--accent);position:relative}
   .plan[data-plan="review_basic"]{--accent:var(--teal)}
   .plan[data-plan="review_pro"]{--accent:var(--violet)}
   .plan[data-plan="social"]{--accent:var(--pink)}
   .callout{background:#f1f8f3;color:#2f6b4c;border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px}
-  .pro-card{transform:translateY(-8px);box-shadow:0 22px 56px rgba(123,76,224,.22)}
+  .pro-card{box-shadow:0 14px 40px rgba(123,76,224,.12)}
   .tag.pop{background:var(--violet)}
   .plan[data-plan="complete"]{--accent:var(--amber);box-shadow:0 18px 50px rgba(242,163,58,.25)}
   .tag{position:absolute;top:-12px;right:18px;background:var(--amber);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
   .plan h2{font-size:18px;margin:4px 0 6px;color:var(--accent)}
+  .plan-description{margin:0 0 12px;font-weight:650;font-size:14px;line-height:1.45;color:var(--ink)}
+  .rollout{margin:0 0 20px;padding:11px 12px;background:#f8f6fb;border-radius:10px;line-height:1.45;font-size:12px;color:#5b526b}
+  .rollout strong{display:block;color:#423652;margin-bottom:4px;font-size:12px}
+  .rollout p{margin:0 0 8px}.rollout p:last-child{margin:0}
+  .rollout-status{font-size:12px;font-weight:650;color:#735a35}
+  .feature-note{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45}
+  .compare-summary{font-size:12px;color:var(--muted);padding:0 24px 18px;margin:0;line-height:1.5}
+  .plan[data-plan="social"]{box-shadow:0 18px 50px rgba(211,53,108,.15)}
+  .plan[data-plan="complete"] .btn{background:#a95f00}
+  @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pro-card{transform:none}}
+  @media(max-width:580px){.grid{grid-template-columns:1fr;gap:22px}.hero{padding-top:54px}h1{font-size:30px}.back{top:15px}.wrap{padding-left:16px;padding-right:16px}.plan{padding:22px}}
   .price{font-size:36px;font-weight:800;margin:6px 0 0;letter-spacing:-.5px}
   .per{color:var(--muted);font-size:14px;margin-bottom:16px}
   ul{list-style:none;padding:0;margin:0 0 22px;flex:1;color:#3c4357;font-size:14px;line-height:1.5}
@@ -59,7 +70,7 @@
   <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
   <div class="brand"><img src="/logo-96.png" alt="Local Dino logo">Local Dino</div>
   <h1>Get found on Google. Get seen on social.</h1>
-  <p class="sub">One login for every product. Pick a plan and your tools unlock right away.</p>
+  <p class="sub">One platform for your local reputation, marketing content and online visibility.</p>
 </header>
 
 <main class="wrap">
@@ -72,7 +83,6 @@
     </section>
 
     <section class="plan pro-card" data-plan="review_pro">
-      <span class="tag pop">Most popular</span>
       <h2>Review Dino Pro</h2>
       <div class="price">$49</div><div class="per">per month</div>
       <ul><li>Everything in Basic</li><li>Daily review replies (approve or auto-post)</li><li>Google post autopilot with photos</li><li>Maps rank heat map</li><li>Top-3 competitor gap</li><li>AI search visibility (ChatGPT, Claude, Gemini)</li><li>One-click Google profile fixes</li></ul>
@@ -82,7 +92,18 @@
     <section class="plan" data-plan="social">
       <h2>Social Dino</h2>
       <div class="price">$139</div><div class="per">per month</div>
-      <ul><li>Branded images and carousels</li><li>Video and image posts</li><li>Autopilot scheduling</li><li>Facebook, Instagram and TikTok posting</li><li>Blog generator with WordPress publishing</li></ul>
+      <p class="plan-description">Your AI-powered marketing studio.</p>
+      <ul>
+        <li><strong>Research and original hooks</strong> — find popular content and fresh ideas for your services</li>
+        <li>Create branded images, carousels and AI-assisted videos from your media</li>
+        <li>Smart video editor: trim clips, edit transcripts, add captions and B-roll</li>
+        <li>Upload your own video clips and voice recordings</li>
+        <li>Ask Dino: your AI marketing and creative assistant</li>
+        <li>Autopilot content planning, approvals and scheduling</li>
+        <li>Facebook, Instagram and TikTok content and connected posting</li>
+        <li>Blog Dino: researched SEO articles and WordPress publishing</li>
+      </ul>
+      <div class="rollout"><strong>In rollout</strong><p>Automated competitor ad discovery, AI voiceovers and presenter video tools are being expanded beyond enabled beta workspaces.</p><strong>In development</strong><p>Unified media library with platform-specific image sizes.</p></div>
       <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
     </section>
 
@@ -91,7 +112,15 @@
       <h2>Local Dino Complete</h2>
       <div class="price">$149</div><div class="per">per month</div>
       <div class="callout">Only $10 more than Social Dino. Save $39/month versus buying both separately.</div>
-      <ul><li>Everything in Social Dino</li><li>Everything in Review Dino Pro</li><li>One login, one dashboard</li></ul>
+      <p class="plan-description">Your complete local marketing platform.</p>
+      <ul>
+        <li><strong>Everything in Social Dino</strong> — research, creative studio, video editing, Ask Dino and Autopilot</li>
+        <li>Blog Dino for local SEO and WordPress</li>
+        <li><strong>Everything in Review Dino Pro</strong> — review replies, Google posts and profile improvements</li>
+        <li>Maps rankings, competitor gap and AI search visibility</li>
+        <li>One login and business workspace</li>
+      </ul>
+      <div class="rollout"><strong>Same Social Dino rollout</strong><p>Advanced provider integrations and the unified media library are subject to the same availability as Social Dino.</p></div>
       <a class="btn disabled" data-checkout="complete" href="#">Buy — link pending</a>
     </section>
   </div>
@@ -99,7 +128,7 @@
 
 <section class="compare" aria-label="Plan comparison">
   <h2>Compare plans</h2>
-  <p class="lede">Each higher plan includes everything in the plans to its left.</p>
+  <p class="lede">Choose Review Dino for reputation and Google visibility, Social Dino for content and marketing, or Complete for both.</p>
   <table>
     <thead>
       <tr>
@@ -126,10 +155,19 @@
       <tr><td class="feat">Branded images and carousels</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
       <tr><td class="feat">Blog generator with WordPress publishing</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
       <tr><td class="feat">Video and image posts</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">AI-assisted video creation from approved media</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Service-based research and popular video inspiration</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Smart video editor, transcript cuts and captions</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Upload video, B-roll and voice recordings</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Ask Dino — social marketing assistant</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Automated competitor ad discovery</td><td class="no">—</td><td class="no">—</td><td class="rollout-status">In rollout</td><td class="rollout-status">In rollout</td></tr>
+      <tr><td class="feat">AI voices and presenter video tools</td><td class="no">—</td><td class="no">—</td><td class="rollout-status">In rollout</td><td class="rollout-status">In rollout</td></tr>
+      <tr><td class="feat">Unified media library and platform-specific image sizes</td><td class="no">—</td><td class="no">—</td><td class="rollout-status">In development</td><td class="rollout-status">In development</td></tr>
       <tr><td class="feat">Autopilot scheduling</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
       <tr><td class="feat">Facebook, Instagram and TikTok</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
     </tbody>
   </table>
+  <p class="compare-summary">Connected posting and WordPress publishing require compatible connected accounts. Automated Meta ad research and paid AI voice/presenter features are limited to enabled workspaces during rollout. Presenter rendering and included AI video allowances are still being validated; no unlimited AI renders are included or promised. Features marked “In development” are not available generally today.</p>
 </section>
 
   <p class="note">Monthly prices in USD. Annual plans and additional locations are not offered yet.</p>
