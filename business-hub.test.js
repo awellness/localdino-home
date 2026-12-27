@@ -30,3 +30,12 @@ test('conflict preserves unsaved changes and original revision',async()=>{
 test('unexpected response for different account cannot replace the visible business',async()=>{
  const c=createController({load:async()=>fixture(),save:async()=>({...fixture(),accountId:'different'})});await c.load();c.draft.name='Draft';await assert.rejects(c.save(),/Business changed/);assert.equal(c.snapshot.accountId,'account-test');
 });
+const {createHttpAdapter}=require('./business-hub');
+test('HTTP adapter lists businesses then uses explicit selection, never sends user or account claims',async()=>{
+ const requests=[];const f=fixture();const adapter=createHttpAdapter(async(url,opts)=>{requests.push({url,opts});return {ok:true,json:async()=>url.includes('businesses')?{businesses:[{businessId:f.businessId,accountId:f.accountId,name:'Maple',socialLinked:false,profileReady:true}]}:f};});
+ const list=await adapter.list();await assert.rejects(adapter.load(),/Select/);adapter.select(list[0]);await adapter.load();await adapter.save({revision:'r1',patch:{name:'Changed'}});assert.equal(requests[1].url,'/api/account/profile?businessId=business-test');assert.equal(requests[2].opts.method,'PATCH');assert.deepEqual(JSON.parse(requests[2].opts.body),{revision:'r1',patch:{name:'Changed'}});
+});
+test('HTTP adapter rejects response for wrong selected business and reports unavailable API',async()=>{
+ const f=fixture();const adapter=createHttpAdapter(async()=>({ok:true,json:async()=>f}));adapter.select({businessId:'other',accountId:f.accountId});await assert.rejects(adapter.load(),/did not match/);
+ const disabled=createHttpAdapter(async()=>({ok:false,status:503,json:async()=>({error:'Not connected'})}));await assert.rejects(disabled.list(),{status:503});
+});
