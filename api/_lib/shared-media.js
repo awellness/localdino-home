@@ -69,7 +69,7 @@ function makeMedia(repository){
  return {
   async list({userId,businessId,product='shared'}){
    const s=await scope(userId,businessId,'list',product);
-   const rows=await repository.listScoped({userId,businessId,accountId:s.grant.accountId,photoOnly:s.photoOnly});
+   const rows=await repository.listScoped({userId,businessId,accountId:s.grant.accountId,photoOnly:s.photoOnly,product,operation:'list'});
    if(!Array.isArray(rows))deny(503,'Media library unavailable.');
    const seen=new Set(),assets=[];
    for(const row of rows){if(available(row,s.grant,s.photoOnly)&&!seen.has(row.id)){seen.add(row.id);assets.push(safeAsset(row));}}
@@ -78,14 +78,14 @@ function makeMedia(repository){
   async select({userId,businessId,assetId,product='review'}){
    identifier(assetId);
    const s=await scope(userId,businessId,'select',product);
-   const row=await repository.getScoped({userId,businessId,accountId:s.grant.accountId,assetId});
+   const row=await repository.getScoped({userId,businessId,accountId:s.grant.accountId,assetId,product,operation:'select'});
    if(row?.id!==assetId||!available(row,s.grant,s.photoOnly)||row.reuseAllowed!==true)deny(404,'Media not available.');
    return safeAsset(row);
   },
   async variant({userId,businessId,assetId,platform,preset,product='social'}){
    identifier(assetId);
    const s=await scope(userId,businessId,'crop',product);
-   const row=await repository.getScoped({userId,businessId,accountId:s.grant.accountId,assetId});
+   const row=await repository.getScoped({userId,businessId,accountId:s.grant.accountId,assetId,product,operation:'crop'});
    if(row?.id!==assetId||!available(row,s.grant,false)||!PHOTO.has(row.mimeType)||row.reuseAllowed!==true)deny(404,'Image not available.');
    // Plan only; renderer must reauthorize before storing a derivative or spending credits.
    return {assetId,...planVariant(platform,preset)};
