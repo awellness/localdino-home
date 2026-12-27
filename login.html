@@ -41,7 +41,7 @@
 <script>
   const params = new URLSearchParams(location.search);
   const product = params.get('product');
-  const allowed = ['social'];
+  const allowed = ['social', 'review'];
   const err = document.getElementById('err');
   if (!allowed.includes(product)) {
     document.getElementById('who').textContent = 'Choose Review Dino or Social Dino on the home page first.';

@@ -3,7 +3,7 @@ const crypto = require('crypto');
 
 const PRODUCTS = {
   social: 'https://appsocial.localdino.com/auth/handoff',
-  // review: added when Review Dino accepts the handoff
+  review: 'https://review.localdino.com/handoff.html',
 };
 
 function supaUrl() { return String(process.env.SUPABASE_AUTH_URL || '').replace(/\/$/, ''); }
