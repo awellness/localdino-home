@@ -16,7 +16,7 @@ function productFor(value) {
 function sign(payload, ttlMs = 120000) {
   const secret = process.env.LOCALDINO_HANDOFF_SECRET || '';
   if (secret.length < 32) throw Error('Handoff secret missing');
-  const body = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + ttlMs })).toString('base64url');
+  const body = Buffer.from(JSON.stringify({ ...payload, jti: crypto.randomUUID(), exp: Date.now() + ttlMs })).toString('base64url');
   const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
   return body + '.' + sig;
 }
