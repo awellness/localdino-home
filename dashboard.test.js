@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');
-const {accessFor,planName,productUrl,getView,destination,REVIEW_ITEMS,SOCIAL_ITEMS}=require('./dashboard.js');
+const {accessFor,planName,productUrl,getView,destination,REVIEW_ITEMS,SOCIAL_ITEMS,requestedProduct}=require('./dashboard.js');
 const verified=plan=>({signedIn:true,entitlements:{verified:true,plan}});
 test('current beta response is unknown, not falsely subscribed or locked',()=>{let s={signedIn:true,email:'demo@example.test'};for(const m of ['review','advanced','social','blog'])assert.equal(accessFor(s,m),'unknown');assert.equal(planName(s),'Beta workspace');});
 test('all four plan sets and no subscription map to locks correctly',()=>{for(const [plan,allowed] of Object.entries({review_basic:['review'],review_advanced:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]})){for(const m of ['review','advanced','social','blog'])assert.equal(accessFor(verified(plan),m),allowed.includes(m)?'open':'locked');}});
@@ -10,10 +10,10 @@ test('review launch keeps existing app reachable until receiver is ready',()=>{a
 test('hash routes are allowlisted',()=>{assert.equal(getView('#research'),'overview');assert.equal(getView('#settings'),'settings');assert.equal(getView('#__proto__'),'overview');assert.equal(getView('#<script>'),'overview');});
 const vm=require('node:vm');const fs=require('node:fs');const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'dashboard.js'),'utf8');
-function harness(response){
+function harness(response,search=''){
   const elements=new Map(), handlers={};
   function el(id){if(!elements.has(id)){const attrs={};const classes=new Set();elements.set(id,{hidden:false,textContent:'',innerHTML:'',dataset:{},classList:{remove:k=>classes.delete(k),toggle:k=>classes.has(k)?(classes.delete(k),false):(classes.add(k),true)},setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k],addEventListener:()=>{},focus:()=>{},querySelector:()=>null});}return elements.get(id);}
-  const location={hash:'#overview',replace:target=>{location.redirect=target;}};
+  const location={hash:'#overview',search,replace:target=>{location.redirect=target;}};
   const document={getElementById:el,querySelectorAll:()=>[],addEventListener:()=>{}};
   const window={addEventListener:(event,fn)=>handlers[event]=fn,scrollTo:()=>{}};
   vm.runInNewContext(source,{document,window,location,fetch:async()=>response,console});
@@ -26,3 +26,5 @@ test('unauthenticated and failed requests do not expose the workspace',async()=>
 test('social-only and no-subscription plans lock the correct product launches',async()=>{const social=harness({status:200,ok:true,json:async()=>verified('social')});await new Promise(setImmediate);assert.doesNotMatch(social.el('main-content').innerHTML,/review\.localdino\.com\/app\.html/);assert.match(social.el('main-content').innerHTML,/api\/auth\/go\?product=social/);const none=harness({status:200,ok:true,json:async()=>verified('none')});await new Promise(setImmediate);assert.doesNotMatch(none.el('main-content').innerHTML,/review\.localdino\.com\/app\.html|api\/auth\/go\?product=social/);});
 
 test('specific product views use allowlisted destinations and locks',()=>{assert.equal(productUrl({},'advanced','posts'),'https://review.localdino.com/google.html#posts');assert.equal(productUrl({},'advanced','visibility'),'https://review.localdino.com/visibility.html');assert.equal(productUrl({},'social','new'),'/api/auth/go?product=social&view=new');assert.equal(productUrl({},'social','https://evil.test'),'/api/auth/go?product=social');assert.equal(destination(verified('review_basic'),'advanced','posts'),'/pricing');assert.equal(destination(verified('social'),'blog','blog'),'/api/auth/go?product=social&view=blog');assert.equal(REVIEW_ITEMS.length,5);assert.equal(SOCIAL_ITEMS.length,6);});
+
+test('product switcher accepts only exact product names and respects plan locks',async()=>{assert.equal(requestedProduct('?open=review'),'review');assert.equal(requestedProduct('?open=https://evil.test'),null);assert.equal(requestedProduct('?open=social&x=1'),null);const h=harness({status:200,ok:true,json:async()=>verified('review_basic')},'?open=social');await new Promise(setImmediate);assert.equal(h.location.redirect,'/pricing');const a=harness({status:200,ok:true,json:async()=>verified('complete')},'?open=social');await new Promise(setImmediate);assert.equal(a.location.redirect,'/api/auth/go?product=social&view=home');});
