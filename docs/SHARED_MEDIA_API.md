@@ -1,5 +1,5 @@
 # Shared Media Library — implementation contract
-Owner-approved 2026-12-27. Current PR ships a tested server-side domain boundary, not a live catalog or editor.
+Owner-approved 2026-12-27. Current PR ships the tested server-side domain boundary, deterministic reference index, source repository and signed canonical gateway. The two internal source readers are deployed; no customer-facing catalog or editor is live.
  
 ## Entitlements
 | Plan | Shared library | Manual media editing |
@@ -21,11 +21,14 @@ The canonical entitlement resolver must return a verified account-bound grant fr
 ## Integration checklist
 - [x] Server entitlement and role guard; tenant and rights filter; reference-only DTO; format recipe planning and unit tests.
 - [ ] Claude: bind verified account entitlements from billing, including actual agency override policy and plan aliases.
-- [ ] Read-only native source inventory and verified tenant crosswalk. Pilot only Jersey; other businesses remain separate until explicitly selected by owner. Preserve all existing originals and native metadata. No automatic dedup by title or filename.
-- [ ] Add canonical reference index and native adapters (Review photo_library and Social media). Idempotent source identity scoped to canonical business; keep existing asset locations. Actual shared API must use verified scoped repository with stable canonical IDs; no cross-business copies.
+- [x] Read-only native source inventory and verified tenant crosswalk. Pilot only Jersey; other businesses remain separate until explicitly selected by owner. Preserve all existing originals and native metadata. No automatic dedup by title or filename.
+- [x] Add deterministic, request-time reference index and signed read-only native adapters (Review photo_library and Social media). Idempotent source identity scoped to canonical business; keep existing asset locations. Actual shared API must use verified scoped repository with stable canonical IDs; no cross-business copies.
 - [ ] Provide authorized thumbnails/preview/select and paginated search, service and provenance filters. Review picker honors eligible photos, existing posting permissions and product-specific usage. Social library retains native advanced features including research-driven B-roll.
 - [ ] Index new uploads at source; preserve rights/approval and original file. Derivatives reference original and store recipe/dimensions, usage history separate. No destructive resize or duplicate originals. Design presets square 1080x1080, portrait 1080x1350, vertical 1080x1920, landscape 1200x630 are configurable starting points, not official platform upload limits. Preview crop or fit; verify platform requirements at publishing.
 - [ ] Connect existing Social editor, mic recording, clip/B-roll timeline and voiceovers; subscription and role gates server-side on every advanced operation; existing AI credit limits separately enforced.
 - [ ] Test verified plan matrix, downgrade/revocation, staff/agency, other business isolation, native picker usage, mobile and platform outputs. Roll out to Jersey after live adapter and authorization tests pass.
 
-No database, billing, storage or live routes changed in this PR.
+## Deployment checkpoint (2026-12-27)
+- Social source bridge private-repo PR #201 merged and Render live at commit 8f32c7e; 707/707 build tests. Canonical Supabase localdino-media edge v1 ACTIVE. Both reject unsigned POST (401); Social health returns OK. No paid resource or database schema changes.
+- Native source results are fetched through signed server-only requests with live membership and exact approved login/business crosswalk checked each page; no provider URLs in the returned inventory. Parent repository verifies billing before and after source reads. Positive authenticated live roundtrip is still pending verified billing connection; mocked signed roundtrip and local tests pass (41 tests in parent).
+- The draft PR deliberately does not expose a browser route or native picker yet. Consent/rights and authorized previews must be connected before reuse. No billing, storage, or native photo picker changes.
