@@ -318,6 +318,21 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
 .hero h1{font-size:clamp(2.1rem,4.2vw,3.2rem)}.hero h1 span{white-space:nowrap}
 @media(max-width:400px){.hero h1{font-size:1.9rem}}
 .card.rd,.card.sd{border-left-color:#e2e8f0;border-right-color:#e2e8f0;border-bottom-color:#e2e8f0}
+
+/* ---- sign-in popup ---- */
+.ld-overlay{position:fixed;inset:0;background:rgba(16,30,22,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.ld-overlay.open{display:flex}
+.ld-box{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.2);position:relative;font-family:inherit;color:#1c2b22}
+.ld-x{position:absolute;right:12px;top:8px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#5b6b61}
+.ld-box h3{margin:0 0 6px;font-size:20px}
+.ld-box p.s{margin:0 0 16px;color:#5b6b61;font-size:14px}
+.ld-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #cdd9d1;background:#fff;color:#1c2b22;font-size:15px;text-align:center;text-decoration:none;cursor:pointer;margin:0 0 10px;font-family:inherit}
+.ld-btn.primary{background:#4f9470;border-color:#4f9470;color:#fff}
+.ld-box input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cdd9d1;border-radius:10px;font-size:16px;margin:0 0 10px;font-family:inherit}
+.ld-or{text-align:center;color:#8a9a90;font-size:13px;margin:12px 0}
+.ld-err{color:#b3261e;font-size:14px;min-height:18px;margin-top:4px}
+.ld-hide{display:none}
+@media (max-width:480px){.ld-box{padding:20px}}
 </style>
 </head>
 <body>
@@ -325,7 +340,7 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
 <header>
   <div class="wrap">
     <a class="logo" href="/"><span class="lg logo-sm" role="img" aria-label="LocalDino logo"></span><em>Local<b>Dino</b></em></a>
-    <nav class="topnav"><a href="#products">Products</a><a href="#how">How it works</a><a href="https://review.localdino.com/#login" class="lg-in">Log in</a><a class="nav-cta" href="#products">Get started</a></nav>
+    <nav class="topnav"><a href="#products">Products</a><a href="#how">How it works</a><a href="/login" class="lg-in" data-open-login>Log in</a><a class="nav-cta" href="#products" data-open-login>Get started</a></nav>
   </div>
 </header>
 
@@ -467,5 +482,84 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
 <p class="tmnote">Google, Facebook, Instagram and TikTok are trademarks of their respective owners. LocalDino is not affiliated with or endorsed by them.</p>
 </footer>
 
+<div class="ld-overlay" id="ldOverlay" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
+  <div class="ld-box">
+    <button class="ld-x" id="ldClose" aria-label="Close">&times;</button>
+
+    <div id="ldPick">
+      <h3 id="ldTitle">Log in to Local Dino</h3>
+      <p class="s">Which dino do you want to open?</p>
+      <button class="ld-btn" data-pick="review">Review Dino</button>
+      <button class="ld-btn" data-pick="social">Social Dino</button>
+    </div>
+
+    <div id="ldSignin" class="ld-hide">
+      <h3>Log in</h3>
+      <p class="s" id="ldWho"></p>
+      <a class="ld-btn" id="ldGoogle" href="#">Continue with Google</a>
+      <div class="ld-or">or</div>
+      <form id="ldEmailForm">
+        <input id="ldEmail" type="email" autocomplete="email" placeholder="you@business.com" required>
+        <button class="ld-btn primary" type="submit">Email me a code</button>
+      </form>
+      <form id="ldCodeForm" class="ld-hide">
+        <p class="s">We sent a code to <span id="ldSentTo"></span>.</p>
+        <input id="ldCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code" required>
+        <button class="ld-btn primary" type="submit">Log in</button>
+      </form>
+      <div class="ld-err" id="ldErr" role="alert"></div>
+      <button class="ld-btn" id="ldBack" style="margin-top:8px">Back</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay=document.getElementById('ldOverlay');
+  var pick=document.getElementById('ldPick'), signin=document.getElementById('ldSignin');
+  var err=document.getElementById('ldErr'), product='', pendingEmail='';
+  var names={review:'Review Dino',social:'Social Dino'};
+  function open(){ overlay.classList.add('open'); show('pick'); }
+  function close(){ overlay.classList.remove('open'); }
+  function show(which){
+    var isPick=which==='pick';
+    pick.classList.toggle('ld-hide',!isPick);
+    signin.classList.toggle('ld-hide',isPick);
+    err.textContent='';
+    if(!isPick){
+      document.getElementById('ldWho').textContent='Logging in to '+names[product]+'.';
+      document.getElementById('ldGoogle').href='/api/auth/google?product='+encodeURIComponent(product);
+      document.getElementById('ldEmailForm').classList.remove('ld-hide');
+      document.getElementById('ldCodeForm').classList.add('ld-hide');
+    }
+  }
+  document.querySelectorAll('[data-open-login]').forEach(function(a){
+    a.addEventListener('click',function(e){ e.preventDefault(); open(); });
+  });
+  document.querySelectorAll('[data-pick]').forEach(function(b){
+    b.addEventListener('click',function(){ product=b.getAttribute('data-pick'); show('signin'); });
+  });
+  document.getElementById('ldClose').addEventListener('click',close);
+  document.getElementById('ldBack').addEventListener('click',function(){ show('pick'); });
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  document.getElementById('ldEmailForm').addEventListener('submit',async function(e){
+    e.preventDefault(); err.textContent='';
+    pendingEmail=document.getElementById('ldEmail').value.trim();
+    var r=await fetch('/api/auth/email-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingEmail,product:product})});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok){ err.textContent=d.error||'Could not send a code.'; return; }
+    document.getElementById('ldSentTo').textContent=pendingEmail;
+    document.getElementById('ldEmailForm').classList.add('ld-hide');
+    document.getElementById('ldCodeForm').classList.remove('ld-hide');
+  });
+  document.getElementById('ldCodeForm').addEventListener('submit',async function(e){
+    e.preventDefault(); err.textContent='';
+    var r=await fetch('/api/auth/email-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingEmail,code:document.getElementById('ldCode').value.trim(),product:product})});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok){ err.textContent=d.error||'Invalid code.'; return; }
+    location.href=d.next;
+  });
+})();
+</script>
 </body>
 </html>
