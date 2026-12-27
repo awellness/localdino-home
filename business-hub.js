@@ -99,7 +99,8 @@
     function draw(){
       if(disposed||!root.isConnected)return;
       root.replaceChildren();
-      const editable=!!ctl?.snapshot?.canEdit&&!ctl.busy;
+      const syncBlocked=Object.values(ctl?.snapshot?.sync||{}).some(v=>['pending','conflict','failed','partial'].includes(v));
+      const editable=!!ctl?.snapshot?.canEdit&&!ctl.busy&&!syncBlocked;
       const profile=ctl?.draft||{};
       const banner=add(root,'div','hub-banner');banner.setAttribute('role','status');
       add(banner,'strong','',loading?'Loading business profile…':ctl?.snapshot ? (editable?'Shared business profile':'Read-only business profile') : 'Shared setup is not connected yet');
@@ -120,6 +121,7 @@
         const status=add(root,'div','hub-sync');
         const labels={pending:'Sync pending',synced:'Synced',conflict:'Needs review',failed:'Sync failed',not_connected:'Not connected',not_required:'Not required',partial:'Partially synced'};
         for(const [key,name] of [['review','Review Dino'],['social','Social Dino']])add(status,'span','',name+': '+(labels[ctl.snapshot.sync[key]]||'Not confirmed'));
+        action(status,'Refresh status',()=>{if(!ctl?.busy&&!ctl?.dirty)load();}).disabled=loading||!!ctl?.busy||!!ctl?.dirty;
       }
       const layout=add(root,'div','hub-layout');
       const steps=add(layout,'nav','hub-steps');steps.setAttribute('aria-label','Business setup sections');
@@ -143,12 +145,12 @@
         if(selected==='brand'){
           const logo=add(panel,'div','hub-block');
           add(logo,'strong','','Business logo');
-          add(logo,'p','note',ctl?.snapshot?.logoLabel||'Select an existing approved business logo. New uploads remain in the native library.');
+          add(logo,'p','note',ctl?.snapshot?.logoLabel||'Your existing product logos are preserved. Shared logo replacement is not enabled yet.');
           if(ctl?.snapshot?.logoOptions.length){
             const logoSelect=add(logo,'select','hub-logo-select');logoSelect.setAttribute('aria-label','Business logo');
             const none=add(logoSelect,'option','','No shared logo selected');none.value='';
             for(const asset of ctl.snapshot.logoOptions){const o=add(logoSelect,'option','',asset.label);o.value=asset.id;}
-            logoSelect.value=profile.logoAssetId||'';logoSelect.disabled=!editable;
+            logoSelect.value=profile.logoAssetId||'';logoSelect.disabled=true;
             logoSelect.addEventListener('change',()=>{profile.logoAssetId=logoSelect.value||null;refreshSave();});
           }
           link(logo,'Manage existing logo','social','setup');
@@ -185,21 +187,22 @@
       const saveButton=action(saveBar,'Save shared changes',async()=>{
         notice='';const promise=ctl.save();draw();
         try{const saved=await promise;notice=saved.syncStatus||'Shared profile saved. Check each product’s synchronization status separately.';}
-        catch(e){if(e.status===409)failed=true;notice=e.status===409?'Someone updated this profile. Your edits are retained; reload and reconcile before saving.':e.message||'Could not save the shared profile.';}
+        catch(e){if(e.status===409)failed=true;notice=e.message||'Could not save the shared profile.';}
         draw();
       },'primary');
-      function refreshSave(){saveButton.disabled=!editable||!ctl?.dirty;saveMessage.textContent=editable?(ctl.dirty?'Unsaved changes':'No unsaved changes'):'Shared saving unavailable';}
+      function refreshSave(){saveButton.disabled=!editable||!ctl?.dirty;saveMessage.textContent=editable?(ctl.dirty?'Unsaved changes':'No unsaved changes'):(syncBlocked?'Resolve or wait for product synchronization':'Shared saving unavailable');}
       refreshSave();
       const existing=add(root,'div','hub-native');add(existing,'p','note','Existing product tools (open their current workspace, not necessarily the selected business)');const nativeActions=add(existing,'div','actions');
       link(nativeActions,'Review Dino setup','review','dashboard');link(nativeActions,'Social Dino setup','social','setup');
     }
     async function load(){if(!ctl)return;loading=true;failed=false;notice='';draw();try{await ctl.load();}catch(e){notice=e.message||'Unable to read the shared profile.';failed=true;}finally{loading=false;draw();}}
     async function selectBusiness(b){active=b;adapter.select(b);ctl=b?createController(adapter):null;notice='';failed=false;draw();if(b)await load();}
-    async function loadBusinesses(){if(!adapter?.list)return;loading=true;failed=false;notice='';draw();try{businesses=await adapter.list();if(businesses.length===1)await selectBusiness(businesses[0]);}catch(e){notice=e.message||'Unable to read business list.';failed=true;}finally{loading=false;draw();}}
+    async function loadBusinesses(){if(!adapter?.list)return;loading=true;failed=false;notice='';draw();try{businesses=await adapter.list();const ready=businesses.filter(b=>b.profileReady);if(ready.length===1)await selectBusiness(ready[0]);else if(businesses.length===1)await selectBusiness(businesses[0]);}catch(e){notice=e.message||'Unable to read business list.';failed=true;}finally{loading=false;draw();}}
     const beforeUnload=e=>{if(ctl?.dirty||ctl?.busy){e.preventDefault();e.returnValue='';}};
     global.addEventListener?.('beforeunload',beforeUnload);
     draw();if(adapter?.list)loadBusinesses();else if(adapter)load();
-    const dispose=()=>{disposed=true;global.removeEventListener?.('beforeunload',beforeUnload);};
+    const timer=global.setInterval?.(()=>{if(!disposed&&!loading&&ctl?.snapshot&&!ctl.busy&&!ctl.dirty&&Object.values(ctl.snapshot.sync||{}).includes('pending'))load();},10000);
+    const dispose=()=>{disposed=true;if(timer)global.clearInterval?.(timer);global.removeEventListener?.('beforeunload',beforeUnload);};
     dispose.canLeave=()=>!ctl?.busy&&(!ctl?.dirty||global.confirm('Discard unsaved business changes?'));
     return dispose;
   }
