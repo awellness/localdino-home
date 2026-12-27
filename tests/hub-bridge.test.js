@@ -22,3 +22,4 @@ test('arbitrary RPC name rejected even when signed',async()=>{const {handler,cal
 test('write gate rejects valid commit before RPC',async()=>{const {repo,calls}=await fixture();await assert.rejects(repo.commitAuthorized(commit));assert.equal(calls.length,0);});
 test('explicit write enable only calls revision-bound commit',async()=>{const {repo,calls}=await fixture(true);await repo.commitAuthorized(commit);assert.equal(calls.length,1);assert.match(calls[0].url,/ld_hub_commit$/);assert.equal(JSON.parse(calls[0].body).p_revision,'1');});
 test('invalid login ID rejected by client before transport',async()=>{const {repo,calls}=await fixture();await assert.rejects(repo.listAuthorized('bad'));assert.equal(calls.length,0);});
+test('live pilot signed gateway blocks logo replacement',async()=>{const {repo,calls}=await fixture(true);await assert.rejects(repo.commitAuthorized({...commit,changes:{logoAssetId:null}}),{status:403});assert.equal(calls.length,0);});
