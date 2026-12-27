@@ -1,0 +1,23 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {authorize,makeMedia,planVariant}=require('../api/_lib/shared-media');
+const userId='11111111-1111-4111-8111-111111111111',businessId='22222222-2222-4222-8222-222222222222',accountId='33333333-3333-4333-8333-333333333333',assetId='44444444-4444-4444-8444-444444444444',other='55555555-5555-4555-8555-555555555555',videoId='66666666-6666-4666-8666-666666666666';
+const ctx=(plan,role='owner',changes={})=>({grant:{accountId,businessId,role},entitlement:{verified:true,accountId,plan,...changes}});
+const photo={id:assetId,accountId,businessId,status:'active',mimeType:'image/jpeg',title:'Photo',reuseAllowed:true,providerFileId:'secret',webUrl:'private',provenance:'unknown'};
+const video={...photo,id:videoId,mimeType:'video/mp4'};
+function repo(context,rows=[photo,video]){return {resolveAuthorized:async()=>context,listScoped:async()=>rows,getScoped:async({assetId})=>rows.find(r=>r.id===assetId)};}
+for(const plan of ['review_basic','review_pro','review_advanced'])test(plan+' only basic library',()=>{assert.equal(authorize(ctx(plan),businessId,'list','review').photoOnly,true);assert.throws(()=>authorize(ctx(plan),businessId,'edit_video'),{status:403});assert.throws(()=>authorize(ctx(plan),businessId,'upload_broll'),{status:403});});
+for(const plan of ['social','complete'])test(plan+' advanced access',()=>{for(const op of ['crop','edit_video','edit_audio','record_voice','upload_broll','tag'])assert.equal(authorize(ctx(plan),businessId,op,'social').permissions.edit,true);});
+test('review surface stays basic even for Complete',()=>assert.throws(()=>authorize(ctx('complete'),businessId,'crop','review'),{status:403}));
+test('social-only does not unlock review',()=>assert.throws(()=>authorize(ctx('social'),businessId,'list','review'),{status:403}));
+test('read-only member cannot edit',()=>assert.throws(()=>authorize(ctx('complete','member'),businessId,'edit_video'),{status:403}));
+test('no inferred admin',()=>assert.throws(()=>authorize(ctx('complete','super_admin'),businessId,'list'),{status:404}));
+test('verified admin still needs entitlement',()=>{const c=ctx('none','super_admin');c.grant.platformAdminVerified=true;assert.throws(()=>authorize(c,businessId,'list'),{status:403});});
+test('invalid subscription and account fail closed',()=>{for(const c of [ctx('none'),ctx('unknown'),ctx('complete','owner',{verified:false}),ctx('complete','owner',{accountId:other})])assert.throws(()=>authorize(c,businessId,'list'),{status:403});});
+test('explicit verified module revocation',()=>assert.throws(()=>authorize(ctx('complete','owner',{modules:{social:false}}),businessId,'crop'),{status:403}));
+test('none cannot override with modules',()=>assert.throws(()=>authorize(ctx('none','owner',{modules:{social:true}}),businessId,'list'),{status:403}));
+test('membership cannot cross business',()=>assert.throws(()=>authorize(ctx('complete'),other,'list'),{status:404}));
+test('Review picker excludes video, unapproved photo, foreign tenant, duplicate and locators',async()=>{let m=makeMedia(repo(ctx('review_basic'),[photo,photo,video,{...photo,id:other,reuseAllowed:false},{...photo,id:other,businessId:other}]));let result=await m.list({userId,businessId,product:'review'});assert.equal(result.assets.length,1);assert.equal(result.assets[0].id,assetId);assert.equal('providerFileId' in result.assets[0],false);assert.equal('webUrl' in result.assets[0],false);});
+test('Social list includes video but selection needs rights',async()=>{const m=makeMedia(repo(ctx('social'),[photo,{...video,reuseAllowed:false}]));assert.equal((await m.list({userId,businessId})).assets.length,2);await assert.rejects(m.select({userId,businessId,assetId:videoId,product:'social'}),{status:404});});
+test('direct asset request is tenant scoped',async()=>{const m=makeMedia(repo(ctx('complete'),[{...photo,accountId:other}]));await assert.rejects(m.select({userId,businessId,assetId,product:'review'}),{status:404});});
+test('variant plans safeguard originals and enforce product gates',async()=>{let m=makeMedia(repo(ctx('complete')));assert.deepEqual(await m.variant({userId,businessId,assetId,platform:'instagram',preset:'portrait'}),{assetId,width:1080,height:1350,platform:'instagram',preset:'portrait',preserveOriginal:true,mode:'crop_or_fit'});m=makeMedia(repo(ctx('review_basic')));await assert.rejects(m.variant({userId,businessId,assetId,platform:'instagram',preset:'portrait',product:'shared'}),{status:403});assert.throws(()=>planVariant('tiktok','landscape'),{status:400});});
