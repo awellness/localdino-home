@@ -9,7 +9,7 @@
 const PLAN_NAMES = {review_basic:'Review Dino Basic',review_advanced:'Review Dino Advanced',social:'Social Dino',complete:'Local Dino Complete',none:'No active subscription'};
 const PLAN_MODULES = {review_basic:['review'],review_advanced:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
 const MODULE_NAMES = {review:'Review Dino',advanced:'Review Dino Advanced',social:'Social Dino',blog:'Blog Dino'};
-const VIEWS = {overview:'Overview',settings:'Account'};
+const VIEWS = {overview:'Overview',settings:'Settings',business:'Business Setup',media:'Media Library',approvals:'Approvals',ask:'Ask Dino'};
 
 function accessFor(session, module) {
   const e = session && session.entitlements;
@@ -22,57 +22,43 @@ function planName(session) {
   const e=session && session.entitlements;
   return e && e.verified===true && typeof e.plan==='string' && Object.hasOwn(PLAN_NAMES,e.plan) ? PLAN_NAMES[e.plan] : 'Beta workspace';
 }
-function productUrl(session, module) {
-  if (module === 'review' || module === 'advanced') {
-    // Review Dino now has a receiver in source; wait for its verified deployment and capability.
-    // Keep the existing workspace reachable until the verified handoff capability is supplied.
-    return session && session.handoffs && session.handoffs.review === true ? '/api/auth/go?product=review' : 'https://review.localdino.com/app.html';
+const REVIEW_ROUTES={dashboard:'/app.html',reviews:'/google.html',posts:'/google.html#posts',visibility:'/visibility.html',requests:'/app.html#cSlug'};
+const SOCIAL_VIEWS=['home','new','posts','autopilot','blog','research','media','setup','connections','approve','calendar'];
+function productUrl(session,module,view){
+  if(module==='review'||module==='advanced'){
+    const safe=Object.hasOwn(REVIEW_ROUTES,view)?view:'dashboard';
+    if(session?.handoffs?.review===true)return '/api/auth/go?product=review'+(view?'&view='+safe:'');
+    return 'https://review.localdino.com'+REVIEW_ROUTES[safe];
   }
-  return '/api/auth/go?product=social';
+  return '/api/auth/go?product=social'+(SOCIAL_VIEWS.includes(view)?'&view='+view:'');
 }
-function getView(hash) {
-  const key=String(hash||'').replace(/^#/,'');
-  return Object.hasOwn(VIEWS,key) ? key : 'overview';
-}
-if (typeof module !== 'undefined' && module.exports) module.exports={accessFor,planName,productUrl,getView};
-
-if (typeof document !== 'undefined') {
-  const $=id=>document.getElementById(id);
-  let session=null;
-  const state=m=>accessFor(session,m);
-  const status=m=>state(m)==='open'?'Included':state(m)==='locked'?'🔒 Not included':'Beta · access pending';
-  const product=(m,name,subtitle,description,features,img,theme)=>{
-    const isLocked=state(m)==='locked';
-    const url=isLocked?'/pricing':productUrl(session,m);
-    return `<article class="product ${theme}"><div class="product-banner"><img src="${img}" alt="" width="96" height="96"><span class="status ${state(m)}">${status(m)}</span></div><div class="product-body"><p class="product-category">${subtitle}</p><h2>${name}</h2><p class="product-description">${description}</p><ul>${features.map(f=>`<li>${f}</li>`).join('')}</ul><a class="product-action ${isLocked?'upgrade':''}" href="${url}">${isLocked?'🔒 View plans':'Open '+name}<span aria-hidden="true">→</span></a></div></article>`;
-  };
-  const overview=()=>`<section class="welcome"><div><h1>Your business dashboard</h1><p>Choose a workspace to manage your marketing.</p></div><a class="plan" href="#settings"><span>Current access</span><strong>${planName(session)}</strong></a></section>
-  <section aria-labelledby="products-title"><div class="section-heading"><h2 id="products-title">Your products</h2><a href="/pricing" class="text-link">Compare plans →</a></div><div class="product-grid">
-  ${product('review','Review Dino','Reputation management','Build your local reputation and manage how customers find and review your business.',['Review requests and responses','Google Business Profile','Local visibility and analytics'],'/assets/dinos/review-dino-96.png','review')}
-  ${product('social','Social Dino','Content & social marketing','Create and publish your business content, manually or on autopilot.',['Creative Studio and video editing','Social calendar and blogs','Service research and media library'],'/assets/dinos/social-dino-96.png','social')}
-  </div></section>
-  <section class="shared" aria-labelledby="shared-title"><div class="section-heading"><h2 id="shared-title">Your Local Dino account</h2></div><div class="account-row"><div><strong>Sign-in &amp; billing</strong><p id="account-email"></p></div><a class="secondary" href="#settings">Manage account →</a></div><div class="shared-future"><div><strong>Shared workspace</strong><p>Business profile, approvals, media library, research and Ask Dino will connect here as they become available. For now, use them in your product workspace.</p></div><span class="status unknown">Planned</span></div></section>`;
-  const settings=()=>`<section class="welcome"><div><h1>Your account</h1><p>Manage your Local Dino sign-in and plan.</p></div><a class="text-link" href="#overview">← Dashboard</a></section><section class="account-card"><h2>Account details</h2><div class="account-field"><span>Signed in as</span><strong id="account-email"></strong></div><div class="account-field"><span>Current access</span><strong>${planName(session)}</strong></div><p class="note">${session?.entitlements?.verified===true?'Your subscription access is based on your account’s verified plan.':'Subscription access is not connected yet. Existing beta permissions still apply in each workspace.'}</p><div class="actions"><a class="primary" href="/pricing">View plans</a><a class="secondary" href="/api/auth/logout">Sign out</a></div></section>`;
-  function render(){
-    if(!session)return;
-    const view=getView(location.hash);
-    document.querySelectorAll('[data-view]').forEach(a=>{if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-    $('main-content').innerHTML=view==='settings'?settings():overview();
-    const email=typeof session.email==='string'?session.email:'';
-    $('account-email').textContent=email||'Signed in';
-    $('header-avatar').textContent=email?email.split('@')[0].slice(0,2).toUpperCase():'LD';
-  }
-  async function start(){
-    $('loading').hidden=false;$('auth-error').hidden=true;$('workspace').hidden=true;
-    try{
-      const res=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-      if(res.status===401){location.replace('/login');return;}
-      if(!res.ok)throw Error('Session lookup failed');
-      const data=await res.json();if(data.signedIn!==true){location.replace('/login');return;}
-      session=data;render();$('workspace').hidden=false;$('loading').hidden=true;
-    }catch{ $('loading').hidden=true;$('auth-error').hidden=false; }
-  }
-  window.addEventListener('hashchange',()=>{render();$('main-content').focus({preventScroll:true});window.scrollTo(0,0);});
-  $('retry').addEventListener('click',start);
-  start();
+function getView(hash){const key=String(hash||'').replace(/^#/,'');return Object.hasOwn(VIEWS,key)?key:'overview';}
+const REVIEW_ITEMS=[['Dashboard','review','dashboard'],['Reviews','advanced','reviews'],['Review page & QR','review','requests'],['Google Posts','advanced','posts'],['Visibility','advanced','visibility']];
+const SOCIAL_ITEMS=[['Dashboard','social','home'],['Create','social','new'],['Content','social','posts'],['Autopilot','social','autopilot'],['Blog','blog','blog'],['Research','social','research']];
+function destination(session,m,v){return accessFor(session,m)==='locked'?'/pricing':productUrl(session,m,v);}
+if(typeof module!=='undefined'&&module.exports)module.exports={accessFor,planName,productUrl,getView,destination,REVIEW_ITEMS,SOCIAL_ITEMS};
+if(typeof document!=='undefined'){
+ const $=id=>document.getElementById(id);
+ let session=null;
+ const state=m=>accessFor(session,m);
+ const status=m=>state(m)==='locked'?'🔒 Not included':state(m)==='open'?'Included':'Beta · access pending';
+ const link=(label,m,v,cls='secondary')=>`<a class="${cls}" href="${destination(session,m,v)}">${state(m)==='locked'?'🔒 ':''}${label}${cls==='product-action'?' <span aria-hidden="true">→</span>':''}</a>`;
+ const navLink=(label,icon,v)=>`<a class="side-link" href="#${v}" data-view="${v}"><span aria-hidden="true">${icon}</span>${label}</a>`;
+ const group=(name,m,items,img)=>`<details class="product-group" open><summary><img src="${img}" alt=""> <span>${name}</span>${state(m)==='locked'?'<span class="lock" aria-label="Not included">🔒</span>':''}<span class="chevron" aria-hidden="true">›</span></summary><div class="children">${items.map(([label,mod,view])=>link(label,mod,view,'child-link')).join('')}</div></details>`;
+ function navigation(){ $('navigation').innerHTML=`<div class="nav-label">WORKSPACE</div>${navLink('Overview','⌂','overview')}${navLink('Approvals','▣','approvals')}<hr><div class="nav-label">MARKETING</div>${group('Review Dino','review',REVIEW_ITEMS,'/assets/dinos/review-dino-96.png')}${group('Social Dino','social',SOCIAL_ITEMS,'/assets/dinos/social-dino-96.png')}<hr><div class="nav-label">BUSINESS</div>${navLink('Business Setup','▤','business')}${navLink('Media Library','▧','media')}${navLink('Ask Dino','✦','ask')}${navLink('Settings','⚙','settings')}<div class="side-footer">${planName(session)}</div>`;}
+ const head=(title,sub)=>`<section class="welcome"><div><h1>${title}</h1><p>${sub}</p></div></section>`;
+ const card=(title,desc,items)=>`<section class="account-card shared-card"><h2>${title}</h2><p class="note">${desc}</p><div class="actions">${items.join('')}</div></section>`;
+ const overview=()=>head('Your business workspace','Manage your reviews and marketing from one place.')+`<section><div class="section-heading"><h2>Your products</h2><a class="text-link" href="/pricing">Compare plans →</a></div><div class="product-grid">${[['review','Review Dino','Local reputation, Google reviews and visibility','review'],['social','Social Dino','Create, publish and automate marketing content','social']].map(([m,n,d,img])=>`<article class="product"><div class="compact-product"><img src="/assets/dinos/${img}-dino-96.png" alt="" width="56" height="56"><div><h2>${n}</h2><p class="note">${d}</p></div></div><span class="status ${state(m)}">${status(m)}</span>${link(state(m)==='locked'?'View plans':'Open '+n,m,m==='review'?'dashboard':'home','product-action')}</article>`).join('')}</div></section>
+ <section class="overview-resources"><h2>Business workspace</h2><a href="#business"><strong>Business Setup</strong><span>Information, services and connections →</span></a><a href="#approvals"><strong>Approvals</strong><span>Review replies, social content and blog drafts →</span></a><a href="#media"><strong>Media Library</strong><span>Business assets and B-roll →</span></a></section>`;
+ const pages={
+ overview,
+ settings:()=>head('Settings','Manage your Local Dino sign-in and plan.')+`<section class="account-card"><h2>Account details</h2><div class="account-field"><span>Signed in as</span><strong id="account-email"></strong></div><div class="account-field"><span>Current access</span><strong>${planName(session)}</strong></div><p class="note">${session?.entitlements?.verified===true?'Your subscription access is based on your account’s verified plan.':'Subscription access is not connected yet. Existing beta permissions still apply in each workspace.'}</p><div class="actions"><a class="primary" href="/pricing">View plans</a><a class="secondary" href="/api/auth/logout">Sign out</a></div></section>`,
+ business:()=>head('Business Setup','Your business profile, services, branding and connections.')+card('Business information & services','Shared profile and service data are not connected yet. Edit the existing records here without creating duplicate profiles.',[link('Review Dino business setup','review','dashboard'),link('Social Dino My Business','social','setup')])+card('Connections','Manage existing product integrations.',[link('Google Business Profile','advanced','reviews'),link('Social connections','social','connections')]),
+ media:()=>head('Media Library','Photos, videos, recordings and B-roll.')+card('Existing media library','Social Dino’s full library remains available. A shared, account-scoped catalog with asset origins and service tags is planned.',[link('Open media library','social','media')]),
+ approvals:()=>head('Approvals','Open the existing queues. A combined live queue is not connected yet.')+card('Review Dino','Google reviews and posts.',[link('Review replies','advanced','reviews'),link('Google Posts','advanced','posts')])+card('Social Dino','Review social content and blog drafts.',[link('Content approvals','social','approve'),link('Blog drafts','blog','blog')]),
+ ask:()=>head('Ask Dino','A shared cross-product assistant is planned.')+card('Existing assistants','Use the assistant in your current product while we connect shared business data.',[link('Review Dino','review','dashboard'),link('Social Dino','social','home')])
+ };
+ function render(){if(!session)return;const view=getView(location.hash);document.querySelectorAll('[data-view]').forEach(a=>{if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('main-content').innerHTML=pages[view]();const email=typeof session.email==='string'?session.email:'';if(view==='settings')$('account-email').textContent=email||'Signed in';$('header-avatar').textContent=email?email.split('@')[0].slice(0,2).toUpperCase():'LD';}
+ async function start(){$('loading').hidden=false;$('auth-error').hidden=true;$('workspace').hidden=true;try{const res=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(res.status===401){location.replace('/login');return;}if(!res.ok)throw Error('Session lookup failed');const data=await res.json();if(data.signedIn!==true){location.replace('/login');return;}session=data;navigation();render();$('workspace').hidden=false;$('loading').hidden=true;}catch{$('loading').hidden=true;$('auth-error').hidden=false;}}
+ window.addEventListener('hashchange',()=>{render();$('main-content').focus({preventScroll:true});window.scrollTo(0,0);});$('retry').addEventListener('click',start);start();
 }
