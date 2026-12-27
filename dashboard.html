@@ -1,31 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welcome · Local Dino</title>
-<style>
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6faf7;color:#1c2b22;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .card{background:#fff;border-radius:16px;padding:30px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.06)}
-  h1{font-size:22px;margin:0 0 6px} p.s{color:#5b6b61;font-size:14px;margin:0 0 22px}
-  .btn{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #cdd9d1;background:#fff;color:#1c2b22;font-size:16px;text-align:center;text-decoration:none;margin-bottom:12px}
-  .btn.primary{background:#4f9470;border-color:#4f9470;color:#fff}
-  .out{display:block;text-align:center;color:#5b6b61;font-size:14px;margin-top:14px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Workspace · Local Dino</title>
+  <link rel="stylesheet" href="/dashboard.css?v=1">
+  <script src="/dashboard.js?v=1" defer></script>
 </head>
 <body>
-<main class="card">
-  <h1>Welcome to Local Dino</h1>
-  <p class="s" id="who">Checking your sign-in…</p>
-  <a class="btn primary" href="/api/auth/go?product=review">Open Review Dino</a>
-  <a class="btn primary" href="/api/auth/go?product=social">Open Social Dino</a>
-  <a class="out" href="/api/auth/logout">Sign out</a>
-</main>
-<script>
-  fetch('/api/auth/me').then(r => r.json()).then(d => {
-    if (!d.signedIn) { location.replace('/login'); return; }
-    document.getElementById('who').textContent = 'Signed in as ' + d.email + '. Pick a product to open.';
-  }).catch(() => { location.replace('/login'); });
-</script>
+  <a class="skip" href="#main-content">Skip to content</a>
+  <div id="loading" class="loading" role="status">Opening your Local Dino workspace…</div>
+  <div id="auth-error" class="loading" hidden><h1>Couldn't open your workspace</h1><p>Check your connection and try again.</p><button id="retry" type="button" class="primary">Try again</button> <a href="/login">Log in</a></div>
+  <div id="workspace" class="shell" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-icon" aria-hidden="true"></span><span>Local<span class="brand-accent">Dino</span></span></a><button id="close-menu" type="button" class="close-menu" aria-label="Close navigation">×</button></div>
+      <div class="account"><span class="account-avatar" id="account-initial">LD</span><span class="account-text"><strong>Your workspace</strong><small id="sidebar-email"></small></span></div>
+      <nav id="navigation" aria-label="Main navigation">
+        <span class="nav-label">WORKSPACE</span>
+        <a href="#overview" data-view="overview" class="nav-item" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</a>
+        <a href="#create" data-view="create" class="nav-item create-link" data-module="social"><span class="nav-icon" aria-hidden="true">＋</span> Create <span class="nav-lock" hidden>🔒</span></a>
+        <a href="#approvals" data-view="approvals" class="nav-item"><span class="nav-icon" aria-hidden="true">▣</span> Approvals</a>
+        <a href="#calendar" data-view="calendar" class="nav-item"><span class="nav-icon" aria-hidden="true">▦</span> Calendar</a>
+        <span class="nav-label">MARKETING</span>
+        <a href="#review" data-view="review" class="nav-item" data-module="review"><img src="/assets/dinos/review-dino-96.png" alt="" class="nav-product"> Review Dino <span class="nav-lock" hidden>🔒</span></a>
+        <a href="#social" data-view="social" class="nav-item" data-module="social"><img src="/assets/dinos/social-dino-96.png" alt="" class="nav-product"> Social Dino <span class="nav-lock" hidden>🔒</span></a>
+        <div class="subnav" aria-label="Social Dino tools">
+          <a href="#content" data-view="content" class="nav-item" data-module="social">Content <span class="nav-lock" hidden>🔒</span></a>
+          <a href="#video" data-view="video" class="nav-item" data-module="social">Video Editor <span class="nav-lock" hidden>🔒</span></a>
+          <a href="#autopilot" data-view="autopilot" class="nav-item" data-module="social">Autopilot <span class="nav-lock" hidden>🔒</span></a>
+        </div>
+        <a href="#blog" data-view="blog" class="nav-item" data-module="blog"><span class="nav-icon" aria-hidden="true">✎</span> Blog Dino <span class="nav-lock" hidden>🔒</span></a>
+        <span class="nav-label">RESOURCES</span>
+        <a href="#research" data-view="research" class="nav-item" data-module="social"><span class="nav-icon" aria-hidden="true">⌕</span> Research <span class="nav-lock" hidden>🔒</span></a>
+        <a href="#media" data-view="media" class="nav-item"><span class="nav-icon" aria-hidden="true">▧</span> Media Library</a>
+        <a href="#settings" data-view="settings" class="nav-item"><span class="nav-icon" aria-hidden="true">⚙</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot" aria-hidden="true"></span><div><strong id="sidebar-plan">Beta workspace</strong><small id="sidebar-plan-note">Subscription setup in progress</small></div></div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar"><button id="menu" class="menu" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation">☰</button><div class="crumb">Workspace <span>›</span> <strong id="breadcrumb">Overview</strong></div><a class="ask" href="#ask">✦ <span>Ask Dino</span></a><a class="avatar" id="header-avatar" href="#settings" aria-label="Account settings">LD</a></header>
+      <main id="main-content" class="content" tabindex="-1" aria-live="polite"></main>
+      <footer class="foot"><span>Local Dino</span><a href="/pricing">Plans & pricing</a><a href="mailto:support@localdino.com">Support</a></footer>
+    </div>
+  </div>
 </body>
 </html>
