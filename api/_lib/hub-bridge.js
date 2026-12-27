@@ -1,0 +1,29 @@
+'use strict';
+const {createHmac,randomUUID}=require('node:crypto');
+const {HubError,UUID}=require('./hub-domain');
+const URL='https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/localdino-hub';
+const errors={not_found:[404,'Business not available.'],forbidden:[403,'You do not have permission to edit this business.'],conflict:[409,'Profile changed. Reload and review before saving.'],not_ready:[409,'Shared profile needs owner-approved setup.'],sync_pending:[409,'Resolve the previous product synchronization before saving another revision.'],invalid:[400,'Invalid profile changes.']};
+function createBridgeRepository({secret,fetcher=fetch,now=()=>Date.now()}){
+ if(typeof secret!=='string'||secret.length<32)throw Error('Private Hub bridge not configured');
+ const check=v=>{if(typeof v!=='string'||!UUID.test(v))throw new HubError(400,'Invalid business or login identifier.');return v;};
+ async function rpc(operation,args){
+  const iat=Math.floor(now()/1000),body=JSON.stringify({v:1,iat,exp:iat+30,jti:randomUUID(),operation,args});
+  const signature=createHmac('sha256',secret).update('localdino:hub:v1:'+body).digest('hex');
+  try{
+   const r=await fetcher(URL,{method:'POST',redirect:'error',cache:'no-store',headers:{'content-type':'application/json','x-localdino-hub-signature':signature},body,signal:AbortSignal.timeout(12000)});
+   if(!r.ok)throw new HubError(503,'Shared business storage is unavailable.');
+   const value=await r.json();
+   if(value&&typeof value.error==='string'){
+    const [status,message]=Object.hasOwn(errors,value.error)?errors[value.error]:[503,'Shared business request failed.'];
+    throw new HubError(status,message);
+   }
+   return value;
+  }catch(e){if(e instanceof HubError)throw e;throw new HubError(503,'Shared business storage is unavailable.');}
+ }
+ return {
+  async listAuthorized(userId){const r=await rpc('list',{p_user:check(userId)});if(!Array.isArray(r))throw new HubError(503,'Business list unavailable.');return r;},
+  readAuthorized({userId,businessId}){return rpc('read',{p_user:check(userId),p_business:check(businessId)});},
+  commitAuthorized({userId,businessId,accountId,revision,changes}){return rpc('commit',{p_user:check(userId),p_business:check(businessId),p_account:check(accountId),p_revision:revision,p_changes:changes});}
+ };
+}
+module.exports={createBridgeRepository};
