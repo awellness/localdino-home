@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing · Local Dino</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6faf7;color:#1c2b22;margin:0;padding:40px 20px}
+  h1{text-align:center;font-size:30px;margin:0 0 8px}
+  p.sub{text-align:center;color:#5b6b61;margin:0 0 36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1000px;margin:0 auto}
+  .plan{background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 30px rgba(0,0,0,.06);display:flex;flex-direction:column}
+  .plan.best{outline:2px solid #4f9470}
+  .plan h2{font-size:18px;margin:0 0 4px}
+  .price{font-size:32px;font-weight:700;margin:8px 0 2px}
+  .per{color:#5b6b61;font-size:14px;margin-bottom:14px}
+  ul{padding-left:18px;color:#3a4a40;font-size:14px;line-height:1.6;margin:0 0 18px;flex:1}
+  .btn{display:block;text-align:center;padding:12px;border-radius:10px;background:#4f9470;color:#fff;text-decoration:none;font-size:15px}
+  .btn.disabled{background:#cdd9d1;color:#5b6b61;pointer-events:none}
+  .note{max-width:700px;margin:30px auto 0;color:#5b6b61;font-size:13px;text-align:center}
+  /* DRAFT: remove this banner before launch */
+  .draft{max-width:700px;margin:0 auto 22px;background:#fff4d6;border:1px solid #e8c964;color:#6b5300;padding:10px 14px;border-radius:10px;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="draft">DRAFT. Buy buttons stay disabled until the GHL checkout links are added and the prices are confirmed by the owner.</div>
+<h1>One platform. Pick your plan.</h1>
+<p class="sub">Sign in once. Your products unlock when your plan is active.</p>
+
+<div class="grid">
+  <section class="plan" data-plan="review_basic">
+    <h2>Review Dino Basic</h2>
+    <div class="price">$9.99</div><div class="per">per month</div>
+    <ul><li>Google Business Profile posts</li><li>Review requests and replies</li><li>Rank heat map</li></ul>
+    <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
+  </section>
+
+  <section class="plan" data-plan="review_advanced">
+    <h2>Review Dino Advanced</h2>
+    <div class="price">$49</div><div class="per">per month</div>
+    <ul><li>Everything in Basic</li><li>Autopilot and AI visibility</li><li>Extra locations available ($39 each, to confirm)</li></ul>
+    <a class="btn disabled" data-checkout="review_advanced" href="#">Buy — link pending</a>
+  </section>
+
+  <section class="plan" data-plan="social">
+    <h2>Social Dino</h2>
+    <div class="price">$139</div><div class="per">per month</div>
+    <ul><li>Video and image posts</li><li>Autopilot scheduling</li><li>Facebook, Instagram, TikTok</li></ul>
+    <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
+  </section>
+
+  <section class="plan best" data-plan="complete">
+    <h2>Local Dino Complete</h2>
+    <div class="price">$149</div><div class="per">per month</div>
+    <ul><li>Both Review Dino Advanced and Social Dino</li><li>One login, one dashboard</li></ul>
+    <a class="btn disabled" data-checkout="complete" href="#">Buy — link pending</a>
+  </section>
+</div>
+
+<p class="note">Prices are the owner's proposal and are not yet confirmed. Annual pricing and extra-location add-ons are not shown yet.</p>
+
+<script>
+  // Once a GHL checkout link is set for a plan, add it here. The customer's email is added as ?email=...
+  const CHECKOUT = {
+    review_basic: "",
+    review_advanced: "",
+    social: "",
+    complete: ""
+  };
+  document.querySelectorAll("[data-checkout]").forEach(btn => {
+    const url = CHECKOUT[btn.dataset.checkout];
+    if (url) {
+      btn.href = url;
+      btn.textContent = "Buy now";
+      btn.classList.remove("disabled");
+    }
+  });
+</script>
+</body>
+</html>
