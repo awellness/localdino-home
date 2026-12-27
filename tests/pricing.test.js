@@ -13,13 +13,14 @@ test('four product prices and live checkout wiring preserved',()=>{
  vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{querySelectorAll(){return buttons;}}});
  for(const [i,[,key,body]] of cards.entries()){
   assert.ok(body.includes('<div class="price">'+expected[key][0]+'</div>'));
+  assert.ok(body.indexOf('data-checkout=') < body.indexOf('<ul>'), 'CTA must precede features');
   assert.equal(buttons[i].href,'https://web.localdino.com/payment-link/'+expected[key][1]);
   assert.equal(buttons[i].textContent,'Get started');
  }
 });
 test('Social has live creative features and explicit rollout / development states',()=>{
  const social=cards.find(c=>c[1]==='social')[2];
- for(const s of ['Research and original hooks','AI-assisted videos','Smart video editor','Ask Dino','Blog Dino','competitor ad discovery','In rollout','In development'])assert.ok(social.includes(s),s);
+ for(const s of ['AI research &amp; original hooks','AI-assisted videos','Smart video editor','Ask Dino','Blog Dino','competitor ad discovery','In rollout','In development'])assert.ok(social.includes(s),s);
  assert.ok(html.includes('no unlimited AI renders'));
  assert.ok(!html.includes('Each higher plan includes'));
 });
