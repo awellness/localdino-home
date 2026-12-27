@@ -486,17 +486,10 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
   <div class="ld-box">
     <button class="ld-x" id="ldClose" aria-label="Close">&times;</button>
 
-    <div id="ldPick">
+    <div id="ldSignin">
       <h3 id="ldTitle">Log in to Local Dino</h3>
-      <p class="s">Which dino do you want to open?</p>
-      <button class="ld-btn" data-pick="review">Review Dino</button>
-      <button class="ld-btn" data-pick="social">Social Dino</button>
-    </div>
-
-    <div id="ldSignin" class="ld-hide">
-      <h3>Log in</h3>
-      <p class="s" id="ldWho"></p>
-      <a class="ld-btn" id="ldGoogle" href="#">Continue with Google</a>
+      <p class="s">One login for Review Dino and Social Dino.</p>
+      <a class="ld-btn" id="ldGoogle" href="/api/auth/google">Continue with Google</a>
       <div class="ld-or">or</div>
       <form id="ldEmailForm">
         <input id="ldEmail" type="email" autocomplete="email" placeholder="you@business.com" required>
@@ -508,44 +501,27 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
         <button class="ld-btn primary" type="submit">Log in</button>
       </form>
       <div class="ld-err" id="ldErr" role="alert"></div>
-      <button class="ld-btn" id="ldBack" style="margin-top:8px">Back</button>
+      <button class="ld-btn" id="ldBack" style="margin-top:8px">Close</button>
     </div>
   </div>
 </div>
 <script>
 (function(){
   var overlay=document.getElementById('ldOverlay');
-  var pick=document.getElementById('ldPick'), signin=document.getElementById('ldSignin');
-  var err=document.getElementById('ldErr'), product='', pendingEmail='';
-  var names={review:'Review Dino',social:'Social Dino'};
-  function open(){ overlay.classList.add('open'); show('pick'); }
+  var err=document.getElementById('ldErr'), pendingEmail='';
+  function open(){ overlay.classList.add('open'); err.textContent=''; }
   function close(){ overlay.classList.remove('open'); }
-  function show(which){
-    var isPick=which==='pick';
-    pick.classList.toggle('ld-hide',!isPick);
-    signin.classList.toggle('ld-hide',isPick);
-    err.textContent='';
-    if(!isPick){
-      document.getElementById('ldWho').textContent='Logging in to '+names[product]+'.';
-      document.getElementById('ldGoogle').href='/api/auth/google?product='+encodeURIComponent(product);
-      document.getElementById('ldEmailForm').classList.remove('ld-hide');
-      document.getElementById('ldCodeForm').classList.add('ld-hide');
-    }
-  }
   document.querySelectorAll('[data-open-login]').forEach(function(a){
     a.addEventListener('click',function(e){ e.preventDefault(); open(); });
   });
-  document.querySelectorAll('[data-pick]').forEach(function(b){
-    b.addEventListener('click',function(){ product=b.getAttribute('data-pick'); show('signin'); });
-  });
   document.getElementById('ldClose').addEventListener('click',close);
-  document.getElementById('ldBack').addEventListener('click',function(){ show('pick'); });
+  document.getElementById('ldBack').addEventListener('click',close);
   overlay.addEventListener('click',function(e){ if(e.target===overlay) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
   document.getElementById('ldEmailForm').addEventListener('submit',async function(e){
     e.preventDefault(); err.textContent='';
     pendingEmail=document.getElementById('ldEmail').value.trim();
-    var r=await fetch('/api/auth/email-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingEmail,product:product})});
+    var r=await fetch('/api/auth/email-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingEmail})});
     var d=await r.json().catch(function(){return {};});
     if(!r.ok){ err.textContent=d.error||'Could not send a code.'; return; }
     document.getElementById('ldSentTo').textContent=pendingEmail;

@@ -20,9 +20,9 @@
 <body>
 <main class="card">
   <h1>Log in to Local Dino</h1>
-  <p class="sub" id="who">One login for Review Dino and Social Dino.</p>
+  <p class="sub">One login for Review Dino and Social Dino.</p>
 
-  <a class="btn" id="googleBtn" href="#">Continue with Google</a>
+  <a class="btn" id="googleBtn" href="/api/auth/google">Continue with Google</a>
   <div class="or">or</div>
 
   <form id="emailForm">
@@ -39,22 +39,12 @@
   <div class="err" id="err" role="alert"></div>
 </main>
 <script>
-  const params = new URLSearchParams(location.search);
-  const product = params.get('product');
-  const allowed = ['social', 'review'];
   const err = document.getElementById('err');
-  if (!allowed.includes(product)) {
-    document.getElementById('who').textContent = 'Choose Review Dino or Social Dino on the home page first.';
-    document.getElementById('googleBtn').classList.add('hidden');
-    document.getElementById('emailForm').classList.add('hidden');
-  } else {
-    document.getElementById('googleBtn').href = '/api/auth/google?product=' + encodeURIComponent(product);
-  }
   let pendingEmail = '';
   document.getElementById('emailForm').addEventListener('submit', async (e) => {
     e.preventDefault(); err.textContent = '';
     pendingEmail = document.getElementById('email').value.trim();
-    const r = await fetch('/api/auth/email-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingEmail, product }) });
+    const r = await fetch('/api/auth/email-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingEmail }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { err.textContent = data.error || 'Could not send a code.'; return; }
     document.getElementById('sentTo').textContent = pendingEmail;
@@ -63,7 +53,7 @@
   });
   document.getElementById('codeForm').addEventListener('submit', async (e) => {
     e.preventDefault(); err.textContent = '';
-    const r = await fetch('/api/auth/email-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingEmail, code: document.getElementById('code').value.trim(), product }) });
+    const r = await fetch('/api/auth/email-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingEmail, code: document.getElementById('code').value.trim() }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { err.textContent = data.error || 'Invalid code.'; return; }
     location.href = data.next;

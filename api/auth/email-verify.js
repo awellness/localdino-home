@@ -1,19 +1,18 @@
-const { PRODUCTS, productFor, sign, supa } = require('../_lib/common');
+const { body, signSession, cookie, supa } = require('../_lib/common');
 
-// Checks the emailed code and hands off to the product.
+// Checks the emailed code, opens a localdino.com session, and sends the person to the Welcome page.
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const email = String(body.email || '').trim().toLowerCase();
-  const code = String(body.code || '').trim();
-  const product = productFor(body.product);
-  if (!product || !email || !/^\d{6,8}$/.test(code)) return res.status(400).json({ error: 'Enter the full code.' });
+  const input = body(req);
+  const email = String(input.email || '').trim().toLowerCase();
+  const code = String(input.code || '').trim();
+  if (!email || !/^\d{6,8}$/.test(code)) return res.status(400).json({ error: 'Enter the full code.' });
   try {
     const session = await supa('/verify', { email, token: code, type: 'email' }, null);
     const user = await supa('/user', null, session.access_token);
     if (String(user.email || '').toLowerCase() !== email || !(user.email_confirmed_at || user.confirmed_at)) throw Error('unverified');
-    const pass = sign({ sub: user.id, email, product });
-    res.status(200).json({ next: PRODUCTS[product] + '?token=' + encodeURIComponent(pass) });
+    res.setHeader('Set-Cookie', [cookie('ld_session', signSession({ sub: user.id, email }), 7 * 86400)]);
+    res.status(200).json({ next: '/dashboard.html' });
   } catch {
     res.status(400).json({ error: 'Invalid or expired code. Request a new one.' });
   }
