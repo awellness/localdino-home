@@ -530,7 +530,7 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
   });
   document.getElementById('ldCodeForm').addEventListener('submit',async function(e){
     e.preventDefault(); err.textContent='';
-    var r=await fetch('/api/auth/email-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingEmail,code:document.getElementById('ldCode').value.trim(),product:product})});
+    var r=await fetch('/api/auth/email-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingEmail,code:document.getElementById('ldCode').value.trim()})});
     var d=await r.json().catch(function(){return {};});
     if(!r.ok){ err.textContent=d.error||'Invalid code.'; return; }
     location.href=d.next;
