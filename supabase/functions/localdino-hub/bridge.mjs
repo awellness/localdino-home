@@ -31,6 +31,7 @@ export function createBridge({secret,url,key,writeEnabled=false,fetcher=fetch,no
     // Only enable after the native sync worker has been tested. Atomic revision
     // CAS in ld_hub_commit rejects replay of an already committed request.
     if(!writeEnabled)return reply(503,{error:'writes_disabled'});
+    if(Object.hasOwn(a.p_changes,'logoAssetId'))return reply(200,{error:'forbidden'});
     rpc='ld_hub_commit';
    }else return reply(400,{error:'invalid'});
    const result=await fetcher(url+'/rest/v1/rpc/'+rpc,{method:'POST',redirect:'error',cache:'no-store',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify(a),signal:AbortSignal.timeout(8000)});
