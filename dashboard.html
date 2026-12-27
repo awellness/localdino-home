@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Dashboard · Local Dino</title>
-  <link rel="stylesheet" href="/dashboard.css?v=2">
-  <script src="/dashboard.js?v=2" defer></script>
+  <link rel="stylesheet" href="/dashboard.css?v=3">
+  <script src="/dashboard.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main-content">Skip to content</a>
@@ -16,11 +16,11 @@
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="/dashboard" aria-label="Local Dino dashboard"><span class="brand-icon" aria-hidden="true"></span><span>Local<span class="brand-accent">Dino</span></span></a>
-        <nav aria-label="Main navigation"><a href="#overview" data-view="overview" aria-current="page">Dashboard</a><a href="#settings" data-view="settings">Account</a></nav>
+        <div class="top-spacer"></div><a class="top-plans" href="/pricing">Plans &amp; pricing</a>
         <a class="avatar" id="header-avatar" href="#settings" aria-label="Account settings">LD</a>
       </div>
     </header>
-    <main id="main-content" class="content" tabindex="-1" aria-live="polite"></main>
+    <div class="workspace-body"><aside class="side" aria-label="Workspace navigation"><nav id="navigation"></nav></aside><main id="main-content" class="content" tabindex="-1" aria-live="polite"></main></div>
     <footer class="foot"><span>Local Dino</span><a href="/pricing">Plans &amp; pricing</a><a href="mailto:support@localdino.com">Support</a></footer>
   </div>
 </body>

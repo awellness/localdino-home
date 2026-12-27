@@ -6,8 +6,10 @@ module.exports = async (req, res) => {
   let s = null;
   try { s = readSession(req); } catch { s = null; }
   if (!product || !s) { res.writeHead(302, { Location: '/login' }); return res.end(); }
+  const views = {social:['home','new','posts','autopilot','blog','research','media','setup','connections','approve','calendar'],review:['dashboard','reviews','posts','visibility','requests']};
+  const view = typeof req.query.view === 'string' && views[product].includes(req.query.view) ? req.query.view : '';
   const pass = signPass({ sub: s.sub, email: s.email }, product);
   res.setHeader('Cache-Control', 'no-store');
-  res.writeHead(302, { Location: PRODUCTS[product] + '?token=' + encodeURIComponent(pass) });
+  res.writeHead(302, { Location: PRODUCTS[product] + '?token=' + encodeURIComponent(pass) + (view ? '#ld=' + view : '') });
   res.end();
 };
