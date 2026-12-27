@@ -1,0 +1,31 @@
+# Business Hub API draft — Dec 27, 2026
+**Status:** local implementation and fixture tests only. No live DB, migrations, billing, provider access or deployment. Runtime intentionally returns 503 for authenticated Hub requests until a production repository is reviewed and wired. The existing product tools still work.
+
+## Ownership and identity
+- Claude: canonical login, account/business membership resolver, explicit super-admin/audit, crosswalk, billing and entitlement enforcement. Owner agency remains internal only; no customer agency plan; same price for one/many businesses.
+- ChatGPT: Business Hub UI, shared profile API, storage design, logo references and synchronization.
+- Canonical user, account and business UUIDs are distinct. Use signed parent session `sub` derived from verified Review Supabase auth, never email or browser claims. No auto-import. Parent selector lists only currently authorized businesses; selecting one does not create/link a Social workspace.
+- Server membership is evaluated per business, including account consistency. Account-wide scope must be explicitly authorized by existing memberships; do not infer from agency type or subscription. Owner/manager can edit, staff/member read only (proposed conservative policy; confirm with Claude); explicit audited super-admin only. No public client access to shared tables.
+
+## Routes
+- `GET /api/business-hub/businesses` returns `{businesses:[{accountId,businessId,name,canEdit,socialLinked,profileReady}]}`. No emails, credential data or fabricated rows.
+- `GET /api/account/profile?businessId=<UUID>` returns `{accountId,businessId,revision,canEdit,profile,logoOptions,sync,connections}`.
+- `PATCH /api/account/profile?businessId=<UUID>` with `{revision,patch}`. PUT accepted as changed-field update, not full replacement. JSON only, same-origin writes, signed session, no-store. The query business ID is a selection only: authorization is rechecked server-side for each operation. No request account or user IDs. 401 unauthenticated, 404 not authorized/unknown business, 403 edit denied, 409 stale/unreconciled profile, 400 invalid input, 503 disabled. Unknown/billing fields rejected.
+- Profile fields: name, industry, website, public phone/contact email, location, description, brand color/voice, audience, differentiators, services [{id,name,description}], logoAssetId (nullable). Stable server-assigned service IDs, exact intentional variants preserved. Existing owner-approved logo asset references only; no browser URL or cross-business asset ID. Native upload remains available.
+- Sync is separate per-product state (pending/synced/partial/conflict/failed/not_connected/not_required). Shared save does not claim a product has been updated. Do not expose native secrets or credentials.
+- UI selection is in-memory only. Choosing another business with unsaved fields asks for confirmation. Native links still open the product's existing workspace; selected-business launch requires Claude's verified business-aware handoff. No implicit paid or social access.
+
+## Storage and repository
+`db/proposed/20261227_business_hub_storage.sql` is an additive proposed schema (not run), dependent on Claude's composite account/business key. No profile rows seeded. Owner-approved reconciliation must initialize each canonical row and baseline without overwriting native values. No real repository configured:
+- `listAuthorized(userId)` obtains current authorized businesses, explicit admin audit if needed, and whether a verified Social link/profile is ready.
+- `readAuthorized({userId,businessId})` resolves membership + profile + logo assets in one authoritative transaction. Check actual canonical account, live current user membership and business scope, not copied mapping role. Explicit superadmin access audited. Return null if unauthorized.
+- `commitAuthorized({userId,businessId,accountId,revision,changes})` locks/rechecks same membership, canonical account, ready profile and logo scope, compares revision, updates only validated changes and queues durable product jobs atomically. Return committed row with separate status. Do not implement read-then-write over unrelated HTTP calls. Atomic database RPCs and migration tests are still required; preserve existing profiles, no duplicate independent profile write forms.
+- Repository fixture in tests is not production persistence; production runtime deliberately unconfigured. Final integration needs authorization resolver from Claude, reconciliation baselines, service description shape and actual provider-specific logo references.
+
+## Synchronization
+`hub-sync.js` implements allowlisted projections, baseline conflict detection, idempotency, verified mapping and compare-and-set worker contract. Review/ Social target operations must use real service-only adapters and durable lease/outbox rows; no email fallback. Claim validates current mapping/revision; do not discard unsynced earlier revisions without carrying their changes into a replacement job. The safest initial worker processes in revision order per business/product; newer revisions cannot overtake pending older jobs. Claim and finish must handle crash/retry and only update latest displayed status accurately. Product CAS must use authoritative target revision (or atomic exact-field comparison) and verify mapping/lease; if unsupported, no write. Preserve native automation/publishing settings and unknown service detail structures. Existing approved logo references are translated only with explicit per-product verified asset mapping. Unsupported fields return partial, never falsely synced. No live worker scheduled or provider writes enabled.
+
+## Verification required before deploy
+- Fixture tests include multiple accounts, staff vs owner, explicit superadmin, cross-tenant denial, forged logo/service IDs, stale revision, membership revoked before write, CSRF, fail-closed unconfigured runtime, conflict and replay, partial sync.
+- Add integration tests for real transactional DB functions, membership/role revocation, superadmin audit, profile seed/reconciliation, durable queue lease/recovery/ordering, target CAS and permissions, native edit conflicts, per-business launch, desktop/mobile.
+- Confirm backups, exact owner-selected linkage, migration/test approval and deployment order. No production write until then.
