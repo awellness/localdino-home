@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<div class="draft">DRAFT. Buy buttons stay disabled until the GHL checkout links are added and the prices are confirmed by the owner.</div>
+<div class="draft">DRAFT. Checkout links are wired. Owner to test each checkout page before this goes live.</div>
 <h1>One platform. Pick your plan.</h1>
 <p class="sub">Sign in once. Your products unlock when your plan is active.</p>
 
@@ -35,11 +35,11 @@
     <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
   </section>
 
-  <section class="plan" data-plan="review_advanced">
+  <section class="plan" data-plan="review_pro">
     <h2>Review Dino Pro</h2>
     <div class="price">$49</div><div class="per">per month</div>
     <ul><li>Everything in Basic</li><li>Autopilot and AI visibility</li></ul>
-    <a class="btn disabled" data-checkout="review_advanced" href="#">Buy — link pending</a>
+    <a class="btn disabled" data-checkout="review_pro" href="#">Buy — link pending</a>
   </section>
 
   <section class="plan" data-plan="social">
@@ -60,12 +60,12 @@
 <p class="note">Monthly prices in USD. Annual plans and additional locations are not offered yet.</p>
 
 <script>
-  // Once a GHL checkout link is set for a plan, add it here. The customer's email is added as ?email=...
+  // GHL payment links (Review Dino location). Keys match the plan keys in the dashboard.
   const CHECKOUT = {
-    review_basic: "",
-    review_advanced: "",
-    social: "",
-    complete: ""
+    review_basic: "https://web.localdino.com/payment-link/6b149699f1ebd38419e7a984",
+    review_pro: "https://web.localdino.com/payment-link/6b149c344f5353fbf32c9c8f",
+    social: "https://web.localdino.com/payment-link/6b31490a2904a980b888bc7b",
+    complete: "https://web.localdino.com/payment-link/6b31490aa17ab0498e0598bf"
   };
   document.querySelectorAll("[data-checkout]").forEach(btn => {
     const url = CHECKOUT[btn.dataset.checkout];
