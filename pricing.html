@@ -25,6 +25,8 @@
   .plan[data-plan="review_basic"]{--accent:var(--teal)}
   .plan[data-plan="review_pro"]{--accent:var(--violet)}
   .plan[data-plan="social"]{--accent:var(--pink)}
+  .pro-card{transform:translateY(-8px);box-shadow:0 22px 56px rgba(123,76,224,.22)}
+  .tag.pop{background:var(--violet)}
   .plan[data-plan="complete"]{--accent:var(--amber);box-shadow:0 18px 50px rgba(242,163,58,.25)}
   .tag{position:absolute;top:-12px;right:18px;background:var(--amber);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
   .plan h2{font-size:18px;margin:4px 0 6px;color:var(--accent)}
@@ -36,6 +38,18 @@
   .btn{display:block;text-align:center;padding:13px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;font-size:15px;font-weight:700}
   .btn:hover{filter:brightness(1.07)}
   .btn.disabled{background:#d9dce6;color:var(--muted);pointer-events:none}
+  .compare{margin:56px auto 0;max-width:1080px;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(40,30,90,.08);overflow-x:auto}
+  .compare h2{font-size:22px;margin:0;padding:24px 24px 4px;letter-spacing:-.3px}
+  .compare p.lede{margin:0;padding:0 24px 18px;color:var(--muted);font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+  th,td{padding:12px 14px;text-align:center;border-top:1px solid var(--line)}
+  th{font-size:14px;padding-top:14px;padding-bottom:14px;border-top:none}
+  th.feat,td.feat{text-align:left;padding-left:24px;color:#3c4357}
+  th.c-basic{color:var(--teal)} th.c-pro{color:var(--violet)} th.c-social{color:var(--pink)} th.c-complete{color:#c9800f}
+  tr.group td{background:#fafbff;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding-left:24px}
+  .yes{font-weight:800;font-size:16px}
+  .yes.c-basic{color:var(--teal)} .yes.c-pro{color:var(--violet)} .yes.c-social{color:var(--pink)} .yes.c-complete{color:#c9800f}
+  .no{color:#c4c9d6}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
@@ -43,8 +57,8 @@
 <header class="hero">
   <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
   <div class="brand"><img src="/logo-96.png" alt="Local Dino logo">Local Dino</div>
-  <h1>One platform. Pick your plan.</h1>
-  <p class="sub">Sign in once. Your products unlock when your plan is active.</p>
+  <h1>Get more reviews. Run your whole local presence.</h1>
+  <p class="sub">One login for every product. Pick a plan and your tools unlock right away.</p>
 </header>
 
 <main class="wrap">
@@ -56,7 +70,8 @@
       <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
     </section>
 
-    <section class="plan" data-plan="review_pro">
+    <section class="plan pro-card" data-plan="review_pro">
+      <span class="tag pop">Most popular</span>
       <h2>Review Dino Pro</h2>
       <div class="price">$49</div><div class="per">per month</div>
       <ul><li>Everything in Basic</li><li>Daily review replies (approve or auto-post)</li><li>Google post autopilot with photos</li><li>Maps rank heat map</li><li>Top-3 competitor gap</li><li>AI search visibility (ChatGPT, Claude, Gemini)</li><li>One-click Google profile fixes</li></ul>
@@ -79,6 +94,40 @@
     </section>
   </div>
 
+
+<section class="compare" aria-label="Plan comparison">
+  <h2>Compare plans</h2>
+  <p class="lede">Each higher plan includes everything in the plans to its left.</p>
+  <table>
+    <thead>
+      <tr>
+        <th class="feat">Feature</th>
+        <th class="c-basic">Basic<br><small>$9.99</small></th>
+        <th class="c-pro">Pro<br><small>$49</small></th>
+        <th class="c-social">Social Dino<br><small>$139</small></th>
+        <th class="c-complete">Complete<br><small>$149</small></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="group"><td colspan="5">Reviews</td></tr>
+      <tr><td class="feat">Branded review page + QR code</td><td class="yes c-basic">✓</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Unlimited customers and reviews</td><td class="yes c-basic">✓</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Reviews written for them by AI</td><td class="yes c-basic">✓</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Daily review replies (approve or auto-post)</td><td class="no">—</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">One-click Google profile fixes</td><td class="no">—</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr class="group"><td colspan="5">Google and AI</td></tr>
+      <tr><td class="feat">Google post autopilot with photos</td><td class="no">—</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Maps rank heat map</td><td class="no">—</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Top-3 competitor gap</td><td class="no">—</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">AI search visibility (ChatGPT, Claude, Gemini)</td><td class="no">—</td><td class="yes c-pro">✓</td><td class="no">—</td><td class="yes c-complete">✓</td></tr>
+      <tr class="group"><td colspan="5">Social</td></tr>
+      <tr><td class="feat">Video and image posts</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Autopilot scheduling</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+      <tr><td class="feat">Facebook, Instagram and TikTok</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
+    </tbody>
+  </table>
+</section>
+
   <p class="note">Monthly prices in USD. Annual plans and additional locations are not offered yet.</p>
 </main>
 
@@ -94,7 +143,7 @@
     const url = CHECKOUT[btn.dataset.checkout];
     if (url) {
       btn.href = url;
-      btn.textContent = "Buy now";
+      btn.textContent = "Get started";
       btn.classList.remove("disabled");
     }
   });
