@@ -5,58 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pricing · Local Dino</title>
 <style>
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6faf7;color:#1c2b22;margin:0;padding:40px 20px}
-  h1{text-align:center;font-size:30px;margin:0 0 8px}
-  p.sub{text-align:center;color:#5b6b61;margin:0 0 36px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1000px;margin:0 auto}
-  .plan{background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 30px rgba(0,0,0,.06);display:flex;flex-direction:column}
-  .plan.best{outline:2px solid #4f9470}
-  .plan h2{font-size:18px;margin:0 0 4px}
-  .price{font-size:32px;font-weight:700;margin:8px 0 2px}
-  .per{color:#5b6b61;font-size:14px;margin-bottom:14px}
-  ul{padding-left:18px;color:#3a4a40;font-size:14px;line-height:1.6;margin:0 0 18px;flex:1}
-  .btn{display:block;text-align:center;padding:12px;border-radius:10px;background:#4f9470;color:#fff;text-decoration:none;font-size:15px}
-  .btn.disabled{background:#cdd9d1;color:#5b6b61;pointer-events:none}
-  .note{max-width:700px;margin:30px auto 0;color:#5b6b61;font-size:13px;text-align:center}
-  .tag{display:inline-block;align-self:flex-start;background:#e7f3ec;color:#2f6b4c;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  :root{
+    --ink:#1c2233; --muted:#5d6478; --line:#e6e9f2;
+    --teal:#0f9d8a; --violet:#7b4ce0; --pink:#e0457b; --amber:#f2a33a;
+  }
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:#fbfbfe}
+  .hero{background:linear-gradient(135deg,#7b4ce0 0%,#e0457b 55%,#f2a33a 100%);color:#fff;padding:28px 20px 90px;text-align:center}
+  .back{position:absolute;top:18px;left:20px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;opacity:.92}
+  .back:hover{opacity:1;text-decoration:underline}
+  .hero{position:relative}
+  .brand{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.3px}
+  .brand img{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px}
+  h1{font-size:36px;margin:30px 0 8px;letter-spacing:-.5px}
+  .sub{margin:0;opacity:.92;font-size:17px}
+  .wrap{max-width:1080px;margin:-64px auto 0;padding:0 20px 40px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+  .plan{background:#fff;border-radius:18px;padding:26px;box-shadow:0 14px 40px rgba(40,30,90,.10);display:flex;flex-direction:column;border-top:6px solid var(--accent);position:relative}
+  .plan[data-plan="review_basic"]{--accent:var(--teal)}
+  .plan[data-plan="review_pro"]{--accent:var(--violet)}
+  .plan[data-plan="social"]{--accent:var(--pink)}
+  .plan[data-plan="complete"]{--accent:var(--amber);box-shadow:0 18px 50px rgba(242,163,58,.25)}
+  .tag{position:absolute;top:-12px;right:18px;background:var(--amber);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+  .plan h2{font-size:18px;margin:4px 0 6px;color:var(--accent)}
+  .price{font-size:36px;font-weight:800;margin:6px 0 0;letter-spacing:-.5px}
+  .per{color:var(--muted);font-size:14px;margin-bottom:16px}
+  ul{list-style:none;padding:0;margin:0 0 22px;flex:1;color:#3c4357;font-size:14px;line-height:1.5}
+  ul li{padding-left:22px;position:relative;margin-bottom:9px}
+  ul li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:800}
+  .btn{display:block;text-align:center;padding:13px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;font-size:15px;font-weight:700}
+  .btn:hover{filter:brightness(1.07)}
+  .btn.disabled{background:#d9dce6;color:var(--muted);pointer-events:none}
+  .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<h1>One platform. Pick your plan.</h1>
-<p class="sub">Sign in once. Your products unlock when your plan is active.</p>
+<header class="hero">
+  <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
+  <div class="brand"><img src="/logo-96.png" alt="Local Dino logo">Local Dino</div>
+  <h1>One platform. Pick your plan.</h1>
+  <p class="sub">Sign in once. Your products unlock when your plan is active.</p>
+</header>
 
-<div class="grid">
-  <section class="plan" data-plan="review_basic">
-    <h2>Review Dino Basic</h2>
-    <div class="price">$9.99</div><div class="per">per month</div>
-    <ul><li>Branded review page + QR code</li><li>Unlimited customers and reviews</li><li>Reviews written for them by AI, each one different</li><li>Mentions your services and town</li></ul>
-    <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
-  </section>
+<main class="wrap">
+  <div class="grid">
+    <section class="plan" data-plan="review_basic">
+      <h2>Review Dino Basic</h2>
+      <div class="price">$9.99</div><div class="per">per month</div>
+      <ul><li>Branded review page + QR code</li><li>Unlimited customers and reviews</li><li>Reviews written for them by AI, each one different</li><li>Mentions your services and town</li></ul>
+      <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
+    </section>
 
-  <section class="plan" data-plan="review_pro">
-    <h2>Review Dino Pro</h2>
-    <div class="price">$49</div><div class="per">per month</div>
-    <ul><li>Everything in Basic</li><li>Daily review replies (approve or auto-post)</li><li>Google post autopilot with photos</li><li>Maps rank heat map</li><li>Top-3 competitor gap</li><li>AI search visibility (ChatGPT, Claude, Gemini)</li><li>One-click Google profile fixes</li></ul>
-    <a class="btn disabled" data-checkout="review_pro" href="#">Buy — link pending</a>
-  </section>
+    <section class="plan" data-plan="review_pro">
+      <h2>Review Dino Pro</h2>
+      <div class="price">$49</div><div class="per">per month</div>
+      <ul><li>Everything in Basic</li><li>Daily review replies (approve or auto-post)</li><li>Google post autopilot with photos</li><li>Maps rank heat map</li><li>Top-3 competitor gap</li><li>AI search visibility (ChatGPT, Claude, Gemini)</li><li>One-click Google profile fixes</li></ul>
+      <a class="btn disabled" data-checkout="review_pro" href="#">Buy — link pending</a>
+    </section>
 
-  <section class="plan" data-plan="social">
-    <h2>Social Dino</h2>
-    <div class="price">$139</div><div class="per">per month</div>
-    <ul><li>Video and image posts</li><li>Autopilot scheduling</li><li>Facebook, Instagram, TikTok</li></ul>
-    <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
-  </section>
+    <section class="plan" data-plan="social">
+      <h2>Social Dino</h2>
+      <div class="price">$139</div><div class="per">per month</div>
+      <ul><li>Video and image posts</li><li>Autopilot scheduling</li><li>Facebook, Instagram, TikTok</li></ul>
+      <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
+    </section>
 
-  <section class="plan best" data-plan="complete">
-    <span class="tag">Best value</span>
-    <h2>Local Dino Complete</h2>
-    <div class="price">$149</div><div class="per">per month</div>
-    <ul><li>Both Review Dino Pro and Social Dino</li><li>One login, one dashboard</li></ul>
-    <a class="btn disabled" data-checkout="complete" href="#">Buy — link pending</a>
-  </section>
-</div>
+    <section class="plan" data-plan="complete">
+      <span class="tag">Best value</span>
+      <h2>Local Dino Complete</h2>
+      <div class="price">$149</div><div class="per">per month</div>
+      <ul><li>Both Review Dino Pro and Social Dino</li><li>One login, one dashboard</li></ul>
+      <a class="btn disabled" data-checkout="complete" href="#">Buy — link pending</a>
+    </section>
+  </div>
 
-<p class="note">Monthly prices in USD. Annual plans and additional locations are not offered yet.</p>
+  <p class="note">Monthly prices in USD. Annual plans and additional locations are not offered yet.</p>
+</main>
 
 <script>
   // GHL payment links (Review Dino location). Keys match the plan keys in the dashboard.
