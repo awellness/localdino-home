@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome · Local Dino</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6faf7;color:#1c2b22;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;border-radius:16px;padding:30px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+  h1{font-size:22px;margin:0 0 6px} p.s{color:#5b6b61;font-size:14px;margin:0 0 22px}
+  .btn{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #cdd9d1;background:#fff;color:#1c2b22;font-size:16px;text-align:center;text-decoration:none;margin-bottom:12px}
+  .btn.primary{background:#4f9470;border-color:#4f9470;color:#fff}
+  .out{display:block;text-align:center;color:#5b6b61;font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Welcome to Local Dino</h1>
+  <p class="s" id="who">Checking your sign-in…</p>
+  <a class="btn primary" href="/api/auth/go?product=review">Open Review Dino</a>
+  <a class="btn primary" href="/api/auth/go?product=social">Open Social Dino</a>
+  <a class="out" href="/api/auth/logout">Sign out</a>
+</main>
+<script>
+  fetch('/api/auth/me').then(r => r.json()).then(d => {
+    if (!d.signedIn) { location.replace('/login'); return; }
+    document.getElementById('who').textContent = 'Signed in as ' + d.email + '. Pick a product to open.';
+  }).catch(() => { location.replace('/login'); });
+</script>
+</body>
+</html>
