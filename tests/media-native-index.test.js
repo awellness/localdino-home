@@ -1,0 +1,18 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {indexNativeMedia}=require('../api/_lib/media-native-index');
+const uuid=n=>String(n).repeat(8)+'-1111-4111-8111-111111111111';
+const mapping={applied:true,accountId:uuid(1),businessId:uuid(2),reviewBusinessId:uuid(3),socialBusinessId:uuid(4)};
+const review={id:uuid(5),business_id:uuid(3),source:'drive',drive_file_id:'drive-file-id',topic:'Consultation',verifiedMimeType:'image/jpeg',sharedReuseVerified:true};
+const social={id:uuid(6),business_id:uuid(4),provider:'google_drive',provider_file_id:'drive-file-id',mime_type:'image/jpeg',title:'Image',service:'Consultation',tags:['Brand'],review_status:'approved',consent_status:'verified',sharedReuseVerified:true};
+const run=(r=[review],s=[social],m=mapping)=>indexNativeMedia({mapping:m,reviewRows:r,socialRows:s});
+test('exact Google Drive identity yields one reference with two native links',()=>{const a=run();assert.equal(a.length,1);assert.equal(a[0].sources.length,2);assert.deepEqual(a[0].serviceTags,['Consultation','Brand']);assert.equal(a[0].reuseAllowed,true);});
+test('canonical ID stable when other source arrives',()=>assert.equal(run([], [social])[0].id,run()[0].id));
+test('matching title or name does not dedup different provider IDs',()=>assert.equal(run([review],[{...social,provider_file_id:'different'}]).length,2));
+test('other businesses excluded',()=>assert.equal(run([{...review,business_id:uuid(9)}],[]).length,0));
+test('mapping must be active',()=>assert.throws(()=>run([],[],{...mapping,applied:false}),{status:409}));
+test('rights unknown or denied never auto approved',()=>{assert.equal(run([review],[{...social,consent_status:'unknown'}])[0].reuseAllowed,false);assert.equal(run([{...review,sharedReuseVerified:false}])[0].reuseAllowed,false);});
+test('conflicting mime prevents reuse',()=>assert.equal(run([review],[{...social,mime_type:'image/png'}])[0].reuseAllowed,false));
+test('native duplicates ignored and locators absent from output',()=>{const a=run([review,review],[{...social,web_url:'private-url'}]);assert.equal(a[0].sources.length,2);assert.equal(JSON.stringify(a).includes('drive-file-id'),false);assert.equal(JSON.stringify(a).includes('private-url'),false);});
+test('separate business gives different canonical ID',()=>assert.notEqual(run()[0].id,run([review],[social],{...mapping,businessId:uuid(9)})[0].id));
+test('unknown source provenance is not inferred from upload/drive',()=>assert.equal(run()[0].provenance,'unknown'));
