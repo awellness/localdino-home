@@ -5,5 +5,6 @@ module.exports = async (req, res) => {
   let s = null;
   try { s = readSession(req); } catch { s = null; }
   if (!s) return res.status(401).json({ signedIn: false });
-  res.status(200).json({ signedIn: true, email: s.email });
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(200).json({ signedIn: true, email: s.email, handoffs: { review: true } });
 };
