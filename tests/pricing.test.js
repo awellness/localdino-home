@@ -36,3 +36,12 @@ test('comparison table contains all 4 plan columns and accurately distinguishes 
  }
  assert.ok(html.includes('Save $39/month')&&html.includes('Only $10 more'));
 });
+
+test('Review plans use accurate benefit-first copy and keep Pro automation distinct',()=>{
+ const basic=cards.find(c=>c[1]==='review_basic')[2],pro=cards.find(c=>c[1]==='review_pro')[2];
+ assert.ok(basic.includes('customer’s own experience'));
+ assert.ok(!basic.includes('Automated review replies'));
+ assert.ok(pro.includes('Your AI reputation and Google visibility agent'));
+ assert.ok(pro.includes('Automated review replies')&&pro.includes('Google post Autopilot'));
+ assert.ok(!html.includes('Reviews written for them by AI'));
+});
