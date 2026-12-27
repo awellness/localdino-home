@@ -32,11 +32,12 @@ function productUrl(session,module,view){
   }
   return '/api/auth/go?product=social'+(SOCIAL_VIEWS.includes(view)?'&view='+view:'');
 }
+function requestedProduct(search){return search==='?open=review'?'review':search==='?open=social'?'social':null;}
 function getView(hash){const key=String(hash||'').replace(/^#/,'');return Object.hasOwn(VIEWS,key)?key:'overview';}
 const REVIEW_ITEMS=[['Dashboard','review','dashboard'],['Reviews','advanced','reviews'],['Review page & QR','review','requests'],['Google Posts','advanced','posts'],['Visibility','advanced','visibility']];
 const SOCIAL_ITEMS=[['Dashboard','social','home'],['Create','social','new'],['Content','social','posts'],['Autopilot','social','autopilot'],['Blog','blog','blog'],['Research','social','research']];
 function destination(session,m,v){return accessFor(session,m)==='locked'?'/pricing':productUrl(session,m,v);}
-if(typeof module!=='undefined'&&module.exports)module.exports={accessFor,planName,productUrl,getView,destination,REVIEW_ITEMS,SOCIAL_ITEMS};
+if(typeof module!=='undefined'&&module.exports)module.exports={accessFor,planName,productUrl,getView,destination,REVIEW_ITEMS,SOCIAL_ITEMS,requestedProduct};
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
  let session=null;
@@ -59,6 +60,6 @@ if(typeof document!=='undefined'){
  ask:()=>head('Ask Dino','A shared cross-product assistant is planned.')+card('Existing assistants','Use the assistant in your current product while we connect shared business data.',[link('Review Dino','review','dashboard'),link('Social Dino','social','home')])
  };
  function render(){if(!session)return;const view=getView(location.hash);document.querySelectorAll('[data-view]').forEach(a=>{if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('main-content').innerHTML=pages[view]();const email=typeof session.email==='string'?session.email:'';if(view==='settings')$('account-email').textContent=email||'Signed in';$('header-avatar').textContent=email?email.split('@')[0].slice(0,2).toUpperCase():'LD';}
- async function start(){$('loading').hidden=false;$('auth-error').hidden=true;$('workspace').hidden=true;try{const res=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(res.status===401){location.replace('/login');return;}if(!res.ok)throw Error('Session lookup failed');const data=await res.json();if(data.signedIn!==true){location.replace('/login');return;}session=data;navigation();render();$('workspace').hidden=false;$('loading').hidden=true;}catch{$('loading').hidden=true;$('auth-error').hidden=false;}}
+ async function start(){$('loading').hidden=false;$('auth-error').hidden=true;$('workspace').hidden=true;try{const res=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(res.status===401){location.replace('/login');return;}if(!res.ok)throw Error('Session lookup failed');const data=await res.json();if(data.signedIn!==true){location.replace('/login');return;}session=data;const product=requestedProduct(location.search);if(product){location.replace(destination(session,product,product==='review'?'dashboard':'home'));return;}navigation();render();$('workspace').hidden=false;$('loading').hidden=true;}catch{$('loading').hidden=true;$('auth-error').hidden=false;}}
  window.addEventListener('hashchange',()=>{render();$('main-content').focus({preventScroll:true});window.scrollTo(0,0);});$('retry').addEventListener('click',start);start();
 }
