@@ -109,7 +109,14 @@
   .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .plan{scroll-margin-top:24px}
   @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:580px){.grid{grid-template-columns:1fr}.topbar{grid-template-columns:auto 1fr}.topbar .brand{grid-column:1;justify-self:start;font-size:15px}.topbar .back{grid-column:2;justify-self:end;font-size:13px}}
+  @media(max-width:580px){.grid{grid-template-columns:1fr}.topbar{grid-template-columns:auto 1fr}.topbar .brand{grid-column:1;justify-self:start;font-size:15px}.topbar .back{grid-column:2;justify-self:end;font-size:13px}.hero{text-align:left}}
+  .hero{text-align:left}
+  .hero > h1,.hero > .sub{max-width:1240px;margin-left:auto;margin-right:auto}
+  .hero > h1{padding:0 0}
+  .topbar{grid-template-columns:auto 1fr;max-width:1240px}
+  .topbar .brand{grid-column:1;justify-self:start;font-size:16px}
+  .topbar .back{grid-column:2;justify-self:end}
+  .hero > h1,.hero > .sub{padding-left:0}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
