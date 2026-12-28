@@ -125,6 +125,31 @@
   .logo-inline{width:64px;height:64px;border-radius:16px;background:#fff;padding:4px;flex:0 0 auto}
   @media(max-width:580px){.logo-inline{width:44px;height:44px;border-radius:12px}.titlerow{gap:10px}.titlerow h1{font-size:22px;margin:10px 0 4px}.hero .back{top:14px;right:14px}}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
+
+  .jump{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
+  .jump a{background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(40,30,90,.10)}
+  .jump a:hover{color:var(--violet)}
+  .dino-sec{scroll-margin-top:20px;max-width:1080px;margin:64px auto 0}
+  .dino-head{text-align:center;max-width:720px;margin:0 auto 26px}
+  .dino-head h2{font-size:32px;letter-spacing:-.6px;margin:10px 0 8px;line-height:1.15}
+  .dino-head p{color:var(--muted);font-size:16px;line-height:1.55;margin:0}
+  .dino-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;padding:5px 12px;border-radius:999px}
+  .dino-tag.rd{background:#e6f7f4;color:#0b7a6a}
+  .dino-tag.sd{background:#fdeef3;color:#b8285c}
+  .dino-tag.both{background:#fdf3e1;color:#9a5a05}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:900px;margin:0 auto 48px}
+  .grid1{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:460px;margin:0 auto 48px}
+  .grid2 .plan,.grid1 .plan{margin-top:8px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .dino-sec .sec{margin:0 auto 48px}
+  .dino-sec .mapwrap{margin:0 auto 48px}
+  .soft{background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(40,30,90,.07);text-align:center}
+  .soft h2{font-size:26px;letter-spacing:-.4px;margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+  .chips span{background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(40,30,90,.07)}
+  .feat-card .ic{font-size:24px}
+  .dino-sec .feats{max-width:1080px;margin:0 auto}
+  .dino-sec .mapwrap{max-width:1080px}
 </style>
 </head>
 <body>
@@ -138,7 +163,20 @@
 </header>
 
 <main class="wrap">
-  <section class="mapwrap" aria-label="Live rank heat map">
+  <nav class="jump" aria-label="Jump to a dino">
+    <a href="#review-dino">Review Dino</a>
+    <a href="#social-dino">Social Dino</a>
+    <a href="#both">Get both</a>
+  </nav>
+
+  <section id="review-dino" class="dino-sec">
+    <div class="dino-head">
+      <span class="dino-tag rd">REVIEW DINO</span>
+      <h2>Rank higher on Google Maps.</h2>
+      <p>When someone searches “near me”, be the business they see and call. Review Dino keeps your Google profile active, brings in 5-star reviews, and shows you exactly where you rank.</p>
+    </div>
+
+    <section class="mapwrap" aria-label="Live rank heat map">
   <div>
     <span class="kicker">Live rank heat map</span>
     <h2>See exactly where you rank, block by block.</h2>
@@ -158,74 +196,39 @@
   </div>
 </section>
 
-<div class="grid">
-    <section id="review-dino" class="plan" data-plan="review_basic">
-      <h2>Review Dino Basic</h2>
-      <div class="price">$9.99</div><div class="per">per month</div>
-      <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
-      <p class="plan-description">Make getting genuine customer reviews effortless.</p>
-      <ul>
-        <li><strong>Your own review page &amp; QR code</strong> — make it easy for customers to share feedback</li>
-        <li>Unlimited customers and reviews</li>
-        <li><strong>AI-assisted review writing</strong> based on each customer’s own experience</li>
-        <li>Relevant service and location details, in the customer’s own review</li>
-      </ul>
-    </section>
+    <div class="grid2">
+      <section class="plan" data-plan="review_basic">
+        <h2>Review Dino Basic</h2>
+        <div class="price">$9.99</div><div class="per">per month</div>
+        <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
+        <p class="plan-description">Make getting genuine customer reviews effortless.</p>
+        <ul>
+          <li><strong>Your own review page &amp; QR code</strong> — make it easy for customers to share feedback</li>
+          <li>Unlimited customers and reviews</li>
+          <li><strong>AI-assisted review writing</strong> based on each customer’s own experience</li>
+          <li>Relevant service and location details, in the customer’s own review</li>
+        </ul>
+      </section>
 
-    <section class="plan pro-card" data-plan="review_pro">
-      <h2>Review Dino Pro</h2>
-      <div class="price">$49</div><div class="per">per month</div>
-      <a class="btn disabled" data-checkout="review_pro" href="#">Buy — link pending</a>
-      <p class="plan-description">Your AI reputation and Google visibility agent.</p>
-      <ul>
-        <li>Everything in Basic</li>
-        <li><strong>Automated review replies</strong> — approve or auto-post</li>
-        <li><strong>Google post Autopilot</strong> — automatically prepare posts with photos</li>
-        <li>See where you rank on Google Maps with heat maps</li>
-        <li>Find opportunities against your top three competitors</li>
-        <li>Track AI search visibility in ChatGPT, Claude and Gemini</li>
-        <li>One-click Google profile improvements</li>
-      </ul>
-    </section>
+      <section class="plan pro-card" data-plan="review_pro">
+        <span class="tag pop">Most popular</span>
+        <h2>Review Dino Pro</h2>
+        <div class="price">$49</div><div class="per">per month</div>
+        <a class="btn disabled" data-checkout="review_pro" href="#">Buy — link pending</a>
+        <p class="plan-description">Your AI reputation and Google visibility agent.</p>
+        <ul>
+          <li>Everything in Basic</li>
+          <li><strong>Automated review replies</strong> — approve or auto-post</li>
+          <li><strong>Google post Autopilot</strong> — automatically prepare posts with photos</li>
+          <li>See where you rank on Google Maps with heat maps</li>
+          <li>Find opportunities against your top three competitors</li>
+          <li>Track AI search visibility in ChatGPT, Claude and Gemini</li>
+          <li>One-click Google profile improvements</li>
+        </ul>
+      </section>
+    </div>
 
-    <section id="social-dino" class="plan" data-plan="social">
-      <h2>Social Dino</h2>
-      <div class="price">$139</div><div class="per">per month</div>
-      <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
-      <p class="plan-description">Your AI marketing agent. Set it once. Let Dino do the work.</p>
-      <ul>
-        <li><strong>Set-it-and-forget-it Autopilot</strong> — choose your services and schedule once</li>
-        <li><strong>Automated content:</strong> video, carousel and image post drafts for your approval</li>
-        <li><strong>Automated SEO blogs</strong> — approve and publish to WordPress with Blog Dino</li>
-        <li><strong>Your own AI agent</strong> (Ask Dino) — give instructions, get ideas and create content</li>
-        <li>Automated AI research &amp; original hooks for your services</li>
-        <li>AI-assisted videos &amp; Smart video editor: cuts, captions and B-roll</li>
-        <li>Upload your own clips and voice recordings</li>
-        <li>Facebook, Instagram &amp; TikTok — approve and schedule connected posts</li>
-      </ul>
-      <div class="rollout"><strong>In rollout</strong><p>Automated competitor ad discovery, AI voiceovers &amp; presenters (enabled beta workspaces).</p><strong>In development</strong><p>Unified media library with platform-specific image sizes.</p></div>
-    </section>
-
-    <section class="plan" data-plan="complete">
-      <span class="tag">Best value</span>
-      <h2>Local Dino Complete</h2>
-      <div class="price">$149</div><div class="per">per month</div>
-      <a class="btn disabled" data-checkout="complete" href="#">Buy — link pending</a>
-      <div class="callout">Only $10 more than Social Dino. Save $39/month versus buying both separately.</div>
-      <p class="plan-description">Your local marketing department on autopilot.</p>
-      <ul>
-        <li><strong>Everything in Social Dino</strong> — automated content creation, video editor and your AI agent</li>
-        <li>Automated SEO blogs and WordPress publishing</li>
-        <li><strong>Everything in Review Dino Pro</strong> — automated Google posts, review replies and profile tools</li>
-        <li>Maps rankings, competitor gap and AI search visibility</li>
-        <li>One login and business workspace</li>
-      </ul>
-      <div class="rollout"><strong>Same Social Dino rollout</strong><p>Advanced provider integrations and the unified media library are subject to the same availability as Social Dino.</p></div>
-    </section>
-  </div>
-
-
-<section class="sec" aria-label="What you get">
+    <section class="sec" aria-label="What you get">
   <h2>What you get</h2>
   <p class="lead">Everything an SEO agency does for your Google profile, done every day instead of once a month. Connect your Google Business Profile once. You decide what posts automatically and what waits for your OK.</p>
   <div class="feats">
@@ -271,9 +274,8 @@
   </table>
   <p class="lead" style="margin:14px auto 0;font-size:13px">Agency pricing and services vary. Building websites, backlinks or blogs? Keep whoever does that, Dino handles your Google profile.</p>
 </section>
-
-<section class="sec" aria-label="Questions">
-  <h2>Questions</h2>
+    <section class="sec" aria-label="Questions">
+  <h2>Review Dino questions</h2>
   <details class="faq"><summary>Can you guarantee I'll rank #1?</summary><p>No. Results vary by market, and the map is there so you can see your own progress.</p></details>
   <details class="faq"><summary>Does anything post to Google without me?</summary><p>Only if you choose it. You decide which replies and posts go out automatically and which wait for your approval.</p></details>
   <details class="faq"><summary>I run a medical, dental or wellness practice. Is it safe?</summary><p>Yes. HIPAA-safe mode keeps replies and posts within clinic rules, and every change is yours to approve.</p></details>
@@ -281,8 +283,104 @@
   <details class="faq"><summary>Do my customers need to download anything?</summary><p>No. They tap a link or scan a QR code, tap a few buttons, and paste the review on Google.</p></details>
   <details class="faq"><summary>How long does setup take?</summary><p>About 10 minutes. Pro setup walks you through everything.</p></details>
 </section>
+  </section>
 
-<section class="compare" aria-label="Plan comparison">
+  <section id="social-dino" class="dino-sec">
+    <div class="dino-head">
+      <span class="dino-tag sd">SOCIAL DINO</span>
+      <h2>Your social media, on autopilot.</h2>
+      <p>Stop wondering what to post. Social Dino researches your industry, creates the videos and posts, and gets them ready to publish for you. You approve everything. You just run your business.</p>
+    </div>
+
+    <div class="grid1">
+      <section class="plan" data-plan="social">
+        <h2>Social Dino</h2>
+        <div class="price">$139</div><div class="per">per month</div>
+        <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
+        <p class="plan-description">Your AI marketing agent. Set it once. Let Dino do the work.</p>
+        <ul>
+          <li><strong>Set-it-and-forget-it Autopilot</strong> — choose your services and schedule once</li>
+          <li><strong>Automated content:</strong> video, carousel and image post drafts for your approval</li>
+          <li><strong>Automated SEO blogs</strong> — approve and publish to WordPress with Blog Dino</li>
+          <li><strong>Your own AI agent</strong> (Ask Dino) — give instructions, get ideas and create content</li>
+          <li>Automated AI research &amp; original hooks for your services</li>
+          <li>AI-assisted videos &amp; Smart video editor: cuts, captions and B-roll</li>
+          <li>Upload your own clips and voice recordings</li>
+          <li>Facebook, Instagram &amp; TikTok — approve and schedule connected posts</li>
+        </ul>
+        <div class="rollout"><strong>In rollout</strong><p>Automated competitor ad discovery, AI voiceovers &amp; presenters (enabled beta workspaces).</p><strong>In development</strong><p>Unified media library with platform-specific image sizes.</p></div>
+      </section>
+    </div>
+
+    <section class="sec" aria-label="How Social Dino works">
+      <h2>Set it up once. Let the ideas roll in.</h2>
+      <p class="lead">Skip the tabs, scattered notes and “what should we post?” meetings.</p>
+      <div class="feats">
+        <div class="feat-card"><div class="ic">⌘</div><h3>1. Tell Dino about your business</h3><p>Add your services, audience, brand details and approved photos or B-roll.</p></div>
+        <div class="feat-card"><div class="ic">✳</div><h3>2. Let Dino do the research</h3><p>Dino looks at relevant content and turns what it finds into original hooks for your services.</p></div>
+        <div class="feat-card"><div class="ic">☑</div><h3>3. Review your content plan</h3><p>Get weekday drafts in different formats. Refine, approve and schedule when connected workflows are enabled.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="Formats">
+      <h2>One great idea. More ways to share it.</h2>
+      <p class="lead">Make one piece of research work harder across your content plan.</p>
+      <div class="feats">
+        <div class="feat-card"><div class="ic">▧</div><h3>Image posts</h3><p>Pair sharper copy with approved business images and branded creative direction.</p><span class="pl">Social Dino</span></div>
+        <div class="feat-card"><div class="ic">▶</div><h3>Video concepts</h3><p>Start with a strong hook and a structured script, ready to take into Creative Studio.</p><span class="pl">Social Dino</span></div>
+        <div class="feat-card"><div class="ic">▦</div><h3>Carousel outlines</h3><p>Turn useful, educational ideas into easy-to-review, multi-slide narratives.</p><span class="pl">Social Dino</span></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="You are in control">
+      <div class="soft">
+        <h2>You’re the boss. Not the algorithm.</h2>
+        <p class="lead" style="margin:0 auto 14px">Social Dino prepares drafts. You review the wording and assets before anything is approved. No surprise paid video renders, and no automatic publishing just because you joined.</p>
+        <div class="chips"><span>✓ Your brand &amp; services</span><span>✓ Human approval</span><span>✓ Clear next steps</span></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="Who it is for">
+      <h2>Made for local business. Not marketing departments.</h2>
+      <p class="lead">Built for owners who need to educate customers, build trust and show up regularly, without living inside a content calendar.</p>
+      <div class="chips"><span>Wellness &amp; clinics</span><span>Beauty &amp; medspas</span><span>Fitness studios</span><span>Home services</span><span>Local professionals</span><span>Growing local brands</span></div>
+    </section>
+
+    <section class="sec" aria-label="Social Dino questions">
+      <h2>Social Dino questions</h2>
+      <details class="faq"><summary>Does Social Dino actually publish for me?</summary><p>Social Dino prepares drafts and helps with approvals and content planning. Connected publishing is being rolled out selectively, so automated posting is not available for every account yet.</p></details>
+      <details class="faq"><summary>Will it create finished videos and images?</summary><p>Today, Social Dino turns research into original hooks, post drafts, video briefs and carousel outlines, and can work with approved library assets. Finished-media production is being expanded; paid video renders require explicit approval.</p></details>
+      <details class="faq"><summary>Do I have to film myself?</summary><p>No. You can use approved images and B-roll and develop content that doesn’t require appearing on camera. Presenter and voice workflows are available as creative options, subject to your connected tools and credits.</p></details>
+      <details class="faq"><summary>Can I approve everything before it’s shared?</summary><p>Yes. The workflow prepares drafts for owner review and requires explicit approval before supported publishing actions.</p></details>
+    </section>
+  </section>
+
+  <section id="both" class="dino-sec">
+    <div class="dino-head">
+      <span class="dino-tag both">BOTH DINOS</span>
+      <h2>Get both, for less.</h2>
+      <p>Your local marketing department on autopilot.</p>
+    </div>
+    <div class="grid1">
+      <section class="plan" data-plan="complete">
+        <span class="tag">Best value</span>
+        <h2>Local Dino Complete</h2>
+        <div class="price">$149</div><div class="per">per month</div>
+        <a class="btn disabled" data-checkout="complete" href="#">Buy — link pending</a>
+        <div class="callout">Only $10 more than Social Dino. Save $39/month versus buying both separately.</div>
+        <ul>
+          <li><strong>Everything in Social Dino</strong> — automated content creation, video editor and your AI agent</li>
+          <li>Automated SEO blogs and WordPress publishing</li>
+          <li><strong>Everything in Review Dino Pro</strong> — automated Google posts, review replies and profile tools</li>
+          <li>Maps rankings, competitor gap and AI search visibility</li>
+          <li>One login and business workspace</li>
+        </ul>
+        <div class="rollout"><strong>Same Social Dino rollout</strong><p>Advanced provider integrations and the unified media library are subject to the same availability as Social Dino.</p></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="compare" aria-label="Plan comparison">
   <h2>Compare plans</h2>
   <p class="lede">Choose Review Dino for reputation and Google visibility, Social Dino for content and marketing, or Complete for both.</p>
   <table>
@@ -358,3 +456,4 @@
 </script>
 </body>
 </html>
+
