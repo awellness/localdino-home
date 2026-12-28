@@ -94,6 +94,15 @@
   details.faq p{margin:10px 0 0;color:#4a5266;font-size:14px;line-height:1.6}
   .grp{font-size:26px;letter-spacing:-.4px;margin:44px auto 18px;max-width:1080px;text-align:left;scroll-margin-top:24px}
   html{scroll-behavior:smooth}
+  .mapcard{background:#eef1f6;border-radius:14px;padding:12px}
+  .mapbar{font-size:13px;color:var(--muted);padding:4px 4px 8px}
+  .toggle{display:inline-flex;background:#fff;border-radius:10px;padding:3px;margin:0 4px 10px}
+  .tbtn{border:0;background:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+  .tbtn.on{background:#fbe7ee;color:#b8285c}
+  .tbtn[data-mode="after"].on{background:#e6f5ea;color:#2f7a3f}
+  .dot{border:0;cursor:default;font-family:inherit}
+  .g1{background:#2f8f4e}.g2{background:#7bb83b}.g3{background:#d9a52b}
+  .heatcap{margin:8px 4px 0}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
@@ -114,16 +123,15 @@
     <p>Review Dino and Social Dino work every day on autopilot, so the map improves as your reviews and posts grow.</p>
   </div>
   <div>
-    <div class="heat" role="img" aria-label="Sample rank map">
-      <div class="dot r5">19</div><div class="dot r5">17</div><div class="dot r4">13</div><div class="dot r3">11</div><div class="dot r2">6</div><div class="dot r2">4</div><div class="dot r1">2</div>
-      <div class="dot r4">14</div><div class="dot r3">10</div><div class="dot r3">9</div><div class="dot r2">5</div><div class="dot r2">3</div><div class="dot r1">1</div><div class="dot r2">4</div>
-      <div class="dot r5">18</div><div class="dot r4">12</div><div class="dot r2">6</div><div class="dot r1">1</div><div class="dot r2">4</div><div class="dot r3">9</div><div class="dot r4">13</div>
-      <div class="dot r4">15</div><div class="dot r3">9</div><div class="dot r2">4</div><div class="dot r1">2</div><div class="dot r2">6</div><div class="dot r3">10</div><div class="dot r5">16</div>
-      <div class="dot r5">18</div><div class="dot r4">12</div><div class="dot r3">8</div><div class="dot r2">5</div><div class="dot r2">3</div><div class="dot r4">12</div><div class="dot r5">17</div>
-      <div class="dot r5">16</div><div class="dot r5">16</div><div class="dot r4">12</div><div class="dot r3">9</div><div class="dot r4">13</div><div class="dot r4">13</div><div class="dot r5">19</div>
-      <div class="dot r5">19</div><div class="dot r5">16</div><div class="dot r5">18</div><div class="dot r5">15</div><div class="dot r5">14</div><div class="dot r5">18</div><div class="dot r5">19</div>
+    <div class="mapcard">
+      <div class="mapbar"><span>Google Maps search: <b>"dentist near me"</b></span></div>
+      <div class="toggle" role="group" aria-label="Before or after">
+        <button type="button" class="tbtn on" data-mode="before">Before</button>
+        <button type="button" class="tbtn" data-mode="after">After Review Dino</button>
+      </div>
+      <div class="heat" role="img" aria-label="Sample rank map"><button class="dot r5" data-b="19" data-a="4" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="5" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="3" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="13" data-a="2" data-c="r4" data-ca="g1" type="button">13</button><button class="dot r5" data-b="17" data-a="6" data-c="r5" data-ca="g3" type="button">17</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="20" data-a="8" data-c="r5" data-ca="r3" type="button">20</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="13" data-a="3" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r3" data-b="11" data-a="1" data-c="r3" data-ca="g1" type="button">11</button><button class="dot r3" data-b="10" data-a="4" data-c="r3" data-ca="g2" type="button">10</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r5" data-b="16" data-a="2" data-c="r5" data-ca="g1" type="button">16</button><button class="dot r4" data-b="14" data-a="1" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r2" data-b="8" data-a="5" data-c="r2" data-ca="g3" type="button">8</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r3" data-b="10" data-a="6" data-c="r3" data-ca="g3" type="button">10</button><button class="dot r5" data-b="17" data-a="4" data-c="r5" data-ca="g2" type="button">17</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r2" data-b="8" data-a="1" data-c="r2" data-ca="g1" type="button">8</button><button class="dot r1" data-b="2" data-a="1" data-c="r1" data-ca="g1" type="button">2</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="11" data-a="4" data-c="r3" data-ca="g2" type="button">11</button><button class="dot r4" data-b="13" data-a="6" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r2" data-b="7" data-a="2" data-c="r2" data-ca="g1" type="button">7</button><button class="dot r2" data-b="8" data-a="4" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r2" data-b="8" data-a="3" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r5" data-b="16" data-a="5" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="6" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="13" data-a="5" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="19" data-a="3" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="6" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r4" data-b="14" data-a="4" data-c="r4" data-ca="g2" type="button">14</button><button class="dot r5" data-b="18" data-a="6" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="19" data-a="7" data-c="r5" data-ca="g3" type="button">19</button></div>
+      <p class="heatcap">Illustrative example. Every dot is a spot around the business; the number is where it shows up on Google Maps there. Results vary by market.</p>
     </div>
-    <p class="heatcap">Sample map for illustration. Your map is built from your own location and searches.</p>
   </div>
 </section>
 
@@ -303,6 +311,16 @@
 </main>
 
 <script>
+  // Before / After toggle for the sample map
+  (function(){
+    const card=document.querySelector('.mapcard'); if(!card) return;
+    const dots=card.querySelectorAll('.dot');
+    card.querySelectorAll('.tbtn').forEach(btn=>btn.addEventListener('click',()=>{
+      const after=btn.dataset.mode==='after';
+      card.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('on',b===btn));
+      dots.forEach(d=>{ d.textContent=after?d.dataset.a:d.dataset.b; d.className='dot '+(after?d.dataset.ca:d.dataset.c); });
+    }));
+  })();
   // GHL payment links (Review Dino location). Keys match the plan keys in the dashboard.
   const CHECKOUT = {
     review_basic: "https://web.localdino.com/payment-link/6b149699f1ebd38419e7a984",
