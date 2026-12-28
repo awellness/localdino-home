@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Google rank check · Local Dino</title>
+<link rel="icon" type="image/png" sizes="96x96" href="/logo-96.png">
+<link rel="apple-touch-icon" href="/logo-96.png">
+<style>
+  :root{--ink:#1c2233;--muted:#5d6478;--line:#e6e9f2;--teal:#0f9d8a;--violet:#7b4ce0;--pink:#d3356c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fbfbfe}
+  .hero{background:linear-gradient(135deg,#7b4ce0 0%,#e0457b 55%,#f2a33a 100%);color:#fff;padding:18px 20px 44px;text-align:center;position:relative}
+  .back{position:absolute;top:18px;right:20px;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+  .titlerow{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+  .logo{width:64px;height:64px;border-radius:16px;background:#fff;padding:4px}
+  h1{font-size:30px;margin:14px 0 6px;letter-spacing:-.5px;line-height:1.15}
+  .sub{margin:0;opacity:.92;font-size:15px}
+  .wrap{max-width:720px;margin:-28px auto 0;padding:0 20px 60px}
+  .card{background:#fff;border-radius:18px;padding:26px;box-shadow:0 14px 40px rgba(40,30,90,.10)}
+  label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+  input[type=text],input[type=email],input[type=tel]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;background:var(--violet);color:#fff;border:0;font-size:16px;font-weight:700;cursor:pointer;margin-top:20px;text-decoration:none}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn.ghost{background:#fff;color:var(--violet);border:2px solid var(--violet)}
+  .err{color:#b42318;background:#fef3f2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px;display:none}
+  .err.show{display:block}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#3c4357;margin-top:14px;font-weight:400}
+  .consent input{margin-top:3px}
+  .fine{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .hidden{display:none !important}
+  .overlay{position:fixed;inset:0;background:rgba(20,18,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal{background:#fff;border-radius:18px;padding:26px;max-width:460px;width:100%;max-height:92vh;overflow:auto}
+  .modal h2{margin:0 0 6px;font-size:22px}
+  .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  .loading{text-align:center;padding:40px 10px}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid #e9e3fb;border-top-color:var(--violet);margin:0 auto 16px;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .heatcard{background:#eef1f6;border-radius:14px;padding:14px}
+  .heat{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .dot{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+  .r1{background:#2f8f4e}.r2{background:#7bb83b}.r3{background:#d9a52b}.r4{background:#c96a2b}.r5{background:#b4472f}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .stat{background:#f8f6fb;border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .legend{font-size:12px;color:var(--muted);margin:12px 0 0;text-align:center}
+  .note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+  .upsell{margin-top:20px;background:#f3effd;border-radius:14px;padding:16px;text-align:center}
+  .upsell p{margin:0 0 10px;font-size:14px;color:#3c4357}
+</style>
+</head>
+<body>
+<header class="hero">
+  <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
+  <div class="titlerow">
+    <img class="logo" src="/logo-96.png" alt="Local Dino logo">
+    <h1>See where you rank on Google</h1>
+  </div>
+  <p class="sub">Run one free check on any keyword and city. It takes about a minute.</p>
+</header>
+
+<main class="wrap">
+  <section class="card" id="step1">
+    <form id="scanForm" novalidate>
+      <label for="keyword">What would a customer search for?</label>
+      <input id="keyword" type="text" maxlength="80" placeholder="e.g. dentist, med spa, plumber" required>
+      <label for="city">City</label>
+      <input id="city" type="text" maxlength="80" placeholder="e.g. Manasquan, NJ" required>
+      <label for="website">Your business website</label>
+      <input id="website" type="text" maxlength="300" placeholder="e.g. yourbusiness.com" required>
+      <p class="hint">We use your website to find your Google listing.</p>
+      <input id="company_site" name="company_site" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn" type="submit">Run my free check</button>
+      <div class="err" id="formErr" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="card hidden" id="resultCard"></section>
+</main>
+
+<div class="overlay hidden" id="contactOverlay" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="modal">
+    <h2 id="cTitle">Getting your data</h2>
+    <p>Enter your details and we'll show you your map right away. We'll also send your results to your email.</p>
+    <form id="contactForm" novalidate>
+      <label for="first_name">First name</label>
+      <input id="first_name" type="text" maxlength="60" autocomplete="given-name" required>
+      <label for="last_name">Last name</label>
+      <input id="last_name" type="text" maxlength="60" autocomplete="family-name">
+      <label for="email">Email</label>
+      <input id="email" type="email" maxlength="120" autocomplete="email" required>
+      <label for="phone">Mobile phone</label>
+      <input id="phone" type="tel" maxlength="30" autocomplete="tel" required>
+      <label class="consent"><input id="consent" type="checkbox"> I agree that Local Dino can contact me by email, call and text about my results and about Local Dino products. Reply STOP to end texts.</label>
+      <button class="btn" type="submit" id="contactBtn">Show my map</button>
+      <button class="btn ghost" type="button" id="contactCancel">Cancel</button>
+      <div class="err" id="contactErr" role="alert"></div>
+      <p class="fine">One free check per person. Read our <a href="https://localdino.com/privacy">Privacy Policy</a>.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Public scan function. Keep this in sync with the Supabase project's function URL.
+  const CHECK_URL = "https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/free-rank-check";
+  const CHECKOUT_PRO = "/pricing#review-dino";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let pending = null;
+
+  function showErr(el, msg){ el.textContent = msg; el.classList.add("show"); }
+  function clearErr(el){ el.textContent = ""; el.classList.remove("show"); }
+
+  function colorFor(rank){
+    if (!rank) return "r5";
+    if (rank <= 3) return "r1";
+    if (rank <= 6) return "r2";
+    if (rank <= 10) return "r3";
+    if (rank <= 15) return "r4";
+    return "r5";
+  }
+
+  function renderResult(data){
+    const c = data.check || {};
+    const points = c.points || [];
+    const n = c.grid_size || 5;
+    const dots = points.map(p => `<div class="dot ${colorFor(p.rank)}">${p.rank ? p.rank : "20+"}</div>`).join("");
+    const notice = data.already_used ? `<p class="note">${esc(data.message || "You've already run your free check.")}</p>` : "";
+    $("resultCard").innerHTML = `
+      <h2 style="margin:0 0 4px;font-size:22px">${esc(c.business || "Your business")}</h2>
+      <p style="margin:0;color:var(--muted);font-size:14px">${esc(c.keyword || "")} in ${esc(c.city || "")}</p>
+      ${notice}
+      <div class="stats">
+        <div class="stat"><b>${c.avg_rank ?? "–"}</b><span>Average rank</span></div>
+        <div class="stat"><b>${c.top3_pct ?? 0}%</b><span>Top 3 spots</span></div>
+        <div class="stat"><b>${c.found_pct ?? 0}%</b><span>Spots where you show up</span></div>
+      </div>
+      <div class="heatcard"><div class="heat" style="grid-template-columns:repeat(${n},1fr)">${dots}</div></div>
+      <p class="legend">Each dot is a spot around your business. The number is where you show up in Google Maps there. Green is top 3, red is 16 or lower or not shown.</p>
+      <div class="upsell">
+        <p>Want this checked every week, with a plan to climb? Review Dino Pro tracks your map, replies to reviews and posts for you.</p>
+        <a class="btn" href="${CHECKOUT_PRO}">See Review Dino Pro</a>
+      </div>`;
+    $("resultCard").classList.remove("hidden");
+  }
+
+  function renderError(msg){
+    $("resultCard").innerHTML = `<p style="margin:0 0 12px">${esc(msg)}</p><button class="btn ghost" type="button" id="retry">Try again</button>`;
+    $("resultCard").classList.remove("hidden");
+    $("retry").addEventListener("click", () => { $("resultCard").classList.add("hidden"); $("step1").classList.remove("hidden"); });
+  }
+
+  function showLoading(){
+    $("resultCard").innerHTML = `<div class="loading"><div class="spin"></div><p style="margin:0;color:var(--muted)">Running your check across the map. This takes about a minute.</p></div>`;
+    $("resultCard").classList.remove("hidden");
+  }
+
+  // Step 1: keyword, city and website, then open the contact popup
+  $("scanForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearErr($("formErr"));
+    if ($("company_site").value) return; // honeypot
+    const keyword = $("keyword").value.trim(), city = $("city").value.trim(), website = $("website").value.trim();
+    if (!keyword || !city || !website) return showErr($("formErr"), "Please fill in the search phrase, city and website.");
+    pending = { keyword, city, website };
+    $("contactOverlay").classList.remove("hidden");
+    $("first_name").focus();
+  });
+
+  $("contactCancel").addEventListener("click", () => $("contactOverlay").classList.add("hidden"));
+
+  // Step 2: contact details, then run the scan and show the map
+  $("contactForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearErr($("contactErr"));
+    const body = {
+      keyword: pending.keyword, city: pending.city, website: pending.website,
+      first_name: $("first_name").value.trim(), last_name: $("last_name").value.trim(),
+      email: $("email").value.trim(), phone: $("phone").value.trim(),
+      consent: $("consent").checked,
+    };
+    if (!body.first_name) return showErr($("contactErr"), "Please enter your first name.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) return showErr($("contactErr"), "Please enter a valid email.");
+    if (body.phone.replace(/\D/g, "").length < 10) return showErr($("contactErr"), "Please enter a valid phone number.");
+    if (!body.consent) return showErr($("contactErr"), "Please agree to be contacted so we can send your results.");
+
+    const btn = $("contactBtn");
+    btn.disabled = true; btn.textContent = "Running your check…";
+    $("contactOverlay").classList.add("hidden");
+    $("step1").classList.add("hidden");
+    showLoading();
+    try {
+      const r = await fetch(CHECK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        $("contactOverlay").classList.remove("hidden");
+        $("step1").classList.remove("hidden");
+        $("resultCard").classList.add("hidden");
+        return showErr($("contactErr"), data.error || "Something went wrong. Please try again.");
+      }
+      renderResult(data);
+    } catch (err) {
+      renderError("We couldn't reach the scan right now. Please try again in a moment.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Show my map";
+    }
+  });
+})();
+</script>
+</body>
+</html>
