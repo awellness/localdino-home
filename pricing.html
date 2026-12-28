@@ -65,6 +65,15 @@
   .yes{font-weight:800;font-size:16px}
   .yes.c-basic{color:var(--teal)} .yes.c-pro{color:var(--violet)} .yes.c-social{color:var(--pink)} .yes.c-complete{color:#c9800f}
   .no{color:#c4c9d6}
+  .mapwrap{max-width:1080px;margin:0 auto 40px;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(40,30,90,.08);padding:26px;display:grid;grid-template-columns:1fr 1.1fr;gap:26px;align-items:center}
+  .mapwrap h2{margin:6px 0 8px;font-size:24px;letter-spacing:-.4px}
+  .mapwrap p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.55}
+  .kicker{display:inline-block;background:#fdeef3;color:#b8285c;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+  .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;background:#eef1f6;border-radius:14px;padding:14px}
+  .dot{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .r1{background:#2f8f4e}.r2{background:#7bb83b}.r3{background:#d9a52b}.r4{background:#c96a2b}.r5{background:#b4472f}
+  .heatcap{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center;margin:0}
+  @media (max-width:760px){.mapwrap{grid-template-columns:1fr}}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
@@ -77,7 +86,28 @@
 </header>
 
 <main class="wrap">
-  <div class="grid">
+  <section class="mapwrap" aria-label="Live rank heat map">
+  <div>
+    <span class="kicker">Live rank heat map</span>
+    <h2>See exactly where you rank, block by block.</h2>
+    <p>Every dot is a spot around your business. Green means you show up near the top. Red means customers searching there find someone else first.</p>
+    <p>Review Dino and Social Dino work every day on autopilot, so the map improves as your reviews and posts grow.</p>
+  </div>
+  <div>
+    <div class="heat" role="img" aria-label="Sample rank map">
+      <div class="dot r5">19</div><div class="dot r5">17</div><div class="dot r4">13</div><div class="dot r3">11</div><div class="dot r2">6</div><div class="dot r2">4</div><div class="dot r1">2</div>
+      <div class="dot r4">14</div><div class="dot r3">10</div><div class="dot r3">9</div><div class="dot r2">5</div><div class="dot r2">3</div><div class="dot r1">1</div><div class="dot r2">4</div>
+      <div class="dot r5">18</div><div class="dot r4">12</div><div class="dot r2">6</div><div class="dot r1">1</div><div class="dot r2">4</div><div class="dot r3">9</div><div class="dot r4">13</div>
+      <div class="dot r4">15</div><div class="dot r3">9</div><div class="dot r2">4</div><div class="dot r1">2</div><div class="dot r2">6</div><div class="dot r3">10</div><div class="dot r5">16</div>
+      <div class="dot r5">18</div><div class="dot r4">12</div><div class="dot r3">8</div><div class="dot r2">5</div><div class="dot r2">3</div><div class="dot r4">12</div><div class="dot r5">17</div>
+      <div class="dot r5">16</div><div class="dot r5">16</div><div class="dot r4">12</div><div class="dot r3">9</div><div class="dot r4">13</div><div class="dot r4">13</div><div class="dot r5">19</div>
+      <div class="dot r5">19</div><div class="dot r5">16</div><div class="dot r5">18</div><div class="dot r5">15</div><div class="dot r5">14</div><div class="dot r5">18</div><div class="dot r5">19</div>
+    </div>
+    <p class="heatcap">Sample map for illustration. Your map is built from your own location and searches.</p>
+  </div>
+</section>
+
+<div class="grid">
     <section class="plan" data-plan="review_basic">
       <h2>Review Dino Basic</h2>
       <div class="price">$9.99</div><div class="per">per month</div>
