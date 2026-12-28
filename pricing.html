@@ -193,6 +193,10 @@
   .consent input{margin-top:3px}
   .modal .fine{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
   .mapwrap{grid-template-columns:1fr 1.1fr}
+  .demo-map .dot{transition:background-color .7s ease,transform .5s ease}
+  .demo-map .dot{transform:scale(1)}
+  .demo-map .heat{gap:6px}
+  .demo-map .heatcap{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -288,6 +292,15 @@
 
     <section class="mapwrap" aria-label="Free rank check">
   <div>
+    <div class="mapcard demo-map">
+      <div class="mapbar"><span>Google Maps search: <b>"dentist near me"</b></span></div>
+      <div class="toggle" role="group" aria-label="Before or after">
+        <button type="button" class="tbtn on" data-mode="before">Before</button>
+        <button type="button" class="tbtn" data-mode="after">After Review Dino</button>
+      </div>
+      <div class="heat" role="img" aria-label="Sample rank map"><button class="dot r5" data-b="19" data-a="4" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="5" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="3" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="13" data-a="2" data-c="r4" data-ca="g1" type="button">13</button><button class="dot r5" data-b="17" data-a="6" data-c="r5" data-ca="g3" type="button">17</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="20" data-a="8" data-c="r5" data-ca="r3" type="button">20</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="13" data-a="3" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r3" data-b="11" data-a="1" data-c="r3" data-ca="g1" type="button">11</button><button class="dot r3" data-b="10" data-a="4" data-c="r3" data-ca="g2" type="button">10</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r5" data-b="16" data-a="2" data-c="r5" data-ca="g1" type="button">16</button><button class="dot r4" data-b="14" data-a="1" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r2" data-b="8" data-a="5" data-c="r2" data-ca="g3" type="button">8</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r3" data-b="10" data-a="6" data-c="r3" data-ca="g3" type="button">10</button><button class="dot r5" data-b="17" data-a="4" data-c="r5" data-ca="g2" type="button">17</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r2" data-b="8" data-a="1" data-c="r2" data-ca="g1" type="button">8</button><button class="dot r1" data-b="2" data-a="1" data-c="r1" data-ca="g1" type="button">2</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="11" data-a="4" data-c="r3" data-ca="g2" type="button">11</button><button class="dot r4" data-b="13" data-a="6" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r2" data-b="7" data-a="2" data-c="r2" data-ca="g1" type="button">7</button><button class="dot r2" data-b="8" data-a="4" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r2" data-b="8" data-a="3" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r5" data-b="16" data-a="5" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="6" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="13" data-a="5" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="19" data-a="3" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="6" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r4" data-b="14" data-a="4" data-c="r4" data-ca="g2" type="button">14</button><button class="dot r5" data-b="18" data-a="6" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="19" data-a="7" data-c="r5" data-ca="g3" type="button">19</button></div>
+      <p class="heatcap">Illustrative example. Every dot is a spot around the business; the number is where it shows up on Google Maps there.</p>
+    </div>
     <span class="kicker">Live rank heat map</span>
     <h2>See exactly where you rank, block by block.</h2>
     <p>Every dot is a spot around your business. Green means you show up near the top. Red means customers searching there find someone else first.</p>
@@ -632,6 +645,13 @@
   });
 })();
 
+  // auto-cycle the sample map Before -> After -> Before (stops if a visitor clicks a button)
+  (function(){
+    const card=document.querySelector('.demo-map'); if(!card) return;
+    const btns=card.querySelectorAll('.tbtn'); let i=0, manual=false;
+    btns.forEach(b=>b.addEventListener('click',()=>{ manual=true; }));
+    setInterval(()=>{ if(manual) return; i=(i+1)%2; btns[i].click(); }, 2800);
+  })();
 </script>
 </body>
 </html>
