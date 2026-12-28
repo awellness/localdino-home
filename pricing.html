@@ -152,6 +152,47 @@
   .dino-sec .mapwrap{max-width:1080px}
   .plan>.btn.learn{background:#fff;color:var(--accent);border:2px solid var(--accent);margin:-6px 0 18px}
   .plan>.btn.learn:hover{background:#faf9ff}
+
+  .fc-box{background:#eef1f6;border-radius:14px;padding:18px}
+  .fc-box .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;background:var(--violet);color:#fff;border:0;font-size:16px;font-weight:700;cursor:pointer;margin-top:18px;text-decoration:none}
+  .fc-box .btn.ghost{background:#fff;color:var(--violet);border:2px solid var(--violet)}
+  .fc-box .btn:disabled{opacity:.6;cursor:wait}
+  .fc-box input[type=text]{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:#fff}
+  .fc-box label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+  .fc-box .card{background:transparent;box-shadow:none;padding:0}
+  .fc-box .hint{font-size:12px;color:var(--muted);margin:5px 0 0}
+  .fc-box .err{color:#b42318;background:#fef3f2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px;display:none}
+  .fc-box .err.show{display:block}
+  .fc-box .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .fc-box .stat{background:#fff;border-radius:12px;padding:10px;text-align:center}
+  .fc-box .stat b{display:block;font-size:20px}
+  .fc-box .stat span{font-size:11px;color:var(--muted)}
+  .fc-box .heat{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+  .fc-box .dot{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+  .fc-box .r1{background:#2f8f4e}.fc-box .r2{background:#7bb83b}.fc-box .r3{background:#d9a52b}.fc-box .r4{background:#c96a2b}.fc-box .r5{background:#b4472f}
+  .fc-box .legend{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}
+  .fc-box .note{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
+  .fc-box .upsell{margin-top:14px;background:#fff;border-radius:12px;padding:14px;text-align:center}
+  .fc-box .upsell p{margin:0 0 8px;font-size:13px;color:#3c4357}
+  .fc-box .loading{text-align:center;padding:30px 10px}
+  .fc-box .spin{width:40px;height:40px;border-radius:50%;border:4px solid #e9e3fb;border-top-color:var(--violet);margin:0 auto 12px;animation:fcsp 1s linear infinite}
+  @keyframes fcsp{to{transform:rotate(360deg)}}
+  .fc-box .fine{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .hidden{display:none !important}
+  .overlay{position:fixed;inset:0;background:rgba(20,18,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal{background:#fff;border-radius:18px;padding:26px;max-width:460px;width:100%;max-height:92vh;overflow:auto;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+  .modal h2{margin:0 0 6px;font-size:22px}
+  .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  .modal label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+  .modal input[type=text],.modal input[type=email],.modal input[type=tel]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit}
+  .modal .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;background:var(--violet);color:#fff;border:0;font-size:16px;font-weight:700;cursor:pointer;margin-top:18px}
+  .modal .btn.ghost{background:#fff;color:var(--violet);border:2px solid var(--violet)}
+  .modal .err{color:#b42318;background:#fef3f2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px;display:none}
+  .modal .err.show{display:block}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#3c4357;margin-top:14px;font-weight:400}
+  .consent input{margin-top:3px}
+  .modal .fine{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .mapwrap{grid-template-columns:1fr 1.1fr}
 </style>
 </head>
 <body>
@@ -245,23 +286,29 @@
       <p>When someone searches “near me”, be the business they see and call. Review Dino keeps your Google profile active, brings in 5-star reviews, and shows you exactly where you rank.</p>
     </div>
 
-    <section class="mapwrap" aria-label="Live rank heat map">
+    <section class="mapwrap" aria-label="Free rank check">
   <div>
     <span class="kicker">Live rank heat map</span>
     <h2>See exactly where you rank, block by block.</h2>
     <p>Every dot is a spot around your business. Green means you show up near the top. Red means customers searching there find someone else first.</p>
     <p>Review Dino and Social Dino work every day on autopilot, so the map improves as your reviews and posts grow.</p>
   </div>
-  <div>
-    <div class="mapcard">
-      <div class="mapbar"><span>Google Maps search: <b>"dentist near me"</b></span></div>
-      <div class="toggle" role="group" aria-label="Before or after">
-        <button type="button" class="tbtn on" data-mode="before">Before</button>
-        <button type="button" class="tbtn" data-mode="after">After Review Dino</button>
-      </div>
-      <div class="heat" role="img" aria-label="Sample rank map"><button class="dot r5" data-b="19" data-a="4" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="5" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="3" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="13" data-a="2" data-c="r4" data-ca="g1" type="button">13</button><button class="dot r5" data-b="17" data-a="6" data-c="r5" data-ca="g3" type="button">17</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="20" data-a="8" data-c="r5" data-ca="r3" type="button">20</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="13" data-a="3" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r3" data-b="11" data-a="1" data-c="r3" data-ca="g1" type="button">11</button><button class="dot r3" data-b="10" data-a="4" data-c="r3" data-ca="g2" type="button">10</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r5" data-b="16" data-a="2" data-c="r5" data-ca="g1" type="button">16</button><button class="dot r4" data-b="14" data-a="1" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r2" data-b="8" data-a="5" data-c="r2" data-ca="g3" type="button">8</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r3" data-b="10" data-a="6" data-c="r3" data-ca="g3" type="button">10</button><button class="dot r5" data-b="17" data-a="4" data-c="r5" data-ca="g2" type="button">17</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r2" data-b="8" data-a="1" data-c="r2" data-ca="g1" type="button">8</button><button class="dot r1" data-b="2" data-a="1" data-c="r1" data-ca="g1" type="button">2</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="11" data-a="4" data-c="r3" data-ca="g2" type="button">11</button><button class="dot r4" data-b="13" data-a="6" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r2" data-b="7" data-a="2" data-c="r2" data-ca="g1" type="button">7</button><button class="dot r2" data-b="8" data-a="4" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r2" data-b="8" data-a="3" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r5" data-b="16" data-a="5" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="6" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="13" data-a="5" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="19" data-a="3" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="6" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r4" data-b="14" data-a="4" data-c="r4" data-ca="g2" type="button">14</button><button class="dot r5" data-b="18" data-a="6" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="19" data-a="7" data-c="r5" data-ca="g3" type="button">19</button></div>
-      <p class="heatcap">Illustrative example. Every dot is a spot around the business; the number is where it shows up on Google Maps there. Results vary by market.</p>
-    </div>
+  <div class="fc-box">
+    <div class="fc-step" id="step1">
+    <form id="scanForm" novalidate>
+      <label for="keyword">What would a customer search for?</label>
+      <input id="keyword" type="text" maxlength="80" placeholder="e.g. dentist, med spa, plumber" required>
+      <label for="city">City</label>
+      <input id="city" type="text" maxlength="80" placeholder="e.g. Manasquan, NJ" required>
+      <label for="website">Your business website</label>
+      <input id="website" type="text" maxlength="300" placeholder="e.g. yourbusiness.com" required>
+      <p class="hint">We use your website to find your Google listing.</p>
+      <input id="company_site" name="company_site" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn" type="submit">Run my free check</button>
+      <div class="err" id="formErr" role="alert"></div>
+    </form>
+  </div>
+    <div class="fc-step hidden" id="resultCard"></div>
   </div>
 </section>
 
@@ -425,6 +472,27 @@
 </section>
 
   <p class="note">Monthly prices in USD. Annual plans and additional locations are not offered yet.</p>
+<div class="overlay hidden" id="contactOverlay" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="modal">
+    <h2 id="cTitle">Getting your data</h2>
+    <p>Enter your details and we'll show you your map right away.</p>
+    <form id="contactForm" novalidate>
+      <label for="first_name">First name</label>
+      <input id="first_name" type="text" maxlength="60" autocomplete="given-name" required>
+      <label for="last_name">Last name</label>
+      <input id="last_name" type="text" maxlength="60" autocomplete="family-name">
+      <label for="email">Email</label>
+      <input id="email" type="email" maxlength="120" autocomplete="email" required>
+      <label for="phone">Mobile phone</label>
+      <input id="phone" type="tel" maxlength="30" autocomplete="tel" required>
+      <label class="consent"><input id="consent" type="checkbox"> I agree that Local Dino can contact me by email, call and text about my results and about Local Dino products. Reply STOP to end texts.</label>
+      <button class="btn" type="submit" id="contactBtn">Show my map</button>
+      <button class="btn ghost" type="button" id="contactCancel">Cancel</button>
+      <div class="err" id="contactErr" role="alert"></div>
+      <p class="fine">One free check per person. Read our <a href="https://localdino.com/privacy">Privacy Policy</a>.</p>
+    </form>
+  </div>
+</div>
 </main>
 
 <script>
@@ -453,6 +521,117 @@
       btn.classList.remove("disabled");
     }
   });
+</script>
+<script>
+
+(function(){
+  // Public scan function. Keep this in sync with the Supabase project's function URL.
+  const CHECK_URL = "https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/free-rank-check";
+  const CHECKOUT_PRO = "/pricing#review-dino";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let pending = null;
+
+  function showErr(el, msg){ el.textContent = msg; el.classList.add("show"); }
+  function clearErr(el){ el.textContent = ""; el.classList.remove("show"); }
+
+  function colorFor(rank){
+    if (!rank) return "r5";
+    if (rank <= 3) return "r1";
+    if (rank <= 6) return "r2";
+    if (rank <= 10) return "r3";
+    if (rank <= 15) return "r4";
+    return "r5";
+  }
+
+  function renderResult(data){
+    const c = data.check || {};
+    const points = c.points || [];
+    const n = c.grid_size || 5;
+    const dots = points.map(p => `<div class="dot ${colorFor(p.rank)}">${p.rank ? p.rank : "20+"}</div>`).join("");
+    const notice = data.already_used ? `<p class="note">${esc(data.message || "You've already run your free check.")}</p>` : "";
+    $("resultCard").innerHTML = `
+      <h2 style="margin:0 0 4px;font-size:22px">${esc(c.business || "Your business")}</h2>
+      <p style="margin:0;color:var(--muted);font-size:14px">${esc(c.keyword || "")} in ${esc(c.city || "")}</p>
+      ${notice}
+      <div class="stats">
+        <div class="stat"><b>${c.avg_rank ?? "–"}</b><span>Average rank</span></div>
+        <div class="stat"><b>${c.top3_pct ?? 0}%</b><span>Top 3 spots</span></div>
+        <div class="stat"><b>${c.found_pct ?? 0}%</b><span>Spots where you show up</span></div>
+      </div>
+      <div class="heatcard"><div class="heat" style="grid-template-columns:repeat(${n},1fr)">${dots}</div></div>
+      <p class="legend">Each dot is a spot around your business. The number is where you show up in Google Maps there. Green is top 3, red is 16 or lower or not shown.</p>
+      <div class="upsell">
+        <p>Want this checked every week, with a plan to climb? Review Dino Pro tracks your map, replies to reviews and posts for you.</p>
+        <a class="btn" href="${CHECKOUT_PRO}">See Review Dino Pro</a>
+      </div>`;
+    $("resultCard").classList.remove("hidden");
+  }
+
+  function renderError(msg){
+    $("resultCard").innerHTML = `<p style="margin:0 0 12px">${esc(msg)}</p><button class="btn ghost" type="button" id="retry">Try again</button>`;
+    $("resultCard").classList.remove("hidden");
+    $("retry").addEventListener("click", () => { $("resultCard").classList.add("hidden"); $("step1").classList.remove("hidden"); });
+  }
+
+  function showLoading(){
+    $("resultCard").innerHTML = `<div class="loading"><div class="spin"></div><p style="margin:0;color:var(--muted)">Running your check across the map. This takes about a minute.</p></div>`;
+    $("resultCard").classList.remove("hidden");
+  }
+
+  // Step 1: keyword, city and website, then open the contact popup
+  $("scanForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearErr($("formErr"));
+    if ($("company_site").value) return; // honeypot
+    const keyword = $("keyword").value.trim(), city = $("city").value.trim(), website = $("website").value.trim();
+    if (!keyword || !city || !website) return showErr($("formErr"), "Please fill in the search phrase, city and website.");
+    pending = { keyword, city, website };
+    $("contactOverlay").classList.remove("hidden");
+    $("first_name").focus();
+  });
+
+  $("contactCancel").addEventListener("click", () => $("contactOverlay").classList.add("hidden"));
+
+  // Step 2: contact details, then run the scan and show the map
+  $("contactForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearErr($("contactErr"));
+    const body = {
+      keyword: pending.keyword, city: pending.city, website: pending.website,
+      first_name: $("first_name").value.trim(), last_name: $("last_name").value.trim(),
+      email: $("email").value.trim(), phone: $("phone").value.trim(),
+      consent: $("consent").checked,
+    };
+    if (!body.first_name) return showErr($("contactErr"), "Please enter your first name.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) return showErr($("contactErr"), "Please enter a valid email.");
+    if (body.phone.replace(/\D/g, "").length < 10) return showErr($("contactErr"), "Please enter a valid phone number.");
+    if (!body.consent) return showErr($("contactErr"), "Please agree to be contacted so we can send your results.");
+
+    const btn = $("contactBtn");
+    btn.disabled = true; btn.textContent = "Running your check…";
+    $("contactOverlay").classList.add("hidden");
+    $("step1").classList.add("hidden");
+    showLoading();
+    try {
+      const r = await fetch(CHECK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        $("contactOverlay").classList.remove("hidden");
+        $("step1").classList.remove("hidden");
+        $("resultCard").classList.add("hidden");
+        return showErr($("contactErr"), data.error || "Something went wrong. Please try again.");
+      }
+      renderResult(data);
+    } catch (err) {
+      renderError("We couldn't reach the scan right now. Please try again in a moment.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Show my map";
+    }
+  });
+})();
+
 </script>
 </body>
 </html>
