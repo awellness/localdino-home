@@ -103,13 +103,22 @@
   .dot{border:0;cursor:default;font-family:inherit}
   .g1{background:#2f8f4e}.g2{background:#7bb83b}.g3{background:#d9a52b}
   .heatcap{margin:8px 4px 0}
+  .topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:1240px;margin:0 auto}
+  .topbar .back{position:static;justify-self:start;grid-column:1}
+  .topbar .brand{grid-column:2}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .plan{scroll-margin-top:24px}
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:580px){.grid{grid-template-columns:1fr}.topbar{grid-template-columns:auto 1fr}.topbar .brand{grid-column:1;justify-self:start;font-size:15px}.topbar .back{grid-column:2;justify-self:end;font-size:13px}}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
 <header class="hero">
-  <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
-  <div class="brand"><img src="/logo-96.png" alt="Local Dino logo">Local Dino</div>
+  <div class="topbar">
+    <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
+    <div class="brand"><img src="/logo-96.png" alt="Local Dino logo">Local Dino</div>
+  </div>
   <h1>Get found on Google. Get seen on social.</h1>
   <p class="sub">One platform for your local reputation, marketing content and online visibility.</p>
 </header>
@@ -135,9 +144,8 @@
   </div>
 </section>
 
-<h2 class="grp" id="review-dino">Review Dino</h2>
 <div class="grid">
-    <section class="plan" data-plan="review_basic">
+    <section id="review-dino" class="plan" data-plan="review_basic">
       <h2>Review Dino Basic</h2>
       <div class="price">$9.99</div><div class="per">per month</div>
       <a class="btn disabled" data-checkout="review_basic" href="#">Buy — link pending</a>
@@ -165,11 +173,8 @@
         <li>One-click Google profile improvements</li>
       </ul>
     </section>
-  </div>
 
-  <h2 class="grp" id="social-dino">Social Dino</h2>
-  <div class="grid">
-    <section class="plan" data-plan="social">
+    <section id="social-dino" class="plan" data-plan="social">
       <h2>Social Dino</h2>
       <div class="price">$139</div><div class="per">per month</div>
       <a class="btn disabled" data-checkout="social" href="#">Buy — link pending</a>
