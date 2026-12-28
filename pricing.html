@@ -197,6 +197,12 @@
   .demo-map .dot{transform:scale(1)}
   .demo-map .heat{gap:6px}
   .demo-map .heatcap{margin:6px 0 0}
+  .mapwrap{align-items:stretch;grid-template-columns:1fr 1fr;gap:28px}
+  .mapwrap > div{display:flex;flex-direction:column;justify-content:flex-start}
+  .mapwrap .demo-map{margin:0 0 16px}
+  .mapwrap .kicker{align-self:flex-start}
+  .fc-box{height:100%;display:flex;flex-direction:column;justify-content:center}
+  @media (max-width:760px){.mapwrap{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
