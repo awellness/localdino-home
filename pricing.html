@@ -118,16 +118,22 @@
   .topbar .back{grid-column:2;justify-self:end}
   .hero > h1,.hero > .sub{padding-left:0}
   .hero > h1,.hero > .sub{text-align:center}
+  .hero{padding:18px 20px 44px}
+  .hero .back{position:absolute;top:18px;right:20px;left:auto;font-size:14px}
+  .titlerow{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+  .titlerow h1{margin:14px 0 6px}
+  .logo-inline{width:64px;height:64px;border-radius:16px;background:#fff;padding:4px;flex:0 0 auto}
+  @media(max-width:580px){.logo-inline{width:44px;height:44px;border-radius:12px}.titlerow{gap:10px}.titlerow h1{font-size:22px;margin:10px 0 4px}.hero .back{top:14px;right:14px}}
   .note{max-width:720px;margin:28px auto 0;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
 <header class="hero">
-  <div class="topbar">
-    <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
-    <div class="brand"><img src="/logo-96.png" alt="Local Dino logo">Local Dino</div>
+  <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
+  <div class="titlerow">
+    <img class="logo-inline" src="/logo-96.png" alt="Local Dino logo">
+    <h1>Get found on Google. Get seen on social.</h1>
   </div>
-  <h1>Get found on Google. Get seen on social.</h1>
   <p class="sub">One platform for your local reputation, marketing content and online visibility.</p>
 </header>
 
