@@ -229,6 +229,11 @@
   .cta{display:inline-block;background:linear-gradient(90deg,#7b4ce0,#e0457b 60%,#f2a33a);color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:14px 30px;border-radius:999px;box-shadow:0 14px 30px -10px rgba(224,69,123,.55);transition:transform .15s}
   .cta:hover{transform:translateY(-2px)}
   @media (max-width:760px){.fc-text h2{font-size:28px}}
+  .rk-dot{width:34px;height:34px;border-radius:50%;color:#fff;font:800 13px/30px system-ui,sans-serif;text-align:center;box-sizing:border-box;border:2px solid rgba(255,255,255,.8);box-shadow:0 2px 6px rgba(20,30,50,.3)}
+  .rk-dot.g{background:#2f8f4e}.rk-dot.o{background:#e09a2b}.rk-dot.r{background:#d2443c}
+  .rk-legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 0}
+  .rk-legend .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .rk-legend .sw.g{background:#2f8f4e}.rk-legend .sw.o{background:#e09a2b}.rk-legend .sw.r{background:#d2443c}
 </style>
 </head>
 <body>
@@ -600,11 +605,60 @@
     return "r5";
   }
 
+  function loadLeaflet(){
+    if (window.L) return Promise.resolve(window.L);
+    return new Promise((resolve, reject) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css";
+      document.head.appendChild(css);
+      const js = document.createElement("script");
+      js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js";
+      js.onload = () => resolve(window.L);
+      js.onerror = reject;
+      document.head.appendChild(js);
+    });
+  }
+
+  function rankClass(rank){
+    if (rank && rank <= 3) return "g";
+    if (rank && rank <= 10) return "o";
+    return "r";
+  }
+
+  function drawResultMap(points){
+    if (!points.length) return;
+    loadLeaflet().then((L) => {
+      const el = document.getElementById("resultMap");
+      if (!el) return;
+      const lat = points.reduce((s, p) => s + p.lat, 0) / points.length;
+      const lng = points.reduce((s, p) => s + p.lng, 0) / points.length;
+      const rkMap = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], 13);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(rkMap);
+      const bounds = [];
+      points.forEach((p) => {
+        const label = p.rank ? p.rank : "20+";
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="rk-dot ${rankClass(p.rank)}">${label}</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+        L.marker([p.lat, p.lng], { icon }).addTo(rkMap);
+        bounds.push([p.lat, p.lng]);
+      });
+      L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }).addTo(rkMap);
+      rkMap.fitBounds(bounds, { padding: [20, 20] });
+      setTimeout(() => rkMap.invalidateSize(), 50);
+    }).catch(() => {});
+  }
+
   function renderResult(data){
     const c = data.check || {};
     const points = c.points || [];
-    const n = c.grid_size || 5;
-    const dots = points.map(p => `<div class="dot ${colorFor(p.rank)}">${p.rank ? p.rank : "20+"}</div>`).join("");
     const notice = data.already_used ? `<p class="note">${esc(data.message || "You've already run your free check.")}</p>` : "";
     $("resultCard").innerHTML = `
       <h2 style="margin:0 0 4px;font-size:22px">${esc(c.business || "Your business")}</h2>
@@ -615,13 +669,19 @@
         <div class="stat"><b>${c.top3_pct ?? 0}%</b><span>Top 3 spots</span></div>
         <div class="stat"><b>${c.found_pct ?? 0}%</b><span>Spots where you show up</span></div>
       </div>
-      <div class="heatcard"><div class="heat" style="grid-template-columns:repeat(${n},1fr)">${dots}</div></div>
-      <p class="legend">Each dot is a spot around your business. The number is where you show up in Google Maps there. Green is top 3, red is 16 or lower or not shown.</p>
+      <div class="heatcard"><div id="resultMap" style="height:360px;border-radius:14px;overflow:hidden"></div></div>
+      <div class="rk-legend">
+        <span><i class="sw g"></i>Top 3</span>
+        <span><i class="sw o"></i>4 to 10</span>
+        <span><i class="sw r"></i>11 or lower, or not shown</span>
+      </div>
+      <p class="legend">Each dot is a spot around your business. The number is where you show up in Google Maps there. The blue dot is your business.</p>
       <div class="upsell">
         <p>Want this checked every week, with a plan to climb? Review Dino Pro tracks your map, replies to reviews and posts for you.</p>
         <a class="btn" href="${CHECKOUT_PRO}">See Review Dino Pro</a>
       </div>`;
     $("resultCard").classList.remove("hidden");
+    drawResultMap(points);
   }
 
   function renderError(msg){
