@@ -203,6 +203,12 @@
   .mapwrap .kicker{align-self:flex-start}
   .fc-box{height:100%;display:flex;flex-direction:column;justify-content:center}
   @media (max-width:760px){.mapwrap{grid-template-columns:1fr}}
+  .demo-map .heat{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><rect width='400' height='400' fill='%23e8eef5'/><rect x='215' y='100' width='70' height='60' rx='8' fill='%23cfe8d4'/><rect x='18' y='225' width='55' height='55' rx='8' fill='%23cfe8d4'/><rect x='300' y='265' width='80' height='70' rx='8' fill='%23cfe8d4'/><path d='M0 90H400M0 210H400M0 330H400M80 0V400M200 0V400M320 0V400' stroke='%23ffffff' stroke-width='16'/><path d='M0 160L400 260' stroke='%23ffffff' stroke-width='10'/><path d='M140 0L260 400' stroke='%23ffffff' stroke-width='8'/><path d='M0 40C120 60 160 20 260 50S380 30 400 60' fill='none' stroke='%23b9d7e8' stroke-width='14'/></svg>") center/cover no-repeat #e8eef5;padding:16px;border-radius:12px;gap:8px}
+  .demo-map .dot{box-shadow:0 2px 6px rgba(20,30,50,.25),inset 0 0 0 2px rgba(255,255,255,.35)}
+  .fc-col{display:flex;flex-direction:column;gap:20px;height:100%}
+  .fc-text .kicker{display:inline-block}
+  .fc-text h2{font-size:26px;letter-spacing:-.4px;margin:8px 0 8px}
+  .fc-text p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -307,11 +313,9 @@
       <div class="heat" role="img" aria-label="Sample rank map"><button class="dot r5" data-b="19" data-a="4" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="5" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="3" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="13" data-a="2" data-c="r4" data-ca="g1" type="button">13</button><button class="dot r5" data-b="17" data-a="6" data-c="r5" data-ca="g3" type="button">17</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="20" data-a="8" data-c="r5" data-ca="r3" type="button">20</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="13" data-a="3" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r3" data-b="11" data-a="1" data-c="r3" data-ca="g1" type="button">11</button><button class="dot r3" data-b="10" data-a="4" data-c="r3" data-ca="g2" type="button">10</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r5" data-b="16" data-a="2" data-c="r5" data-ca="g1" type="button">16</button><button class="dot r4" data-b="14" data-a="1" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r2" data-b="8" data-a="5" data-c="r2" data-ca="g3" type="button">8</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r3" data-b="10" data-a="6" data-c="r3" data-ca="g3" type="button">10</button><button class="dot r5" data-b="17" data-a="4" data-c="r5" data-ca="g2" type="button">17</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r2" data-b="8" data-a="1" data-c="r2" data-ca="g1" type="button">8</button><button class="dot r1" data-b="2" data-a="1" data-c="r1" data-ca="g1" type="button">2</button><button class="dot r3" data-b="9" data-a="3" data-c="r3" data-ca="g2" type="button">9</button><button class="dot r3" data-b="11" data-a="4" data-c="r3" data-ca="g2" type="button">11</button><button class="dot r4" data-b="13" data-a="6" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r2" data-b="7" data-a="2" data-c="r2" data-ca="g1" type="button">7</button><button class="dot r2" data-b="8" data-a="4" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r2" data-b="8" data-a="3" data-c="r2" data-ca="g2" type="button">8</button><button class="dot r4" data-b="14" data-a="2" data-c="r4" data-ca="g1" type="button">14</button><button class="dot r5" data-b="16" data-a="5" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="6" data-c="r5" data-ca="g3" type="button">16</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r4" data-b="12" data-a="3" data-c="r4" data-ca="g2" type="button">12</button><button class="dot r3" data-b="9" data-a="2" data-c="r3" data-ca="g1" type="button">9</button><button class="dot r4" data-b="13" data-a="4" data-c="r4" data-ca="g2" type="button">13</button><button class="dot r4" data-b="13" data-a="5" data-c="r4" data-ca="g3" type="button">13</button><button class="dot r5" data-b="19" data-a="3" data-c="r5" data-ca="g2" type="button">19</button><button class="dot r5" data-b="19" data-a="6" data-c="r5" data-ca="g3" type="button">19</button><button class="dot r5" data-b="16" data-a="4" data-c="r5" data-ca="g2" type="button">16</button><button class="dot r5" data-b="18" data-a="5" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="15" data-a="3" data-c="r5" data-ca="g2" type="button">15</button><button class="dot r4" data-b="14" data-a="4" data-c="r4" data-ca="g2" type="button">14</button><button class="dot r5" data-b="18" data-a="6" data-c="r5" data-ca="g3" type="button">18</button><button class="dot r5" data-b="19" data-a="7" data-c="r5" data-ca="g3" type="button">19</button></div>
       <p class="heatcap">Illustrative example. Every dot is a spot around the business; the number is where it shows up on Google Maps there.</p>
     </div>
-    <span class="kicker">Live rank heat map</span>
-    <h2>See exactly where you rank, block by block.</h2>
-    <p>Every dot is a spot around your business. Green means you show up near the top. Red means customers searching there find someone else first.</p>
-    <p>Review Dino and Social Dino work every day on autopilot, so the map improves as your reviews and posts grow.</p>
+    
   </div>
+  <div class="fc-col">
   <div class="fc-box">
     <div class="fc-step" id="step1">
     <form id="scanForm" novalidate>
@@ -328,6 +332,13 @@
     </form>
   </div>
     <div class="fc-step hidden" id="resultCard"></div>
+  </div>
+  <div class="fc-text">
+    <span class="kicker">Live rank heat map</span>
+    <h2>See exactly where you rank, block by block.</h2>
+    <p>Every dot is a spot around your business. Green means you show up near the top. Red means customers searching there find someone else first.</p>
+    <p>Review Dino and Social Dino work every day on autopilot, so the map improves as your reviews and posts grow.</p>
+  </div>
   </div>
 </section>
 
