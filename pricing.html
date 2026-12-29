@@ -220,6 +220,15 @@
     .fc-box{padding:14px}
     .fc-box .stats{grid-template-columns:1fr 1fr 1fr}
   }
+  .fc-text{text-align:center}
+  .fc-text .kicker{display:inline-block;background:linear-gradient(90deg,#7b4ce0,#e0457b);color:#fff;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px;padding:6px 14px;border-radius:999px}
+  .fc-text h2{background:linear-gradient(90deg,#7b4ce0 0%,#e0457b 55%,#f2a33a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:36px;line-height:1.1;font-weight:900;letter-spacing:-.6px;margin:12px 0 10px}
+  .fc-text p{color:var(--muted);font-size:16px;line-height:1.6;margin:0 auto 10px;max-width:460px}
+  .fc-text p:last-child{font-weight:700;color:var(--ink)}
+  .cta-row{text-align:center;margin:36px 0 12px}
+  .cta{display:inline-block;background:linear-gradient(90deg,#7b4ce0,#e0457b 60%,#f2a33a);color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:14px 30px;border-radius:999px;box-shadow:0 14px 30px -10px rgba(224,69,123,.55);transition:transform .15s}
+  .cta:hover{transform:translateY(-2px)}
+  @media (max-width:760px){.fc-text h2{font-size:28px}}
 </style>
 </head>
 <body>
@@ -239,7 +248,7 @@
     <a href="#both">Get both</a>
   </nav>
 
-  <div class="grid price-grid" aria-label="Plans">
+  <div class="grid price-grid" id="plans" aria-label="Plans">
     <section class="plan" data-plan="review_basic">
             <h2>Review Dino Basic</h2>
             <div class="price">$9.99</div><div class="per">per month</div>
@@ -399,7 +408,8 @@
   </table>
   <p class="lead" style="margin:14px auto 0;font-size:13px">Agency pricing and services vary. Building websites, backlinks or blogs? Keep whoever does that, Dino handles your Google profile.</p>
 </section>
-    <section class="sec" aria-label="Questions">
+    <div class="cta-row"><a class="cta" href="#plans">Get started &rarr;</a></div>
+<section class="sec" aria-label="Questions">
   <h2>Review Dino questions</h2>
   <details class="faq"><summary>Can you guarantee I'll rank #1?</summary><p>No. Results vary by market, and the map is there so you can see your own progress.</p></details>
   <details class="faq"><summary>Does anything post to Google without me?</summary><p>Only if you choose it. You decide which replies and posts go out automatically and which wait for your approval.</p></details>
@@ -451,7 +461,8 @@
       <div class="chips"><span>Wellness &amp; clinics</span><span>Beauty &amp; medspas</span><span>Fitness studios</span><span>Home services</span><span>Local professionals</span><span>Growing local brands</span></div>
     </section>
 
-    <section class="sec" aria-label="Social Dino questions">
+    <div class="cta-row"><a class="cta" href="#plans">Get started &rarr;</a></div>
+<section class="sec" aria-label="Social Dino questions">
       <h2>Social Dino questions</h2>
       <details class="faq"><summary>Does Social Dino actually publish for me?</summary><p>Social Dino prepares drafts and helps with approvals and content planning. Connected publishing is being rolled out selectively, so automated posting is not available for every account yet.</p></details>
       <details class="faq"><summary>Will it create finished videos and images?</summary><p>Today, Social Dino turns research into original hooks, post drafts, video briefs and carousel outlines, and can work with approved library assets. Finished-media production is being expanded; paid video renders require explicit approval.</p></details>
@@ -468,7 +479,8 @@
     </div>
       </section>
 
-  <section class="compare" aria-label="Plan comparison">
+  <div class="cta-row"><a class="cta" href="#plans">Get started &rarr;</a></div>
+<section class="compare" aria-label="Plan comparison">
   <h2>Compare plans</h2>
   <p class="lede">Choose Review Dino for reputation and Google visibility, Social Dino for content and marketing, or Complete for both.</p>
   <table>
