@@ -64,6 +64,8 @@
 <main class="wrap">
   <section class="card" id="step1">
     <form id="scanForm" novalidate>
+      <label for="business_name">Your business name</label>
+      <input id="business_name" type="text" maxlength="120" placeholder="e.g. Life Light Chiropractic">
       <label for="keyword">What would a customer search for?</label>
       <input id="keyword" type="text" maxlength="80" placeholder="e.g. dentist, med spa, plumber" required>
       <label for="city">City</label>
@@ -164,9 +166,9 @@
     e.preventDefault();
     clearErr($("formErr"));
     if ($("company_site").value) return; // honeypot
-    const keyword = $("keyword").value.trim(), city = $("city").value.trim(), website = $("website").value.trim();
-    if (!keyword || !city || !website) return showErr($("formErr"), "Please fill in the search phrase, city and website.");
-    pending = { keyword, city, website };
+    const business_name = $("business_name").value.trim(), keyword = $("keyword").value.trim(), city = $("city").value.trim(), website = $("website").value.trim();
+    if (!business_name || !keyword || !city || !website) return showErr($("formErr"), "Please fill in your business name, search phrase, city and website.");
+    pending = { business_name, keyword, city, website };
     $("contactOverlay").classList.remove("hidden");
     $("first_name").focus();
   });
@@ -178,7 +180,7 @@
     e.preventDefault();
     clearErr($("contactErr"));
     const body = {
-      keyword: pending.keyword, city: pending.city, website: pending.website,
+      business_name: pending.business_name, keyword: pending.keyword, city: pending.city, website: pending.website,
       first_name: $("first_name").value.trim(), last_name: $("last_name").value.trim(),
       email: $("email").value.trim(), phone: $("phone").value.trim(),
       consent: $("consent").checked,
