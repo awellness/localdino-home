@@ -19,10 +19,20 @@ function makeOnboarding({readSession,repository,origin='https://localdino.com'})
    if(req.headers?.origin!==origin||req.headers?.['sec-fetch-site']==='cross-site')throw new HubError(403,'Cross-site writes are not allowed.');
    if(!/^application\/json(?:;|$)/i.test(req.headers?.['content-type']||''))throw new HubError(415,'JSON required.');
    let raw;try{raw=typeof req.body==='string'?req.body:JSON.stringify(req.body);}catch{throw new HubError(400,'Invalid setup.');}
-   if(typeof raw!=='string'||Buffer.byteLength(raw)>120000)throw new HubError(413,'Profile too large.');
+   if(typeof raw!=='string'||Buffer.byteLength(raw)>3000000)throw new HubError(413,'Profile too large.');
    let body;try{body=JSON.parse(raw);}catch{throw new HubError(400,'Invalid profile.');}
-   if(!body||Array.isArray(body)||Object.keys(body).length!==1||!Object.hasOwn(body,'profile'))throw new HubError(400,'Invalid setup fields.');
+   if(!body||Array.isArray(body))throw new HubError(400,'Invalid setup fields.');
+   if(body.action==='suggest'){
+    if(Object.keys(body).some(k=>!['action','details','services'].includes(k))||!body.details||Array.isArray(body.details)||Object.keys(body.details).length!==4||!['name','industry','location','description'].every(k=>typeof body.details[k]==='string'&&body.details[k].length<=2000)||!body.details.name.trim()||!body.details.industry.trim()||!Array.isArray(body.services)||body.services.length>10||body.services.some(v=>typeof v!=='string'||!v.trim()||v.length>200))throw new HubError(400,'Invalid suggestion request.');
+    return res.status(200).json(await repository.suggestServices(session.sub,body.details,body.services));
+   }
+   if(Object.keys(body).some(k=>!['profile','logo'].includes(k))||!Object.hasOwn(body,'profile')||Buffer.byteLength(JSON.stringify(body.profile))>120000)throw new HubError(400,'Invalid setup fields.');
    const profile=validateProfile(body.profile);
+   if(Object.hasOwn(body,'logo')){
+    const logo=body.logo;
+    if(!logo||Object.keys(logo).length!==2||logo.mime!=='image/png'||typeof logo.data!=='string'||logo.data.length>2796204||!/^[A-Za-z0-9+/]+={0,2}$/.test(logo.data))throw new HubError(400,'Invalid logo. Choose a PNG, JPG or WebP under 2 MB.');
+    return res.status(200).json(await repository.createFirstBusinessLogo(session.sub,profile,logo));
+   }
    return res.status(200).json(await repository.createFirstBusiness(session.sub,profile));
   }catch(e){return res.status(e instanceof HubError?e.status:500).json({error:e instanceof HubError?e.message:'Business setup failed. Please retry.'});}
  };

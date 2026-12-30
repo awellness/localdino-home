@@ -2,15 +2,15 @@
 const {createHmac,randomUUID}=require('node:crypto');
 const {HubError,UUID}=require('./hub-domain');
 const URL='https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/localdino-hub';
-const errors={not_found:[404,'Business not available.'],forbidden:[403,'You do not have permission to edit this business.'],conflict:[409,'Profile changed. Reload and review before saving.'],not_ready:[409,'Shared profile needs owner-approved setup.'],sync_pending:[409,'Resolve the previous product synchronization before saving another revision.'],invalid:[400,'Invalid profile changes.']};
+const errors={limit:[429,'Setup allowance reached. You can still enter details manually.'],not_found:[404,'Business not available.'],forbidden:[403,'You do not have permission to edit this business.'],conflict:[409,'Profile changed. Reload and review before saving.'],not_ready:[409,'Shared profile needs owner-approved setup.'],sync_pending:[409,'Resolve the previous product synchronization before saving another revision.'],invalid:[400,'Invalid profile changes.']};
 function createBridgeRepository({secret,fetcher=fetch,now=()=>Date.now()}){
  if(typeof secret!=='string'||secret.length<32)throw Error('Private Hub bridge not configured');
  const check=v=>{if(typeof v!=='string'||!UUID.test(v))throw new HubError(400,'Invalid business or login identifier.');return v;};
- async function rpc(operation,args){
+ async function rpc(operation,args,assist=false){
   const iat=Math.floor(now()/1000),body=JSON.stringify({v:1,iat,exp:iat+30,jti:randomUUID(),operation,args});
   const signature=createHmac('sha256',secret).update('localdino:hub:v1:'+body).digest('hex');
   try{
-   const r=await fetcher(URL,{method:'POST',redirect:'error',cache:'no-store',headers:{'content-type':'application/json','x-localdino-hub-signature':signature},body,signal:AbortSignal.timeout(12000)});
+   const r=await fetcher(assist?URL.replace('localdino-hub','localdino-onboarding-assist'):URL,{method:'POST',redirect:'error',cache:'no-store',headers:{'content-type':'application/json','x-localdino-hub-signature':signature},body,signal:AbortSignal.timeout(assist?45000:12000)});
    if(!r.ok)throw new HubError(503,'Shared business storage is unavailable.');
    const value=await r.json();
    if(value&&typeof value.error==='string'){
@@ -21,6 +21,8 @@ function createBridgeRepository({secret,fetcher=fetch,now=()=>Date.now()}){
   }catch(e){if(e instanceof HubError)throw e;throw new HubError(503,'Shared business storage is unavailable.');}
  }
  return {
+  suggestServices(userId,details,services){return rpc('onboarding_suggest',{p_user:check(userId),details,services},true);},
+  createFirstBusinessLogo(userId,profile,logo){return rpc('onboarding_create_logo',{p_user:check(userId),p_profile:profile,logo},true);},
   onboardingState(userId){return rpc('onboarding_state',{p_user:check(userId)});},
   createFirstBusiness(userId,profile){return rpc('onboarding_create',{p_user:check(userId),p_profile:profile});},
   entitlements(userId){return rpc('entitlements',{p_user:check(userId)});},
