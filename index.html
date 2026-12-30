@@ -519,8 +519,24 @@ footer a{color:#475569}footer a:hover{color:var(--g)}
   function open(){ overlay.classList.add('open'); err.textContent=''; }
   function close(){ overlay.classList.remove('open'); }
   document.querySelectorAll('[data-open-login]').forEach(function(a){
-    a.addEventListener('click',function(e){ e.preventDefault(); open(); });
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      if(a.dataset.signedIn === 'true'){ location.href='/dashboard'; return; }
+      open();
+    });
   });
+  fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || d.signedIn !== true) return;
+      document.querySelectorAll('[data-open-login]').forEach(function(a){
+        a.dataset.signedIn='true';
+        a.textContent='Open dashboard';
+        a.href='/dashboard';
+        a.setAttribute('aria-label','Open Local Dino dashboard');
+      });
+    })
+    .catch(function(){});
   document.getElementById('ldClose').addEventListener('click',close);
   document.getElementById('ldBack').addEventListener('click',close);
   overlay.addEventListener('click',function(e){ if(e.target===overlay) close(); });
