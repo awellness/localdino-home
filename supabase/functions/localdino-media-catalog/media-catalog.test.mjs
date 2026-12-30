@@ -17,6 +17,7 @@ async function request({signed=true,plan='agency',mapped=true,forbidden=false,so
   else if(u.pathname.endsWith('/users/'+user))payload={id:user,email:'verified@example.test',email_confirmed_at:'2026'};
   else if(u.pathname.endsWith('localdino_resolve_entitlements')){assert.equal(JSON.parse(opts.body).p_account,acct);payload={verified:true,plan,account_id:acct,modules:{review:plan!=='social'&&plan!=='none',social:plan==='agency'||plan==='social'}};}
   else if(u.pathname.endsWith('local_dino_account_business')){assert.equal(u.searchParams.get('login_user_id'),'eq.'+user);payload=mapped?[{review_account_id:acct,review_business_id:id,social_business_id:socialId}]:[];}
+  else if(u.pathname.endsWith('local_dino_media_labels'))payload=[];
   else if(u.pathname.endsWith('photo_library')){photoCalls++;assert.equal(u.searchParams.get('business_id'),'eq.'+id);payload=review;}
   else if(u.pathname.endsWith('media-source')){socialCalls++;assert.equal(JSON.parse(opts.body).businessId,socialId);if(socialFail)return new Response('',{status:503});payload={rows:social,nextCursor:null};}
   else throw Error('unexpected URL');
@@ -29,6 +30,8 @@ async function request({signed=true,plan='agency',mapped=true,forbidden=false,so
  return {status:r.status,body:await r.json(),socialCalls,photoCalls};
 }
 test('invalid HMAC and membership denied before accessing media',async()=>{for(const opts of [{signed:false},{forbidden:true}]){const r=await request(opts);assert.ok([401,404].includes(r.status));assert.equal(r.socialCalls+r.photoCalls,0);}});
-test('unsubscribed denied, Review-only fetches no Social data',async()=>{const r=await request({plan:'none'});assert.equal(r.status,403);assert.equal(r.photoCalls,0);const p=await request({plan:'review_basic'});assert.equal(p.status,200);assert.equal(p.socialCalls,0);assert.equal(p.body.permissions.edit,false);});
+test('unsubscribed denied, Review-only fetches no Social data',async()=>{const r=await request({plan:'none'});assert.equal(r.status,403);assert.equal(r.photoCalls,0);const p=await request({plan:'review_basic'});assert.equal(p.status,200);assert.equal(p.socialCalls,1);assert.equal(p.body.permissions.edit,false);});
 test('unmapped business remains separate; linked agency deduplicates',async()=>{const unmapped=await request({mapped:false});assert.equal(unmapped.body.mapped,false);assert.equal(unmapped.socialCalls,0);const r=await request();assert.equal(r.status,200);assert.equal(r.socialCalls,1);assert.equal(r.body.assets.length,1);});
 test('Social failure reported, Review source remains',async()=>{const r=await request({socialFail:true});assert.equal(r.body.socialError,true);assert.equal(r.body.assets.length,1);});
+
+test('Social public preview and strict photo clearance; origin labels override without changing rights',()=>{const safe={...social[0],provider:'ghl_media',preview:'https://files.leadconnectorhq.com/safe.jpg',reviewReady:true,origin:'stock'};const a=catalog([], [safe,{...safe,id:row,preview:'https://evil.test/a'}], {review:true,social:false},[{asset_ref:'social:'+row2,origin:'real',service_tags:['Plumbing']}]);assert.equal(a.length,1);assert.equal(a[0].origin,'real');assert.equal(a[0].reviewReady,true);assert.equal(a[0].preview,safe.preview);});
