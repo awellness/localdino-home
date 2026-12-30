@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createCatalog,catalog,photoUrl} from './media-catalog.mjs';
+const root='https://eejhvgjkvtfoudyzdgzd.supabase.co';
+const id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', acct='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', user='cccccccc-cccc-cccc-cccc-cccccccccccc', socialId='dddddddd-dddd-dddd-dddd-dddddddddddd', row='eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', row2='ffffffff-ffff-ffff-ffff-ffffffffffff';
+const secret='x'.repeat(40), now=()=>1700000000000;
+const review=[{id:row,business_id:id,source:'drive',drive_file_id:'ABCDEFGHIJK',url:root+'/storage/v1/object/public/post-photos/example.jpg',topic:'Service'}];
+const social=[{id:row2,business_id:socialId,provider:'google_drive',provider_file_id:'ABCDEFGHIJK',title:'Same photo',mime_type:'image/jpeg',service:'Service'}];
+test('same Drive file deduplicated, original remains, unverified provenance',()=>{const a=catalog(review,social,{review:true,social:true});assert.equal(a.length,1);assert.equal(a[0].preview,review[0].url);assert.deepEqual(a[0].libraries,['Review Dino','Social Dino']);assert.equal(a[0].origin,'unknown');});
+test('invalid preview excluded; no arbitrary URL',()=>{for(const u of ['https://evil.example/a','https://eejhvgjkvtfoudyzdgzd.supabase.co.evil.test/storage/v1/object/public/post-photos/a',root+'/storage/v1/object/public/other/a'])assert.equal(photoUrl(u),null);assert.equal(catalog([{...review[0],url:'https://evil.example'}],[],{review:true}).length,0);});
+test('Review-only excludes Social videos and uncleared photos',()=>{assert.equal(catalog(review,[...social,{...social[0],mime_type:'video/mp4'}],{review:true,social:false}).length,1);});
+async function request({signed=true,plan='agency',mapped=true,forbidden=false,socialFail=false}={}){
+ let socialCalls=0,photoCalls=0;
+ const fetcher=async(url,opts)=>{
+  const u=new URL(url);let payload;
+  if(u.pathname.endsWith('ld_hub_read'))payload=forbidden?{}:{grant:{businessId:id,accountId:acct,role:'owner'},row:{ready:true,businessId:id,accountId:acct}};
+  else if(u.pathname.endsWith('/users/'+user))payload={id:user,email:'verified@example.test',email_confirmed_at:'2026'};
+  else if(u.pathname.endsWith('localdino_resolve_entitlements')){assert.equal(JSON.parse(opts.body).p_account,acct);payload={verified:true,plan,account_id:acct,modules:{review:plan!=='social'&&plan!=='none',social:plan==='agency'||plan==='social'}};}
+  else if(u.pathname.endsWith('local_dino_account_business')){assert.equal(u.searchParams.get('login_user_id'),'eq.'+user);payload=mapped?[{review_account_id:acct,review_business_id:id,social_business_id:socialId}]:[];}
+  else if(u.pathname.endsWith('photo_library')){photoCalls++;assert.equal(u.searchParams.get('business_id'),'eq.'+id);payload=review;}
+  else if(u.pathname.endsWith('media-source')){socialCalls++;assert.equal(JSON.parse(opts.body).businessId,socialId);if(socialFail)return new Response('',{status:503});payload={rows:social,nextCursor:null};}
+  else throw Error('unexpected URL');
+  return new Response(JSON.stringify(payload));
+ };
+ const body=JSON.stringify({v:1,iat:1700000000,exp:1700000030,jti:row,userId:user,businessId:id});
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const signature=Buffer.from(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode('localdino:catalog:v1:'+body))).toString('hex');
+ const r=await createCatalog({url:root,key:'service',secret,fetcher,now})(new Request('https://example.test',{method:'POST',headers:{'x-localdino-media-signature':signed?signature:'0'.repeat(64)},body}));
+ return {status:r.status,body:await r.json(),socialCalls,photoCalls};
+}
+test('invalid HMAC and membership denied before accessing media',async()=>{for(const opts of [{signed:false},{forbidden:true}]){const r=await request(opts);assert.ok([401,404].includes(r.status));assert.equal(r.socialCalls+r.photoCalls,0);}});
+test('unsubscribed denied, Review-only fetches no Social data',async()=>{const r=await request({plan:'none'});assert.equal(r.status,403);assert.equal(r.photoCalls,0);const p=await request({plan:'review_basic'});assert.equal(p.status,200);assert.equal(p.socialCalls,0);assert.equal(p.body.permissions.edit,false);});
+test('unmapped business remains separate; linked agency deduplicates',async()=>{const unmapped=await request({mapped:false});assert.equal(unmapped.body.mapped,false);assert.equal(unmapped.socialCalls,0);const r=await request();assert.equal(r.status,200);assert.equal(r.socialCalls,1);assert.equal(r.body.assets.length,1);});
+test('Social failure reported, Review source remains',async()=>{const r=await request({socialFail:true});assert.equal(r.body.socialError,true);assert.equal(r.body.assets.length,1);});
