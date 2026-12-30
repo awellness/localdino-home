@@ -4,6 +4,8 @@ const id=v=>typeof v==='string'&&UUID.test(v);
 const enc=new TextEncoder(), domain='localdino:catalog:v1:';
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const json=(s,v)=>new Response(JSON.stringify(v),{status:s,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
+const uploadUrl='https://appsocial.localdino.com/api/internal/localdino/media-upload';
+function validUpload(b){const max=['image/jpeg','image/png','image/webp'].includes(b.mime)&&b.kind==='photo'?25:['video/mp4','video/quicktime','video/webm'].includes(b.mime)&&b.kind==='broll'?100:['video/mp4','video/quicktime','video/webm'].includes(b.mime)&&b.kind==='recording'?200:['audio/mp4','audio/x-m4a','audio/m4a','audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/aac'].includes(b.mime)&&b.kind==='recording'?50:0;return max>0&&Number.isSafeInteger(b.size)&&b.size>0&&b.size<=max*1024*1024&&typeof b.fileName==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,139}$/.test(b.fileName)&&!b.fileName.includes('..')&&/^[a-f0-9]{64}$/.test(b.sha256||'')&&origins.has(b.origin)&&typeof b.service==='string'&&b.service.length<=100&&typeof b.noPeople==='boolean'&&typeof b.ownRecording==='boolean'&&(!b.ownRecording||b.kind==='recording'&&b.origin==='real')&&b.confirm===true;}
 const origins=new Set(['real','stock','ai','unknown']);
 const socialUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='files.leadconnectorhq.com'&&!u.username&&!u.password&&!u.port&&!u.hash?u.href:null;}catch{return null;}};
 const assetPattern=/^(review|social):[0-9a-f-]{36}$/i;
@@ -52,8 +54,8 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
    if(!await crypto.subtle.verify('HMAC',hmac,Uint8Array.from(sig.match(/../g),v=>parseInt(v,16)),enc.encode(domain+raw)))return json(401,{error:'Unauthorized.'});
    const b=JSON.parse(raw),t=Math.floor(now()/1000);
    const op=b?.v===1?'list':b?.op;
-   const keys=op==='list'?'businessId,exp,iat,jti,userId,v':op==='select'?'assetId,businessId,exp,iat,jti,op,userId,v':op==='label'?'assetId,businessId,exp,iat,jti,op,origin,services,userId,v':op==='upload'?'businessId,confirm,data,exp,iat,jti,op,origin,service,userId,v':op==='bytes'?'assetId,businessId,exp,iat,jti,op,userId,v':'';
-   if(!b||!keys||Object.keys(b).sort().join(',')!==keys||![1,2].includes(b.v)||(b.v===1&&op!=='list')||(op!=='list'&&op!=='upload'&&!assetId(b.assetId))||!id(b.businessId)||!id(b.userId)||!id(b.jti)||!Number.isInteger(b.iat)||!Number.isInteger(b.exp)||b.iat>t+5||b.exp<=t||b.exp-b.iat!==30)return json(401,{error:'Unauthorized.'});
+   const keys=op==='list'?'businessId,exp,iat,jti,userId,v':op==='select'?'assetId,businessId,exp,iat,jti,op,userId,v':op==='label'?'assetId,businessId,exp,iat,jti,op,origin,services,userId,v':op==='upload'?'businessId,confirm,data,exp,iat,jti,op,origin,service,userId,v':op==='bytes'?'assetId,businessId,exp,iat,jti,op,userId,v':op==='upload_ticket'?'businessId,confirm,exp,fileName,iat,jti,kind,mime,noPeople,op,origin,ownRecording,service,sha256,size,userId,v':op==='label_batch'?'assetIds,businessId,exp,iat,jti,op,origin,userId,v':'';
+   if(!b||!keys||Object.keys(b).sort().join(',')!==keys||![1,2].includes(b.v)||(b.v===1&&op!=='list')||(['select','label','bytes'].includes(op)&&!assetId(b.assetId))||!id(b.businessId)||!id(b.userId)||!id(b.jti)||!Number.isInteger(b.iat)||!Number.isInteger(b.exp)||b.iat>t+5||b.exp<=t||b.exp-b.iat!==30)return json(401,{error:'Unauthorized.'});
    const db=async(path,body)=>{const r=await fetcher(ROOT+path,{method:body?'POST':'GET',redirect:'error',cache:'no-store',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();return r.json();};
    const rest=(p,b)=>db('/rest/v1/'+p,b);
    const write=async(path,body,options={})=>{const r=await fetcher(ROOT+path,{method:'POST',redirect:'error',cache:'no-store',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json',...options},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('write failed');return r;};
@@ -69,8 +71,17 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
    const maps=await rest('local_dino_account_business?'+mq);
    if(!Array.isArray(maps)||maps.length>1)throw Error();
    const mapped=maps.length===1&&maps[0].review_account_id===g.accountId&&maps[0].review_business_id===b.businessId&&id(maps[0].social_business_id);
-   if(['upload','label','bytes'].includes(op)&&!allowed.edit)return json(403,{error:'Social Dino and an editing role are required.'});
+   if(['upload','label','bytes','upload_ticket','label_batch'].includes(op)&&!allowed.edit)return json(403,{error:'Social Dino and an editing role are required.'});
+   if(op==='upload_ticket'){
+    if(!mapped)return json(409,{error:'Link this business to Social Dino before uploading.'});
+    if(!validUpload(b))return json(400,{error:'Unsupported file, size, or missing permission confirmation.'});
+    const iat=Math.floor(now()/1000),ticket={v:1,iat,exp:iat+120,jti:crypto.randomUUID(),businessId:maps[0].social_business_id,userId:b.userId,email:user.email.toLowerCase(),fileName:b.fileName,mime:b.mime,size:b.size,sha256:b.sha256,kind:b.kind,origin:b.origin,service:b.service,noPeople:b.noPeople,ownRecording:b.ownRecording};
+    const payload=btoa(Array.from(enc.encode(JSON.stringify(ticket)),x=>String.fromCharCode(x)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    const sig=hex(await crypto.subtle.sign('HMAC',hmac,enc.encode('localdino:media-upload:v1:'+payload)));
+    return json(200,{url:uploadUrl,token:payload+'.'+sig});
+   }
    if(op==='upload'){
+    if(mapped)return json(409,{error:'Use the native shared upload for this linked business.'});
     if(b.confirm!==true||!origins.has(b.origin)||typeof b.service!=='string'||b.service.length>200||typeof b.data!=='string'||b.data.length>2800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.data))return json(400,{error:'Invalid image upload.'});
     let bytes;try{bytes=Uint8Array.from(atob(b.data),x=>x.charCodeAt(0));}catch{return json(400,{error:'Invalid image.'});}
     if(bytes.length<4||bytes.length>2000000||bytes[0]!==255||bytes[1]!==216||bytes[2]!==255||bytes.at(-2)!==255||bytes.at(-1)!==217)return json(400,{error:'Upload a JPEG under 2 MB.'});
@@ -109,6 +120,12 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
    await Promise.all([a,z]);
    const labelRows=[];for(let offset=0;offset<5000;offset+=1000){const q=new URLSearchParams({select:'asset_ref,origin,service_tags',business_id:'eq.'+b.businessId,account_id:'eq.'+g.accountId,order:'asset_ref.asc',limit:'1000',offset:String(offset)});if(b.assetId)q.set('asset_ref','eq.'+b.assetId);const rows=await rest('local_dino_media_labels?'+q);if(!Array.isArray(rows))throw Error();labelRows.push(...rows);if(rows.length<1000)break;}
    const assets=catalog(review,social,allowed,labelRows);
+   if(op==='label_batch'){
+    if(!Array.isArray(b.assetIds)||b.assetIds.length<1||b.assetIds.length>36||new Set(b.assetIds).size!==b.assetIds.length||b.assetIds.some(x=>!assetId(x))||!['real','stock','ai'].includes(b.origin))return json(400,{error:'Invalid batch classification.'});
+    if(b.assetIds.some(x=>!assets.some(a=>a.id===x&&a.origin==='unknown')))return json(409,{error:'Some assets are unavailable or already classified. Refresh and select unknown assets.'});
+    await write('/rest/v1/local_dino_media_labels?on_conflict=business_id,asset_ref',b.assetIds.map(x=>({business_id:b.businessId,account_id:g.accountId,asset_ref:x,origin:b.origin,service_tags:labelRows.find(r=>r.asset_ref===x)?.service_tags||[],updated_by:b.userId,updated_at:new Date().toISOString()})),{Prefer:'resolution=merge-duplicates'});
+    return json(200,{ok:true,count:b.assetIds.length});
+   }
    if(op!=='list'){
     const a=assets.find(x=>x.id===b.assetId);if(!a)return json(404,{error:'Asset unavailable.'});
     if(op==='select'){if(!allowed.review||!a.reviewReady||a.type!=='photo'||!a.assetUrl)return json(403,{error:'Photo is not cleared for Review Dino.'});return json(200,{asset:a});}
