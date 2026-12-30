@@ -1,13 +1,13 @@
 'use strict';
 
-// Display contract only. /api/auth/me currently returns signedIn and email.
-// A future account-scoped, server-verified entitlement response can add:
+// Server-verified dashboard display contract. /api/auth/me returns signed-in user and entitlements.
+// Account-scoped, server-verified entitlement response:
 // entitlements: { verified: true, plan: 'review_basic' | 'review_pro' | 'social' | 'complete' | 'none',
 //                 modules?: { review: boolean, advanced: boolean, social: boolean, blog: boolean } }
 // handoffs: { review: true } only after the receiving Review Dino bridge is deployed and tested.
 // This file never grants access; each product must enforce its own permissions on the server.
-const PLAN_NAMES = {review_basic:'Review Dino Basic',review_pro:'Review Dino Pro',social:'Social Dino',complete:'Local Dino Complete',none:'No active subscription'};
-const PLAN_MODULES = {review_basic:['review'],review_pro:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
+const PLAN_NAMES = {agency:'Agency',review_social:'Review Dino Basic + Social Dino',review_basic:'Review Dino Basic',review_pro:'Review Dino Pro',social:'Social Dino',complete:'Local Dino Complete',none:'No active subscription'};
+const PLAN_MODULES = {agency:['review','advanced','social','blog'],review_social:['review','social','blog'],review_basic:['review'],review_pro:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
 const MODULE_NAMES = {review:'Review Dino',advanced:'Review Dino Pro',social:'Social Dino',blog:'Blog Dino'};
 const VIEWS = {overview:'Overview',settings:'Settings',business:'Business Setup',media:'Media Library',approvals:'Approvals',ask:'Ask Dino'};
 
