@@ -21,6 +21,8 @@ function createBridgeRepository({secret,fetcher=fetch,now=()=>Date.now()}){
   }catch(e){if(e instanceof HubError)throw e;throw new HubError(503,'Shared business storage is unavailable.');}
  }
  return {
+  onboardingState(userId){return rpc('onboarding_state',{p_user:check(userId)});},
+  createFirstBusiness(userId,profile){return rpc('onboarding_create',{p_user:check(userId),p_profile:profile});},
   entitlements(userId){return rpc('entitlements',{p_user:check(userId)});},
   async listAuthorized(userId){const r=await rpc('list',{p_user:check(userId)});if(!Array.isArray(r))throw new HubError(503,'Business list unavailable.');return r;},
   readAuthorized({userId,businessId}){return rpc('read',{p_user:check(userId),p_business:check(businessId)});},
