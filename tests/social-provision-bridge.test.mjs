@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac,randomUUID} from 'node:crypto';
+import {createBridge} from '../supabase/functions/localdino-hub/bridge.mjs';
+const secret='fixture-only-'.repeat(4),u=randomUUID(),t=randomUUID(),email='fixture@example.invalid',clock=1700000000,url='https://eejhvgjkvtfoudyzdgzd.supabase.co';
+const signed=(operation,args)=>{const body=JSON.stringify({v:1,iat:clock,exp:clock+30,jti:randomUUID(),operation,args});return new Request(url,{method:'POST',headers:{'content-type':'application/json','x-localdino-hub-signature':createHmac('sha256',secret).update('localdino:hub:v1:'+body).digest('hex')},body});};
+function fixture(writeEnabled=true,confirmed=true){let calls=[];const fn=createBridge({secret,url,key:'fixture',writeEnabled,now:()=>clock*1000,fetcher:async(url,opts)=>{calls.push({url,opts});return Response.json(url.includes('/auth/v1/')?{id:u,email,email_confirmed_at:confirmed?'yes':null}:{state:'ok'});}});return {fn,calls};}
+test('provisioning operations bind confirmed identity, fixed RPC and exact target',async()=>{const {fn,calls}=fixture();assert.equal((await fn(signed('social_prepare',{p_user:u,p_business:t}))).status,200);assert.match(calls[1].url,/ld_prepare_selected_social_workspace$/);assert.deepEqual(JSON.parse(calls[1].opts.body),{p_user:u,p_business:t,p_email:email});assert.equal((await fn(signed('social_finalize',{p_user:u,p_target:t}))).status,200);assert.match(calls[3].url,/ld_finalize_social_workspace$/);assert.deepEqual(JSON.parse(calls[3].opts.body),{p_user:u,p_target:t,p_email:email});});
+test('write-disabled, unconfirmed and caller-supplied email cannot provision',async()=>{let f=fixture(false);assert.equal((await f.fn(signed('social_prepare',{p_user:u,p_business:t}))).status,503);assert.equal(f.calls.length,0);f=fixture(true,false);assert.equal((await f.fn(signed('social_prepare',{p_user:u,p_business:t}))).status,403);assert.equal(f.calls.length,1);f=fixture();assert.equal((await f.fn(signed('social_prepare',{p_user:u,p_business:t,p_email:'other@example.invalid'}))).status,400);assert.equal(f.calls.length,0);});
+
+test('cannot prepare without selected business',async()=>{const f=fixture();assert.equal((await f.fn(signed('social_prepare',{p_user:u}))).status,400);assert.equal(f.calls.length,0);});
