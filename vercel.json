@@ -1,5 +1,17 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/free-check.html",
+      "destination": "/audit",
+      "permanent": true
+    },
+    {
+      "source": "/free-check",
+      "destination": "/audit",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/r7k2q9vx4m1blz8tn5ycw3hd/grok",
