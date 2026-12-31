@@ -1,79 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Pick your plan · Local Dino</title>
-<style>
-  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --brand:#2563eb; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f8fafc; }
-  main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 72px; text-align: center; }
-  h1 { font-size: 2.3rem; margin: 0 0 10px; }
-  .lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 36px; }
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); text-align: left; }
-  .card { background:#fff; border:1px solid var(--line); border-radius: 14px; padding: 24px; display:flex; flex-direction:column; }
-  .card h2 { font-size: 1.15rem; margin: 0 0 6px; }
-  .price { font-size: 1.8rem; font-weight: 800; margin: 0 0 4px; }
-  .price small { font-size: .95rem; font-weight: 600; color: var(--muted); }
-  .save { color: #15803d; font-weight: 700; font-size: .9rem; margin: 0 0 12px; }
-  ul { padding-left: 18px; color: var(--muted); line-height: 1.6; margin: 10px 0 20px; flex: 1; }
-  .btn { display:block; text-align:center; background: var(--brand); color:#fff; text-decoration:none; font-weight:700; padding: 13px 16px; border-radius: 10px; }
-  .btn.alt { background:#0f172a; }
-</style>
+<title>Your Heat Map Is On The Way · LocalDino</title>
+<meta name="description" content="Your free Google Maps heat map is on its way to your inbox. Pick a plan to start turning the red pins green.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'] },
+        colors: {
+          dino: {
+            green: '#059669', darkGreen: '#047857', forest: '#062f2b', pink: '#db2777',
+            pale: '#f4faf8', ink: '#0f172a', muted: '#475569', line: '#e2e8f0',
+          }
+        }
+      }
+    }
+  }
+</script>
 </head>
-<body>
-<main>
-  <h1>Start Showing Up Everywhere</h1>
-  <p class="lead">Pick the job you need done today. Upgrade when you are ready.</p>
+<body class="bg-white text-dino-ink font-sans antialiased">
 
-  <div class="grid">
-    <section class="card">
-      <h2>Review Dino Basic</h2>
-      <p class="price">$9.99 <small>/mo</small></p>
-      <ul>
-        <li>Review tools and branded review page</li>
-        <li>Google Business Profile basics</li>
-        <li>Starter visibility features</li>
-      </ul>
-      <a class="btn" href="https://web.localdino.com/payment-link/6b149699f1ebd38419e7a984">Choose Basic</a>
+  <header class="border-b border-dino-line bg-white/95 sticky top-0 z-20 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-center sm:justify-start">
+      <a href="https://localdino.com" class="inline-flex items-center gap-2.5 font-black text-xl tracking-tight text-dino-ink">
+        <span class="w-9 h-9 rounded-xl bg-dino-green text-white grid place-items-center text-lg shadow-sm">📍</span>
+        <span>Local<span class="text-dino-green">Dino</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-[#f0fdf8] to-white pt-12 pb-14 sm:pt-16 sm:pb-16 border-b border-dino-line/70">
+      <div class="max-w-4xl mx-auto px-5 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-dino-darkGreen text-xs sm:text-sm font-extrabold uppercase tracking-wide mb-6">
+          <span>✓ Scan running · check your inbox in a few minutes</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-dino-ink leading-[1.08] mb-5">
+          Your free Google Maps heat map is on its way.
+        </h1>
+        <p class="text-base sm:text-xl text-dino-muted max-w-3xl mx-auto leading-relaxed">
+          Every red or yellow pin on that map is a customer who searched for your service and called someone else. If you are not in the Top 3, most of your local searchers never see you.
+        </p>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Review Dino Pro</h2>
-      <p class="price">$49 <small>/mo</small></p>
-      <ul>
-        <li>Everything in Basic</li>
-        <li>Review replies and Google posts</li>
-        <li>Map visibility and competitor insights</li>
-      </ul>
-      <a class="btn" href="https://web.localdino.com/payment-link/6b149c344f5353fbf32c9c8f">Choose Pro</a>
+    <!-- What happens next -->
+    <section class="py-12 sm:py-16 bg-white">
+      <div class="max-w-5xl mx-auto px-5">
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-center mb-10">What happens next</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-dino-pale rounded-2xl p-6 border border-dino-line">
+            <div class="w-9 h-9 rounded-full bg-dino-green text-white font-black grid place-items-center mb-4">1</div>
+            <h3 class="font-black text-lg mb-2">Open your heat map</h3>
+            <p class="text-dino-muted text-sm leading-relaxed">Your results arrive by email. Each pin shows where your business ranks for that search from that spot.</p>
+          </div>
+          <div class="bg-dino-pale rounded-2xl p-6 border border-dino-line">
+            <div class="w-9 h-9 rounded-full bg-dino-green text-white font-black grid place-items-center mb-4">2</div>
+            <h3 class="font-black text-lg mb-2">Find your weakest zones</h3>
+            <p class="text-dino-muted text-sm leading-relaxed">The red and yellow pins are where competitors are winning customers you could be getting.</p>
+          </div>
+          <div class="bg-dino-pale rounded-2xl p-6 border border-dino-line">
+            <div class="w-9 h-9 rounded-full bg-dino-green text-white font-black grid place-items-center mb-4">3</div>
+            <h3 class="font-black text-lg mb-2">Pick a plan and start</h3>
+            <p class="text-dino-muted text-sm leading-relaxed">Choose the plan below. Most people turn it on in 5 to 10 minutes.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Social Dino</h2>
-      <p class="price">$139 <small>/mo</small></p>
-      <ul>
-        <li>Research and content creation</li>
-        <li>Video, carousels, blogs and autopilot tools</li>
-        <li>Shared media and approval workflow</li>
-      </ul>
-      <a class="btn" href="https://web.localdino.com/payment-link/6b31490a2904a980b888bc7b">Choose Social Dino</a>
+    <!-- Two paths -->
+    <section class="py-12 sm:py-16 bg-dino-pale">
+      <div class="max-w-5xl mx-auto px-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-7 sm:p-8 border-2 border-red-200 shadow-sm">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-red-700 bg-red-50 border border-red-100 px-3 py-1 rounded-full mb-4">✕ The expensive path</div>
+            <h2 class="text-xl sm:text-2xl font-black text-dino-ink mb-3">Do nothing</h2>
+            <p class="text-dino-muted text-base leading-relaxed">Your profile stays stale, your competitors keep collecting reviews every week, and the work you could win goes to the business down the street.</p>
+          </div>
+          <div class="bg-emerald-50/70 rounded-2xl p-7 sm:p-8 border-2 border-dino-green shadow-md">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-dino-darkGreen bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full mb-4">✓ The autopilot path</div>
+            <h2 class="text-xl sm:text-2xl font-black text-dino-ink mb-3">Flip those pins green on autopilot</h2>
+            <p class="text-slate-700 text-base leading-relaxed font-medium">Review Dino gathers 5-star reviews, posts weekly Google updates and works to protect your map rank, for less than the cost of one service call.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Local Dino Complete</h2>
-      <p class="price">$149 <small>/mo</small></p>
-      <p class="save">Save $39 every month</p>
-      <ul>
-        <li>Everything in Review Dino Pro</li>
-        <li>Everything in Social Dino</li>
-        <li>One login and shared workspace</li>
-      </ul>
-      <a class="btn alt" href="https://web.localdino.com/payment-link/6b31490aa17ab0498e0598bf">Choose Complete</a>
+    <!-- Pricing -->
+    <section id="pricing" class="py-14 sm:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-5">
+        <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
+          <div class="text-xs sm:text-sm font-black uppercase tracking-widest text-dino-green mb-2.5">No 12-month agency contracts</div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-dino-ink mb-4">How fast do you want to fix your red pins?</h2>
+          <p class="text-base sm:text-lg text-dino-muted leading-relaxed">Most SEO agencies charge <strong class="text-dino-ink">$1,500 to $2,500 a month</strong> on a 12-month contract. With LocalDino there are no contracts, and you can cancel in one click.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <!-- Review Dino Basic -->
+          <div class="bg-white border border-dino-line rounded-2xl p-6 shadow-sm flex flex-col">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-dino-darkGreen mb-1">Easy first step</div>
+            <h3 class="text-xl font-black text-dino-ink mb-2">Review Dino Basic</h3>
+            <div class="flex items-baseline gap-1 mb-3"><span class="text-4xl font-black text-dino-ink">$9.99</span><span class="text-sm font-semibold text-dino-muted">/mo</span></div>
+            <p class="text-sm text-dino-muted mb-5 leading-relaxed">Get past the stall at 20 reviews with review tools, a branded review page and Google Business Profile basics.</p>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-7 flex-1">
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-dino-darkGreen flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Review tools and branded review page</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-dino-darkGreen flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Google Business Profile basics</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-dino-darkGreen flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Starter visibility features</span></li>
+            </ul>
+            <a href="https://web.localdino.com/payment-link/6b149699f1ebd38419e7a984" class="block w-full text-center py-3.5 px-4 rounded-xl font-extrabold text-sm border-2 border-dino-ink text-dino-ink hover:bg-dino-ink hover:text-white transition-colors">Choose Basic</a>
+          </div>
+
+          <!-- Review Dino Pro -->
+          <div class="bg-white border border-dino-line rounded-2xl p-6 shadow-sm flex flex-col">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-dino-darkGreen mb-1">Fix the red zones</div>
+            <h3 class="text-xl font-black text-dino-ink mb-2">Review Dino Pro</h3>
+            <div class="flex items-baseline gap-1 mb-3"><span class="text-4xl font-black text-dino-ink">$49</span><span class="text-sm font-semibold text-dino-muted">/mo</span></div>
+            <p class="text-sm text-dino-muted mb-5 leading-relaxed">Everything in Basic, plus review replies, weekly Google posts and ongoing heat map and competitor tracking.</p>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-7 flex-1">
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-dino-darkGreen flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Everything in Basic</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-dino-darkGreen flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Review replies and Google posts</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-dino-darkGreen flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Map visibility and competitor insights</span></li>
+            </ul>
+            <a href="https://web.localdino.com/payment-link/6b149c344f5353fbf32c9c8f" class="block w-full text-center py-3.5 px-4 rounded-xl font-extrabold text-sm bg-dino-green text-white hover:bg-dino-darkGreen transition-colors">Choose Pro</a>
+          </div>
+
+          <!-- Social Dino -->
+          <div class="bg-white border border-dino-line border-t-4 border-t-dino-pink rounded-2xl p-6 shadow-sm flex flex-col">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-dino-pink mb-1">Stay where they scroll</div>
+            <h3 class="text-xl font-black text-dino-ink mb-2">Social Dino</h3>
+            <div class="flex items-baseline gap-1 mb-3"><span class="text-4xl font-black text-dino-ink">$139</span><span class="text-sm font-semibold text-dino-muted">/mo</span></div>
+            <p class="text-sm text-dino-muted mb-5 leading-relaxed">Automated Reels, posts, carousels and SEO blogs for Facebook, Instagram, TikTok, YouTube Shorts and Google Business Profile.</p>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-7 flex-1">
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-pink-100 text-dino-pink flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Research and content creation</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-pink-100 text-dino-pink flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Video, carousels, blogs and autopilot tools</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-pink-100 text-dino-pink flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Shared media and approval workflow</span></li>
+            </ul>
+            <a href="https://web.localdino.com/payment-link/6b31490a2904a980b888bc7b" class="block w-full text-center py-3.5 px-4 rounded-xl font-extrabold text-sm border-2 border-dino-pink text-dino-pink hover:bg-dino-pink hover:text-white transition-colors">Choose Social Dino</a>
+          </div>
+
+          <!-- Local Dino Complete -->
+          <div class="relative bg-emerald-50/60 border-2 border-dino-green rounded-2xl p-6 shadow-lg flex flex-col">
+            <span class="absolute -top-3.5 left-5 bg-dino-green text-white text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Best value · save $39/mo</span>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-dino-darkGreen mb-1 mt-1">All-in-one</div>
+            <h3 class="text-xl font-black text-dino-ink mb-2">Local Dino Complete</h3>
+            <div class="flex items-baseline gap-1 mb-3"><span class="text-4xl font-black text-dino-ink">$149</span><span class="text-sm font-semibold text-dino-muted">/mo</span></div>
+            <p class="text-sm text-slate-700 mb-5 leading-relaxed">Review Dino Pro and Social Dino under one login, so you can work both Google Maps and your social feeds from one place.</p>
+            <ul class="space-y-2.5 text-sm text-slate-800 font-medium mb-7 flex-1">
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dino-green text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Everything in Review Dino Pro</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dino-green text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>Everything in Social Dino</span></li>
+              <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dino-green text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span><span>One login and shared workspace</span></li>
+            </ul>
+            <a href="https://web.localdino.com/payment-link/6b31490aa17ab0498e0598bf" class="block w-full text-center py-3.5 px-4 rounded-xl font-extrabold text-sm bg-dino-green text-white hover:bg-dino-darkGreen shadow-md transition-colors">Choose Complete →</a>
+          </div>
+        </div>
+      </div>
     </section>
-  </div>
-</main>
+
+    <!-- Closing -->
+    <section class="bg-dino-forest text-white py-14 sm:py-20">
+      <div class="max-w-3xl mx-auto px-5 text-center">
+        <div class="inline-flex items-center gap-2 text-emerald-300 text-xs font-black uppercase tracking-widest mb-3"><span>No contracts</span></div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-4">No 12-month traps. No setup fees.</h2>
+        <p class="text-emerald-100/90 text-base sm:text-lg leading-relaxed mb-8">Turn it on in 5 to 10 minutes, keep the posts and reviews it creates, and cancel anytime in one click.</p>
+        <div class="text-left bg-white/10 border border-dashed border-emerald-300/60 rounded-2xl p-6 sm:p-7">
+          <p class="text-emerald-50 text-sm sm:text-base leading-relaxed"><strong class="text-emerald-300 font-black">P.S.</strong> Your heat map is waiting in your inbox. Do not just look at the red pins and close the tab. Start with <a href="https://web.localdino.com/payment-link/6b149699f1ebd38419e7a984" class="underline font-bold text-white hover:text-emerald-300">Review Dino Basic ($9.99)</a> to fix your Google profile this week, or choose <a href="https://web.localdino.com/payment-link/6b31490aa17ab0498e0598bf" class="underline font-bold text-white hover:text-emerald-300">Complete ($149)</a> to put your whole local marketing on autopilot.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-dino-line bg-white py-7">
+    <div class="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-dino-muted">
+      <span>© LocalDino. All rights reserved.</span>
+      <div class="flex items-center gap-4">
+        <a href="https://localdino.com/privacy" class="hover:text-dino-green transition-colors">Privacy</a>
+        <span>·</span>
+        <a href="https://localdino.com/terms" class="hover:text-dino-green transition-colors">Terms</a>
+        <span>·</span>
+        <a href="mailto:support@localdino.com" class="hover:text-dino-green transition-colors">Support</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
