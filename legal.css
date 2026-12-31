@@ -29,7 +29,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;min-h
 .toc a:hover{color:var(--gd);border-left-color:var(--gm)}
 
 .doc{max-width:720px;font-size:1rem;line-height:1.7;color:#1e293b}
-.doc h2{font-size:1.25rem;margin:36px 0 10px;scroll-margin-top:90px}
+.doc h2{font-size:1.25rem;margin:36px 0 10px;scroll-margin-top:65px}
+[id]{scroll-margin-top:65px}
 .doc h3{font-size:1.02rem;margin:20px 0 6px}
 .doc p,.doc li{color:#334155}
 .doc p{margin:0 0 12px}
