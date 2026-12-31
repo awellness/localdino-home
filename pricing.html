@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pricing · Local Dino</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="/logo-96.png">
-<link rel="apple-touch-icon" href="/logo-96.png">
+<link rel="apple-touch-icon" href="/logo.png">
 <style>
   :root{
     --ink:#1c2233; --muted:#5d6478; --line:#e6e9f2;
     --teal:#0f9d8a; --violet:#7b4ce0; --pink:#d3356c; --amber:#c77a08;
   }
   *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:clip}
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:#fbfbfe}
   .hero{background:linear-gradient(135deg,#7b4ce0 0%,#e0457b 55%,#f2a33a 100%);color:#fff;padding:14px 20px 44px;text-align:center}
-  .back{position:absolute;top:18px;left:20px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;opacity:.92}
+  .back{position:absolute;top:18px;left:20px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;opacity:.92;min-height:44px;display:inline-flex;align-items:center}
   .back:hover{opacity:1;text-decoration:underline}
   .hero{position:relative}
   .brand{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:-.3px}
@@ -53,7 +55,8 @@
   .plan>.btn{margin:0 0 18px}
   .btn:hover{filter:brightness(1.07)}
   .btn.disabled{background:#d9dce6;color:var(--muted);pointer-events:none}
-  .compare{margin:56px auto 0;max-width:1080px;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(40,30,90,.08);overflow-x:auto}
+  .compare{margin:56px auto 0;max-width:min(1080px,100%);background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(40,30,90,.08);overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .compare h2{font-size:22px;margin:0;padding:24px 24px 4px;letter-spacing:-.3px}
   .compare p.lede{margin:0;padding:0 24px 18px;color:var(--muted);font-size:14px}
   table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
@@ -83,21 +86,28 @@
   .feat-card h3{margin:0 0 6px;font-size:17px}
   .feat-card p{margin:0;color:#4a5266;font-size:14px;line-height:1.55}
   .feat-card .pl{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#5b3fb0;background:#efeafd;padding:3px 9px;border-radius:999px}
-  .vs{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,90,.07);font-size:14px}
+  .vs{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,90,.07);font-size:14px;min-width:620px}
   .vs th,.vs td{padding:13px 16px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
   .vs th{background:#faf9ff;font-size:13px}
   .vs th.us{color:#7b4ce0}
   .vs td.us{color:#1c2233;font-weight:600}
   .vs td.them{color:#7a8194}
+  @media(max-width:700px){
+    table.vs{min-width:0;width:100%}
+    .compare table{min-width:620px}
+    .compare th,.compare td{padding:10px 8px;font-size:12px}
+    .compare th.feat,.compare td.feat{padding-left:12px;text-align:left}
+    .vs th,.vs td{padding:10px 8px;font-size:13px}
+  }
   details.faq{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:10px;box-shadow:0 6px 18px rgba(40,30,90,.06)}
-  details.faq summary{cursor:pointer;font-weight:700;font-size:15px}
+  details.faq summary{cursor:pointer;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center}
   details.faq p{margin:10px 0 0;color:#4a5266;font-size:14px;line-height:1.6}
   .grp{font-size:26px;letter-spacing:-.4px;margin:44px auto 18px;max-width:1080px;text-align:left;scroll-margin-top:24px}
   html{scroll-behavior:smooth}
   .mapcard{background:#eef1f6;border-radius:14px;padding:12px}
   .mapbar{font-size:13px;color:var(--muted);padding:4px 4px 8px}
   .toggle{display:inline-flex;background:#fff;border-radius:10px;padding:3px;margin:0 4px 10px}
-  .tbtn{border:0;background:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+  .tbtn{border:0;background:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;min-height:44px;min-width:44px}
   .tbtn.on{background:#fbe7ee;color:#b8285c}
   .tbtn[data-mode="after"].on{background:#e6f5ea;color:#2f7a3f}
   .dot{border:0;cursor:default;font-family:inherit}
@@ -119,7 +129,7 @@
   .hero > h1,.hero > .sub{padding-left:0}
   .hero > h1,.hero > .sub{text-align:center}
   .hero{padding:18px 20px 44px}
-  .hero .back{position:absolute;top:18px;right:20px;left:auto;font-size:14px}
+  .hero .back{position:absolute;top:18px;right:20px;left:auto;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
   .titlerow{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
   .titlerow h1{margin:14px 0 6px}
   .logo-inline{width:64px;height:64px;border-radius:16px;background:#fff;padding:4px;flex:0 0 auto}
@@ -399,6 +409,7 @@
 <section class="sec" aria-label="Why switch">
   <h2>Your SEO company vs. Review Dino</h2>
   <p class="lead">For most local businesses, the work that moves the needle on Google Maps is reviews, replies, posts and a sharp profile. That's exactly what Dino does, every day.</p>
+  <div class="table-scroll">
   <table class="vs">
     <thead><tr><th></th><th>Typical local SEO agency</th><th class="us">Review Dino</th></tr></thead>
     <tbody>
@@ -413,6 +424,7 @@
       <tr><td><b>Who's in control</b></td><td class="them">They are</td><td class="us">You are. Every change is yours to approve</td></tr>
     </tbody>
   </table>
+  </div>
   <p class="lead" style="margin:14px auto 0;font-size:13px">Agency pricing and services vary. Building websites, backlinks or blogs? Keep whoever does that, Dino handles your Google profile.</p>
 </section>
     <div class="cta-row"><a class="cta" href="#plans">Get started &rarr;</a></div>
@@ -490,6 +502,7 @@
 <section class="compare" aria-label="Plan comparison">
   <h2>Compare plans</h2>
   <p class="lede">Choose Review Dino for reputation and Google visibility, Social Dino for content and marketing, or Complete for both.</p>
+  <div class="table-scroll">
   <table>
     <thead>
       <tr>
@@ -528,6 +541,7 @@
       <tr><td class="feat">Facebook, Instagram and TikTok</td><td class="no">—</td><td class="no">—</td><td class="yes c-social">✓</td><td class="yes c-complete">✓</td></tr>
     </tbody>
   </table>
+  </div>
   <p class="compare-summary">Autopilot prepares content drafts from your schedule; finished media generation and publishing follow applicable approval and provider controls. Connected posting and WordPress publishing require compatible connected accounts. Automated Meta ad research and paid AI voice/presenter features are limited to enabled workspaces during rollout. Presenter rendering and included AI video allowances are still being validated; no unlimited AI renders are included or promised. Features marked “In development” are not available generally today.</p>
 </section>
 
