@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Google Maps report · LocalDino</title>
+<meta name="description" content="Your Google Maps heat map and local search report from LocalDino.">
+<link rel="icon" type="image/png" sizes="96x96" href="/logo-96.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--muted:#475569;--green:#059669;--green-dark:#047857;--line:#e2e8f0;--pale:#f0fdf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header{padding:20px 0}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:21px;color:var(--ink);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand b{color:var(--green)}
+main{padding:12px 0 56px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-weight:700;margin:0 0 26px}
+.map-shell{background:#0f172a;border-radius:24px;padding:18px;box-shadow:0 30px 60px rgba(15,23,42,.2);max-width:460px;margin:0 auto}
+.map-board{background:#e2e8f0;border-radius:16px;padding:18px}
+.pins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;place-items:center}
+.pin{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:3px solid;box-shadow:0 6px 14px -2px rgba(0,0,0,.25)}
+.pin.g{background:#059669;color:#fff;border-color:#a7f3d0}
+.pin.a{background:#f59e0b;color:#0f172a;border-color:#fde68a}
+.pin.r{background:#dc2626;color:#fff;border-color:#fecaca}
+@media (max-width:640px){.pin{width:36px;height:36px;font-size:12px}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#1e293b;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:#fff}
+.stat span{font-size:10px;color:#94a3b8;text-transform:uppercase;font-weight:800;letter-spacing:.04em}
+.cap{font-size:12px;color:#94a3b8;text-align:center;margin:12px 0 0}
+.card{border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:30px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.06)}
+.card h2{margin:0 0 6px;font-size:21px;font-weight:900}
+.card .hint{margin:0 0 16px;color:var(--muted);font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.lbl{display:block;font-size:12px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.03em}
+input[type=number]{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;font-weight:600;font-family:inherit}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;text-align:center}
+.trio div{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px}
+.trio b{display:block;font-size:22px;font-weight:900}
+.trio span{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.trio .rev b{color:var(--green-dark)}
+.fine{font-size:12px;color:var(--muted);margin:14px 0 0}
+.cta{display:block;text-align:center;margin-top:26px;padding:17px 22px;border-radius:14px;background:var(--green);color:#fff;font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 12px 28px -8px rgba(5,150,105,.55)}
+.cta:hover{background:var(--green-dark)}
+.msg{text-align:center;color:var(--muted);padding:40px 0}
+footer{border-top:1px solid var(--line);padding:18px 0;font-size:12px;color:#64748b;text-align:center}
+footer a{color:#475569;text-decoration:none;margin:0 8px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="https://localdino.com"><img src="/logo-96.png" alt="">Local<b>Dino</b></a>
+</div></header>
+
+<main><div class="wrap">
+  <h1 id="title">Your Google Maps report</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <div id="loading" class="msg">Loading your report…</div>
+  <div id="notfound" class="msg hidden">This report link isn't valid. Ask for a new one.</div>
+
+  <div id="report" class="hidden">
+    <div class="map-shell">
+      <div class="map-board"><div class="pins" id="pins"></div></div>
+      <div class="stats">
+        <div class="stat"><b id="st-avg">–</b><span>Avg rank</span></div>
+        <div class="stat"><b id="st-top3">–</b><span>Top 3 %</span></div>
+        <div class="stat"><b id="st-found">–</b><span>Found %</span></div>
+      </div>
+      <p class="cap">5×5 grid, about 3 miles around the business. "21+" means not in the top 20.</p>
+    </div>
+
+    <section class="card">
+      <h2>What this is worth to you</h2>
+      <p class="hint">Estimate for <strong id="calc-kw"></strong> in <strong id="calc-city"></strong>.</p>
+      <div class="row2">
+        <label class="lbl">Average job value ($)<input id="calc-job" type="number" min="0" value="1500"></label>
+        <label class="lbl">Close rate (%)<input id="calc-close" type="number" min="0" max="100" value="50"></label>
+      </div>
+      <div class="trio">
+        <div><b id="calc-searches">60</b><span>Searches / mo</span></div>
+        <div><b id="calc-calls">10</b><span>Calls / mo if top 3</span></div>
+        <div class="rev"><b id="calc-rev">$7,500</b><span>Revenue / mo</span></div>
+      </div>
+      <p class="fine">Search count is a placeholder estimate until real search data is loaded. Calls assume 17% of searchers call a top-3 business. Results vary.</p>
+    </section>
+
+    <a class="cta" href="https://localdino.com/thank-you#pricing">Get started with LocalDino →</a>
+  </div>
+</div></main>
+
+<footer><div class="wrap">
+  © LocalDino ·
+  <a href="https://localdino.com/privacy">Privacy</a> ·
+  <a href="https://localdino.com/terms">Terms</a> ·
+  <a href="mailto:support@localdino.com">Support</a>
+</div></footer>
+
+<script>
+(() => {
+  const SCAN_ENDPOINT = "https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/scan-view";
+  const m = location.hash.match(/scan=([a-f0-9]{64})/);
+  const token = m ? m[1] : null;
+  const $ = id => document.getElementById(id);
+  const cls = r => r == null || r > 7 ? "r" : r <= 3 ? "g" : "a";
+  const label = r => r == null ? "21+" : r;
+
+  const SEARCHES = 60;
+  const CALL_RATE = 0.17;
+  const money = n => "$" + Math.round(n).toLocaleString("en-US");
+  function runCalc() {
+    const job = Math.max(0, parseFloat($("calc-job").value) || 0);
+    const close = Math.min(100, Math.max(0, parseFloat($("calc-close").value) || 0));
+    const calls = Math.round(SEARCHES * CALL_RATE);
+    $("calc-searches").textContent = SEARCHES.toLocaleString("en-US");
+    $("calc-calls").textContent = calls;
+    $("calc-rev").textContent = money(calls * job * close / 100);
+  }
+  $("calc-job").addEventListener("input", runCalc);
+  $("calc-close").addEventListener("input", runCalc);
+
+  if (!token) { $("loading").classList.add("hidden"); $("notfound").classList.remove("hidden"); return; }
+
+  fetch(SCAN_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
+    .then(r => r.json().then(d => ({ ok: r.ok, d })))
+    .then(({ ok, d }) => {
+      const c = d && d.check;
+      $("loading").classList.add("hidden");
+      if (!ok || !c) { $("notfound").classList.remove("hidden"); return; }
+      $("title").textContent = c.business || "Your Google Maps report";
+      $("subtitle").textContent = `"${c.keyword}" in ${c.city}`;
+      $("pins").innerHTML = (c.points || []).map(p => `<div class="pin ${cls(p.rank)}">${label(p.rank)}</div>`).join("");
+      $("st-avg").textContent = c.avg_rank ?? "–";
+      $("st-top3").textContent = c.top3_pct == null ? "–" : c.top3_pct + "%";
+      $("st-found").textContent = c.found_pct == null ? "–" : c.found_pct + "%";
+      $("calc-kw").textContent = `"${c.keyword}"`;
+      $("calc-city").textContent = c.city;
+      runCalc();
+      $("report").classList.remove("hidden");
+    })
+    .catch(() => { $("loading").classList.add("hidden"); $("notfound").classList.remove("hidden"); });
+})();
+</script>
+</body>
+</html>
