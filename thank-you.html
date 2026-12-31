@@ -26,6 +26,14 @@
     }
   }
 </script>
+<style>
+  .pin{width:44px;height:44px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:3px solid;box-shadow:0 6px 14px -2px rgba(0,0,0,.25)}
+  .pin.g{background:#059669;color:#fff;border-color:#a7f3d0}
+  .pin.a{background:#f59e0b;color:#0f172a;border-color:#fde68a}
+  .pin.r{background:#dc2626;color:#fff;border-color:#fecaca}
+  .pin.n{background:#64748b;color:#fff;border-color:#cbd5e1;font-size:10px}
+  @media (max-width:640px){.pin{width:36px;height:36px;font-size:12px}}
+</style>
 </head>
 <body class="bg-white text-dino-ink font-sans antialiased">
 
@@ -51,6 +59,23 @@
         <p class="text-base sm:text-xl text-dino-muted max-w-3xl mx-auto leading-relaxed">
           Every red or yellow pin on that map is a customer who searched for your service and called someone else. If you are not in the Top 3, most of your local searchers never see you.
         </p>
+      </div>
+    </section>
+
+    <!-- Your scan (shown when we have one for this browser or from your email link) -->
+    <section id="scan-view" class="hidden py-12 sm:py-16 bg-white border-b border-dino-line/70">
+      <div class="max-w-xl mx-auto px-5">
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-center mb-2">Your heat map</h2>
+        <p id="scan-title" class="text-center text-dino-muted font-semibold mb-6"></p>
+        <div class="rounded-2xl bg-slate-200 p-5 sm:p-6">
+          <div id="scan-pins" class="grid grid-cols-5 gap-2 place-items-center"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-4">
+          <div class="bg-dino-pale rounded-xl p-3 text-center border border-dino-line"><b id="st-avg" class="block text-2xl font-black">–</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Avg rank</span></div>
+          <div class="bg-dino-pale rounded-xl p-3 text-center border border-dino-line"><b id="st-top3" class="block text-2xl font-black">–</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Top 3 %</span></div>
+          <div class="bg-dino-pale rounded-xl p-3 text-center border border-dino-line"><b id="st-found" class="block text-2xl font-black">–</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Found %</span></div>
+        </div>
+        <p id="scan-caption" class="text-center text-xs text-dino-muted mt-4"></p>
       </div>
     </section>
 
@@ -191,5 +216,36 @@
       </div>
     </div>
   </footer>
+
+  <script>
+  (() => {
+    const SCAN_ENDPOINT = "https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/scan-view";
+    const m = location.hash.match(/scan=([a-f0-9]{64})/);
+    let token = m ? m[1] : null;
+    if (token) { try { sessionStorage.setItem("ld_scan_token", token); } catch (e) {} }
+    if (!token) { try { token = sessionStorage.getItem("ld_scan_token"); } catch (e) {} }
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) return;
+
+    const cls = r => r == null ? "n" : r <= 3 ? "g" : r <= 7 ? "a" : "r";
+    const label = r => r == null ? "21+" : r;
+
+    fetch(SCAN_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        const c = d && d.check;
+        if (!ok || !c || !(c.points || []).length) return;
+        document.getElementById("scan-title").textContent = `${c.business} · "${c.keyword}" in ${c.city}`;
+        document.getElementById("scan-pins").innerHTML =
+          c.points.map(p => `<div class="pin ${cls(p.rank)}">${label(p.rank)}</div>`).join("");
+        document.getElementById("st-avg").textContent = c.avg_rank ?? "–";
+        document.getElementById("st-top3").textContent = c.top3_pct == null ? "–" : c.top3_pct + "%";
+        document.getElementById("st-found").textContent = c.found_pct == null ? "–" : c.found_pct + "%";
+        document.getElementById("scan-caption").textContent =
+          `${c.grid_size}×${c.grid_size} grid, about ${c.radius_mi} miles around your business. "21+" means not in the top 20.`;
+        document.getElementById("scan-view").classList.remove("hidden");
+      })
+      .catch(() => {});
+  })();
+  </script>
 </body>
 </html>

@@ -213,15 +213,16 @@ footer a:hover{color:var(--green)}
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
-      showResult(data.check, data.already_used ? data.message : null);
+      showResult(data.check, data.already_used ? data.message : null, data.view_token);
     } catch (ex) {
       showErr(ex.message || "Something went wrong. Please try again.");
       btn.disabled = false; btn.textContent = "Show Me Where I'm Losing Calls →";
     }
   });
 
-  function showResult(c, note){
+  function showResult(c, note, token){
     if (!c) return showErr("No results came back. Please try again.");
+    if (token) { try { sessionStorage.setItem("ld_scan_token", token); } catch (e) {} }
     document.getElementById("form-view").innerHTML =
       `<h2>Your scan is ready</h2><p class="hint">${note ? note + " " : ""}We also sent these results to you.</p>`;
     document.getElementById("sample-view").classList.add("hidden");
@@ -236,6 +237,8 @@ footer a:hover{color:var(--green)}
     document.getElementById("st-found").textContent = (c.found_pct ?? "–") + (c.found_pct == null ? "" : "%");
     document.getElementById("result-caption").textContent =
       `${c.grid_size}×${c.grid_size} grid, about ${c.radius_mi} miles around your business. "21+" means not in the top 20.`;
+    document.getElementById("result-caption").insertAdjacentHTML("afterend",
+      `<p style="text-align:center;margin:14px 0 0"><a href="/thank-you${token ? "#scan=" + token : ""}" style="color:#6ee7b7;font-weight:800">See your plan →</a></p>`);
     rv.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 })();
