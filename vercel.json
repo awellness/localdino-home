@@ -1,3 +1,20 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/r7k2q9vx4m1blz8tn5ycw3hd/grok",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/r7k2q9vx4m1blz8tn5ycw3hd/grok",
+      "destination": "/bot-audit.html"
+    }
+  ]
 }
