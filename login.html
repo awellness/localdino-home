@@ -17,6 +17,7 @@
   input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cdd9d1;border-radius:10px;font-size:15px;margin-bottom:10px}
   .or{text-align:center;color:#8a9a90;font-size:13px;margin:14px 0}
   .err{color:#b3261e;font-size:14px;min-height:18px;margin-top:6px}
+  p.sub a{color:#2f6b4c}
   .hidden{display:none}
 </style>
 </head>
@@ -34,7 +35,7 @@
   </form>
 
   <form id="codeForm" class="hidden">
-    <p class="sub">We sent a code to <span id="sentTo"></span>.</p>
+    <p class="sub" id="codeHint"></p>
     <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code" required>
     <button class="btn primary" type="submit">Log in</button>
   </form>
@@ -44,15 +45,30 @@
 <script>
   const err = document.getElementById('err');
   let pendingEmail = '';
+  function showCodeStep() {
+    const hint = document.getElementById('codeHint');
+    hint.replaceChildren();
+    hint.append('If this email has an account, we sent a code. New here? ');
+    const plan = document.createElement('a');
+    plan.href = '/pricing';
+    plan.textContent = 'Choose a plan';
+    hint.append(plan);
+    hint.append('.');
+    document.getElementById('emailForm').classList.add('hidden');
+    document.getElementById('codeForm').classList.remove('hidden');
+  }
   document.getElementById('emailForm').addEventListener('submit', async (e) => {
     e.preventDefault(); err.textContent = '';
     pendingEmail = document.getElementById('email').value.trim();
-    const r = await fetch('/api/auth/email-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingEmail }) });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) { err.textContent = data.error || 'Could not send a code.'; return; }
-    document.getElementById('sentTo').textContent = pendingEmail;
-    document.getElementById('emailForm').classList.add('hidden');
-    document.getElementById('codeForm').classList.remove('hidden');
+    try {
+      const r = await fetch('/api/auth/email-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingEmail }) });
+      const data = await r.json().catch(() => ({}));
+      if (r.status === 429) { err.textContent = data.error || 'Could not send a code.'; return; }
+      if (r.status === 400) { err.textContent = data.error || 'Enter a valid email.'; return; }
+      showCodeStep();
+    } catch {
+      showCodeStep();
+    }
   });
   document.getElementById('codeForm').addEventListener('submit', async (e) => {
     e.preventDefault(); err.textContent = '';
