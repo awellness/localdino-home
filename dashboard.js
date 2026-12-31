@@ -22,13 +22,14 @@ function planName(session) {
   const e=session && session.entitlements;
   return e && e.verified===true && typeof e.plan==='string' && Object.hasOwn(PLAN_NAMES,e.plan) ? PLAN_NAMES[e.plan] : 'Beta workspace';
 }
-const REVIEW_ROUTES={dashboard:'/app.html?central=1',reviews:'/google.html',posts:'/google.html#posts',visibility:'/visibility.html',requests:'/app.html?central=1#cSlug'};
+const REVIEW_ROUTES={dashboard:'/app.html',reviews:'/google.html',posts:'/google.html#posts',visibility:'/visibility.html',requests:'/app.html#cSlug'};
 const SOCIAL_VIEWS=['home','new','posts','autopilot','blog','research','media','setup','connections','approve','calendar'];
 function productUrl(session,module,view){
   if(module==='review'||module==='advanced'){
     const safe=Object.hasOwn(REVIEW_ROUTES,view)?view:'dashboard';
-    if(session?.handoffs?.review===true)return '/api/auth/go?product=review'+(view?'&view='+safe:'');
-    return 'https://review.localdino.com'+REVIEW_ROUTES[safe];
+    const central = (safe === 'dashboard' || safe === 'requests') ? '&central=1' : '';
+    if(session?.handoffs?.review===true)return '/api/auth/go?product=review'+(view?'&view='+safe:'')+central;
+    return 'https://review.localdino.com'+REVIEW_ROUTES[safe]+(central ? (safe === 'requests' ? '?central=1' : '?central=1') : '');
   }
   return '/api/auth/go?product=social'+(SOCIAL_VIEWS.includes(view)?'&view='+view:'');
 }
