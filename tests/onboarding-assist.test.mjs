@@ -9,3 +9,15 @@ test('logo validates type, uses user scoped storage, creates via atomic RPC',asy
 
 test('description requests preserve exact selected name and reject unrelated items; prompt targets natural local keywords',async()=>{calls=[];modelRows=[{name:'drain cleaning',description:'x'.repeat(350)},{name:'Roof repair',description:'Wrong service'}];try{const r=await make()(req('onboarding_suggest',{p_user:user,details,services:['Drain cleaning']}));const data=await r.json();assert.deepEqual(data.services,[{name:'Drain cleaning',description:'x'.repeat(300)}]);const request=JSON.parse(calls[2][1].body);assert.match(request.system,/2-3 relevant customer search phrases/);assert.match(request.system,/city or service area only if/);assert.match(request.system,/keyword stuffing/);}finally{modelRows=[{name:'Drain cleaning',description:'Draft'},{name:'Drain cleaning',description:'Duplicate'}];}});
 test('custom industry suggestions can return 15 and a larger selection is rejected before paid provider',async()=>{modelRows=Array.from({length:18},(_,i)=>({name:'Service '+i,description:'Draft '+i}));try{calls=[];const r=await make()(req('onboarding_suggest',{p_user:user,details,services:[]}));assert.equal((await r.json()).services.length,15);calls=[];const bad=await make()(req('onboarding_suggest',{p_user:user,details,services:Array.from({length:11},(_,i)=>'S'+i)}));assert.equal(bad.status,400);assert.equal(calls.length,1);}finally{modelRows=[{name:'Drain cleaning',description:'Draft'},{name:'Drain cleaning',description:'Duplicate'}];}});
+
+test('provider 400 retries without thinking parameter under a single quota reservation',async()=>{
+ let provider=0,requests=[];
+ const retryFetch=async(path,init)=>{if(!path.includes('anthropic.com'))return fetcher(path,init);requests.push(JSON.parse(init.body));return ++provider===1?Response.json({error:{type:'invalid_request_error'}},{status:400}):Response.json({content:[{type:'text',text:JSON.stringify([{name:'Drain cleaning',description:'Draft'}])}]});};
+ calls=[];const r=await createAssist({secret,url,key:'fixture',apiKey:'fixture',now:()=>clock,fetcher:retryFetch})(req('onboarding_suggest',{p_user:user,details,services:['Drain cleaning']}));
+ assert.equal(r.status,200);assert.equal((await r.json()).services[0].name,'Drain cleaning');assert.equal(calls.filter(x=>x[0].includes('onboarding_reserve')).length,1);assert.equal(requests.length,2);assert.ok(requests[0].thinking);assert.equal(requests[1].thinking,undefined);
+});
+test('provider failures are distinguished from database failures',async()=>{
+ const failed=async(path,init)=>path.includes('anthropic.com')?Response.json({error:'unavailable'},{status:503}):fetcher(path,init);
+ const r=await createAssist({secret,url,key:'fixture',apiKey:'fixture',now:()=>clock,fetcher:failed})(req('onboarding_suggest',{p_user:user,details,services:[]}));
+ assert.equal(r.status,200);assert.deepEqual(await r.json(),{error:'ai_unavailable'});
+});
