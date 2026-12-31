@@ -73,24 +73,42 @@
       }
     };
   }
+  const SETUP_COPY = {
+    not_signed_in: {title:'Sign in to continue', note:'Sign in to Local Dino to open Business Setup.', action:'login'},
+    hub_unavailable: {title:'Temporarily unavailable, try again', note:'Shared business setup could not be loaded.', action:'retry'},
+    business_not_created: {title:'Create your business first', note:'Start first-time setup to create your shared business profile.', action:'onboarding'},
+    profile_missing: {title:'Setting up your shared profile', note:'Local Dino is connecting this business to the shared profile.', action:null},
+    owner_approval_required: {title:'Ask the business owner to finish setup', note:'This business is not ready for shared editing yet.', action:null},
+    complete: {title:'Shared business profile', note:'Changes update the canonical profile. Product synchronization status is reported separately.', action:null}
+  };
+  function setupView(code) {
+    return SETUP_COPY[code] || SETUP_COPY.hub_unavailable;
+  }
+  function codeFromFailure(error) {
+    if (error?.code && SETUP_COPY[error.code]) return error.code;
+    if (error?.status===401) return 'not_signed_in';
+    if (error?.status===503) return 'hub_unavailable';
+    if (error?.status===409) return 'profile_missing';
+    return 'hub_unavailable';
+  }
   function createHttpAdapter(fetcher) {
     let active=null;
+    const adapter={setup:null};
     const request=async(path,options={})=>{
       const res=await fetcher(path,{credentials:'same-origin',cache:'no-store',...options,headers:{Accept:'application/json',...options.headers}});
-      let data;try{data=await res.json();}catch{throw Error('Invalid shared profile response.');}
-      if(!res.ok)throw Object.assign(Error(typeof data?.error==='string'?data.error:'Shared request failed.'),{status:res.status});
+      let data;try{data=await res.json();}catch{throw Object.assign(Error('Invalid shared profile response.'),{status:res.status||503,code:'hub_unavailable'});}
+      if(!res.ok)throw Object.assign(Error(typeof data?.error==='string'?data.error:'Shared request failed.'),{status:res.status,code:data?.code||data?.state});
       return data;
     };
-    return {
-      async list(){const r=await request('/api/business-hub/businesses');if(!Array.isArray(r.businesses))throw Error('Invalid business list.');return r.businesses.filter(b=>b&&typeof b.businessId==='string'&&typeof b.accountId==='string'&&typeof b.name==='string').map(b=>({businessId:b.businessId,accountId:b.accountId,name:b.name,socialLinked:b.socialLinked===true,profileReady:b.profileReady===true}));},
-      select(business){active=business||null;},
-      async load(){if(!active)throw Error('Select a business.');const chosen=active;const result=await request('/api/account/profile?businessId='+encodeURIComponent(chosen.businessId));if(result.businessId!==chosen.businessId||result.accountId!==chosen.accountId)throw Error('Business response did not match your selection.');return result;},
-      async save(body){if(!active)throw Error('Select a business.');const chosen=active;return request('/api/account/profile?businessId='+encodeURIComponent(chosen.businessId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
-    };
+    adapter.list=async()=>{const r=await request('/api/business-hub/businesses');if(!Array.isArray(r.businesses))throw Error('Invalid business list.');adapter.setup=r.setup&&typeof r.setup==='object'?r.setup:null;return r.businesses.filter(b=>b&&typeof b.businessId==='string'&&typeof b.accountId==='string'&&typeof b.name==='string').map(b=>({businessId:b.businessId,accountId:b.accountId,name:b.name,role:typeof b.role==='string'?b.role:'',isOwner:b.isOwner===true||b.role==='owner',socialLinked:b.socialLinked===true,profileReady:b.profileReady===true}));};
+    adapter.select=business=>{active=business||null;};
+    adapter.load=async()=>{if(!active)throw Error('Select a business.');const chosen=active;const result=await request('/api/account/profile?businessId='+encodeURIComponent(chosen.businessId));if(result.businessId!==chosen.businessId||result.accountId!==chosen.accountId)throw Error('Business response did not match your selection.');return result;};
+    adapter.save=async body=>{if(!active)throw Error('Select a business.');const chosen=active;return request('/api/account/profile?businessId='+encodeURIComponent(chosen.businessId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});};
+    return adapter;
   }
   function mount(root,{adapter=null,linkFor}={}) {
     const doc=root.ownerDocument;
-    let selected='info',notice='',failed=false,loading=!!adapter,disposed=false,businesses=[],active=null;
+    let selected='info',notice='',failed=false,loading=!!adapter,disposed=false,businesses=[],active=null,setup=null,setupCode=null;
     let ctl=adapter&&!adapter.list?createController(adapter):null;
     const el=(tag,cls,txt)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
     const add=(parent,tag,cls,txt)=>{const n=el(tag,cls,txt);parent.append(n);return n;};
@@ -103,20 +121,24 @@
       const editable=!!ctl?.snapshot?.canEdit&&!ctl.busy&&!syncBlocked;
       const profile=ctl?.draft||{};
       const banner=add(root,'div','hub-banner');banner.setAttribute('role','status');
-      add(banner,'strong','',loading?'Loading business profile…':ctl?.snapshot ? (editable?'Shared business profile':'Read-only business profile') : 'Shared setup is not connected yet');
-      add(banner,'p','note',notice||(!ctl?.snapshot?'Your existing business records are unchanged. Use the current product setup links until shared saving is available.':ctl.snapshot.syncStatus||'Changes update the canonical profile. Product synchronization status is reported separately.'));
-      if(failed)action(banner,'Retry loading',()=>{if(ctl?.dirty&&!global.confirm('Discard unsaved edits and reload?'))return;active?load():loadBusinesses();});
+      const view=setupCode?setupView(setupCode):null;
+      const adopting=setupCode==='profile_missing'||(loading&&active&&active.profileReady===false&&active.isOwner);
+      add(banner,'strong','',adopting?'Setting up your shared profile':loading?'Loading business profile…':view?view.title:ctl?.snapshot ? (editable?'Shared business profile':'Read-only business profile') : 'Shared business profile');
+      if(adopting)add(banner,'div','hub-spinner','');
+      add(banner,'p','note',notice||(view?view.note:ctl?.snapshot?(ctl.snapshot.syncStatus||'Changes update the canonical profile. Product synchronization status is reported separately.'):'Choose a business to open its shared profile.'));
+      if(setupCode==='not_signed_in'){const a=add(banner,'a','primary','Log in');a.href='/login';}
+      if(setupCode==='business_not_created'){const a=add(banner,'a','primary','Start business setup');a.href='/onboarding.html';}
+      if(failed||setupCode==='hub_unavailable')action(banner,'Retry',()=>{if(ctl?.dirty&&!global.confirm('Discard unsaved edits and reload?'))return;active?load():loadBusinesses();});
       if(ctl?.snapshot) add(banner,'p','hub-context',profile.name||'Selected business');
-      if(adapter?.list){
+      if(adapter?.list&&businesses.length){
         const chooser=add(root,'div','hub-chooser');const label=add(chooser,'label','hub-field');add(label,'span','','Active business');
         const select=add(label,'select');const placeholder=add(select,'option','','Choose a business');placeholder.value='';
         for(const b of businesses){const o=add(select,'option','',b.name+(b.socialLinked?' · Social Dino linked':''));o.value=b.businessId;}
         select.value=active?.businessId||'';select.disabled=loading||!!ctl?.busy||!businesses.length;
         select.addEventListener('change',()=>{if(ctl?.dirty&&!global.confirm('Discard unsaved changes and switch business?')){select.value=active?.businessId||'';return;}selectBusiness(businesses.find(b=>b.businessId===select.value)||null);});
         if(active&&!active.socialLinked)add(chooser,'p','note','Social Dino is not linked for this business. Linking requires a verified workspace and your approval.');
-        if(active&&!active.profileReady)add(chooser,'p','note','Shared profile setup has not been confirmed for this business.');
-        if(!businesses.length&&!loading)add(chooser,'p','note','No shared business list available yet.');
       }
+      if(setupCode&&setupCode!=='complete'&&!ctl?.snapshot)return;
       if(ctl?.snapshot?.sync){
         const status=add(root,'div','hub-sync');
         const labels={pending:'Sync pending',synced:'Synced',conflict:'Needs review',failed:'Sync failed',not_connected:'Not connected',not_required:'Not required',partial:'Partially synced'};
@@ -187,7 +209,7 @@
       const saveButton=action(saveBar,'Save shared changes',async()=>{
         notice='';const promise=ctl.save();draw();
         try{const saved=await promise;notice=saved.syncStatus||'Shared profile saved. Check each product’s synchronization status separately.';}
-        catch(e){if(e.status===409)failed=true;notice=e.message||'Could not save the shared profile.';}
+        catch(e){if(e.status===409)failed=true;notice=setupView(codeFromFailure(e)).note;}
         draw();
       },'primary');
       function refreshSave(){saveButton.disabled=!editable||!ctl?.dirty;saveMessage.textContent=editable?(ctl.dirty?'Unsaved changes':'No unsaved changes'):(syncBlocked?'Resolve or wait for product synchronization':'Shared saving unavailable');}
@@ -195,9 +217,9 @@
       const existing=add(root,'div','hub-native');add(existing,'p','note','Existing product tools (open their current workspace, not necessarily the selected business)');const nativeActions=add(existing,'div','actions');
       link(nativeActions,'Review Dino setup','review','dashboard');link(nativeActions,'Social Dino setup','social','setup');
     }
-    async function load(){if(!ctl)return;loading=true;failed=false;notice='';draw();try{await ctl.load();}catch(e){notice=e.message||'Unable to read the shared profile.';failed=true;}finally{loading=false;draw();}}
-    async function selectBusiness(b){active=b;adapter.select(b);ctl=b?createController(adapter):null;notice='';failed=false;draw();if(b)await load();}
-    async function loadBusinesses(){if(!adapter?.list)return;loading=true;failed=false;notice='';draw();try{businesses=await adapter.list();const ready=businesses.filter(b=>b.profileReady);if(ready.length===1)await selectBusiness(ready[0]);else if(businesses.length===1)await selectBusiness(businesses[0]);}catch(e){notice=e.message||'Unable to read business list.';failed=true;}finally{loading=false;draw();}}
+    async function load(){if(!ctl)return;if(active&&!active.profileReady&&!active.isOwner){loading=false;failed=false;setupCode='owner_approval_required';notice=setupView(setupCode).note;draw();return;}loading=true;failed=false;notice='';if(active&&!active.profileReady)setupCode='profile_missing';draw();try{await ctl.load();setupCode='complete';if(active)active.profileReady=true;}catch(e){setupCode=codeFromFailure(e);notice=setupView(setupCode).note;failed=setupCode==='hub_unavailable';}finally{loading=false;draw();}}
+    async function selectBusiness(b){active=b;adapter.select(b);ctl=b?createController(adapter):null;notice='';failed=false;setupCode=b&&!b.profileReady?(b.isOwner?'profile_missing':'owner_approval_required'):null;draw();if(b)await load();}
+    async function loadBusinesses(){if(!adapter?.list)return;loading=true;failed=false;notice='';setupCode=null;draw();try{businesses=await adapter.list();setup=adapter.setup||null;if(setup?.state&&setup.state!=='complete'&&!businesses.length){setupCode=setup.state;return;}if(!businesses.length){setupCode=setup?.state||'business_not_created';return;}const ready=businesses.filter(b=>b.profileReady);if(ready.length===1)await selectBusiness(ready[0]);else if(businesses.length===1)await selectBusiness(businesses[0]);else if(setup?.state&&setup.state!=='complete')setupCode=setup.state;}catch(e){setupCode=codeFromFailure(e);notice=setupView(setupCode).note;failed=setupCode==='hub_unavailable';}finally{loading=false;draw();}}
     const beforeUnload=e=>{if(ctl?.dirty||ctl?.busy){e.preventDefault();e.returnValue='';}};
     global.addEventListener?.('beforeunload',beforeUnload);
     draw();if(adapter?.list)loadBusinesses();else if(adapter)load();
@@ -206,7 +228,7 @@
     dispose.canLeave=()=>!ctl?.busy&&(!ctl?.dirty||global.confirm('Discard unsaved business changes?'));
     return dispose;
   }
-  const api={SECTIONS,normalize,patchFor,validate,createController,createHttpAdapter,mount};
+  const api={SECTIONS,normalize,patchFor,validate,createController,createHttpAdapter,mount,setupView,codeFromFailure};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.LocalDinoBusinessHub=api;
 })(typeof window==='undefined'?globalThis:window);

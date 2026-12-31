@@ -1,5 +1,6 @@
 'use strict';
 const {HubError,makeHub,UUID}=require('./hub-domain');
+const {friendlyFor,codeFromError,normalizeSetup}=require('./hub-setup');
 const WRITE=new Set(['PATCH','PUT']);
 function makeHandler({kind,readSession,repository,origin='https://localdino.com',logoChangesEnabled=true}){
  return async(req,res)=>{
@@ -10,10 +11,22 @@ function makeHandler({kind,readSession,repository,origin='https://localdino.com'
    const methods=kind==='list'?['GET']:['GET','PATCH','PUT'];
    if(!methods.includes(req.method)){res.setHeader('Allow',methods.join(', '));throw new HubError(405,'Method not allowed.');}
    let session;try{session=readSession(req);}catch{}
-   if(!session||typeof session.sub!=='string'||!UUID.test(session.sub))throw new HubError(401,'Sign in to Local Dino.');
-   if(!repository)throw new HubError(503,'Shared business setup is not connected yet.');
+   if(!session||typeof session.sub!=='string'||!UUID.test(session.sub))throw new HubError(401,friendlyFor('not_signed_in'),'not_signed_in');
+   if(!repository)throw new HubError(503,friendlyFor('hub_unavailable'),'hub_unavailable');
    const hub=makeHub(repository);
-   if(kind==='list')return res.status(200).json({businesses:await hub.list(session.sub)});
+   if(kind==='list'){
+    const businesses=await hub.list(session.sub);
+    let setup=null;
+    if(typeof repository.setupState==='function'){
+     try{setup=normalizeSetup(await hub.setup(session.sub));}
+     catch(e){if(e instanceof HubError&&e.status===503)throw new HubError(503,friendlyFor('hub_unavailable'),'hub_unavailable');throw e;}
+    }else if(!businesses.length)setup=normalizeSetup({state:'business_not_created'});
+    else{
+     const pending=businesses.find(b=>!b.profileReady);
+     setup=normalizeSetup(pending?{state:pending.isOwner?'profile_missing':'owner_approval_required',businessId:pending.businessId,businessName:pending.name,accountId:pending.accountId,role:pending.role}:{state:'complete',businessId:businesses[0].businessId,businessName:businesses[0].name,accountId:businesses[0].accountId,role:businesses[0].role});
+    }
+    return res.status(200).json({businesses,setup});
+   }
    const businessId=req.query?.businessId;
    if(typeof businessId!=='string')throw new HubError(400,'Select a business.');
    if(req.method==='GET')return res.status(200).json(await hub.get(session.sub,businessId));
@@ -29,7 +42,9 @@ function makeHandler({kind,readSession,repository,origin='https://localdino.com'
    }
   }catch(e){
    const status=e instanceof HubError?e.status:500;
-   return res.status(status).json({error:e instanceof HubError?e.message:'Shared business request failed.'});
+   const code=e instanceof HubError?(e.code||codeFromError(e)||(status===401?'not_signed_in':status===503?'hub_unavailable':null)): 'hub_unavailable';
+   const message=code?friendlyFor(code):(e instanceof HubError?e.message:'Shared business request failed.');
+   return res.status(status).json({error:message,...(code?{code,state:code}:{})});
   }
  };
 }

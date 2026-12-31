@@ -25,7 +25,16 @@
 ## Synchronization
 `hub-sync.js` implements allowlisted projections, baseline conflict detection, idempotency, verified mapping and compare-and-set worker contract. Review/ Social target operations must use real service-only adapters and durable lease/outbox rows; no email fallback. Claim validates current mapping/revision; do not discard unsynced earlier revisions without carrying their changes into a replacement job. The safest initial worker processes in revision order per business/product; newer revisions cannot overtake pending older jobs. Claim and finish must handle crash/retry and only update latest displayed status accurately. Product CAS must use authoritative target revision (or atomic exact-field comparison) and verify mapping/lease; if unsupported, no write. Preserve native automation/publishing settings and unknown service detail structures. Existing approved logo references are translated only with explicit per-product verified asset mapping. Unsupported fields return partial, never falsely synced. No live worker scheduled or provider writes enabled.
 
+## Shared setup readiness
+Review Dino can read whether a signed-in user can use central Business Setup without creating a profile:
+- RPC `ld_hub_setup_state(p_user uuid)` returns `{state,businessId,businessName,accountId,role,social_mapping_missing}`.
+- `state` is `business_not_created`, `profile_missing`, `owner_approval_required`, or `complete`.
+- Social mapping is not required for `complete`. `social_mapping_missing` is a separate flag for plans that include Social Dino.
+- Parent list `GET /api/business-hub/businesses` includes the same `setup` object. A later Review Dino lock can depend on `setup.state==='complete'` or `profileReady`.
+- Owners of Review-created businesses with no hub row are adopted by `ld_hub_adopt_existing_business(p_user, p_business)`. Existing profiles and mappings are never overwritten.
+
 ## Verification required before deploy
+
 - Fixture tests include multiple accounts, staff vs owner, explicit superadmin, cross-tenant denial, forged logo/service IDs, stale revision, membership revoked before write, CSRF, fail-closed unconfigured runtime, conflict and replay, partial sync.
 - Add integration tests for real transactional DB functions, membership/role revocation, superadmin audit, profile seed/reconciliation, durable queue lease/recovery/ordering, target CAS and permissions, native edit conflicts, per-business launch, desktop/mobile.
 - Confirm backups, exact owner-selected linkage, migration/test approval and deployment order. No production write until then.
