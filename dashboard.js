@@ -8,6 +8,7 @@
 // This file never grants access; each product must enforce its own permissions on the server.
 const PLAN_NAMES = {agency:'Agency',review_social:'Review Dino Basic + Social Dino',review_basic:'Review Dino Basic',review_pro:'Review Dino Pro',social:'Social Dino',complete:'Local Dino Complete',none:'No active subscription'};
 const PLAN_MODULES = {agency:['review','advanced','social','blog'],review_social:['review','social','blog'],review_basic:['review'],review_pro:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
+// Internal module key `advanced` is the Review Dino Pro entitlement alias.
 const MODULE_NAMES = {review:'Review Dino',advanced:'Review Dino Pro',social:'Social Dino',blog:'Blog Dino'};
 const VIEWS = {overview:'Overview',settings:'Settings',business:'Business Setup',media:'Media Library',approvals:'Approvals',ask:'Ask Dino'};
 
