@@ -10,11 +10,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/r7k2q9vx4m1blz8tn5ycw3hd/grok",
-      "destination": "/bot-audit.html"
-    }
   ]
 }
