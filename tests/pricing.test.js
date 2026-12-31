@@ -10,7 +10,7 @@ const expected={review_basic:['$9.99','6b149699f1ebd38419e7a984'],review_pro:['$
 test('four product prices and live checkout wiring preserved',()=>{
  assert.deepEqual(cards.map(c=>c[1]),Object.keys(expected));
  const buttons=cards.map(c=>({dataset:{checkout:c[1]},classList:{remove(){}}}));
- vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{querySelectorAll(){return buttons;}}});
+ vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{querySelector(){return null;},querySelectorAll(){return buttons;}}});
  for(const [i,[,key,body]] of cards.entries()){
   assert.ok(body.includes('<div class="price">'+expected[key][0]+'</div>'));
   assert.ok(body.indexOf('data-checkout=') < body.indexOf('<ul>'), 'CTA must precede features');

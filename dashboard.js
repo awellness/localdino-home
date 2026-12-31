@@ -30,7 +30,9 @@ function productUrl(session,module,view){
     const safe=Object.hasOwn(REVIEW_ROUTES,view)?view:'dashboard';
     const central = (safe === 'dashboard' || safe === 'requests') ? '&central=1' : '';
     if(session?.handoffs?.review===true)return '/api/auth/go?product=review'+(view?'&view='+safe:'')+central;
-    return 'https://review.localdino.com'+REVIEW_ROUTES[safe]+(central ? (safe === 'requests' ? '?central=1' : '?central=1') : '');
+    const route=REVIEW_ROUTES[safe], hashAt=route.indexOf('#');
+    if(!central)return 'https://review.localdino.com'+route;
+    return 'https://review.localdino.com'+(hashAt<0?route+'?central=1':route.slice(0,hashAt)+'?central=1'+route.slice(hashAt));
   }
   return '/api/auth/go?product=social'+(SOCIAL_VIEWS.includes(view)?'&view='+view:'');
 }
