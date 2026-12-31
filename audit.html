@@ -136,17 +136,6 @@ footer a:hover{color:var(--green)}
       <p class="map-caption">Example only, not a real customer scan. Keyword: <span>"AC repair near me"</span></p>
     </div>
 
-    <!-- Real results, shown after a scan -->
-    <div class="map-shell hidden" id="result-view">
-      <p class="result-head" id="result-title"></p>
-      <div class="map-board"><div class="pins" id="real-pins"></div></div>
-      <div class="stats">
-        <div class="stat"><b id="st-avg">–</b><span>Avg rank</span></div>
-        <div class="stat"><b id="st-top3">–</b><span>Top 3 %</span></div>
-        <div class="stat"><b id="st-found">–</b><span>Found %</span></div>
-      </div>
-      <p class="map-caption" id="result-caption"></p>
-    </div>
   </div>
 </div></main>
 
@@ -226,20 +215,10 @@ footer a:hover{color:var(--green)}
     document.getElementById("form-view").innerHTML =
       `<h2>Your scan is ready</h2><p class="hint">${note ? note + " " : ""}We also sent these results to you.</p>`;
     document.getElementById("sample-view").classList.add("hidden");
-    const rv = document.getElementById("result-view");
-    rv.classList.remove("hidden");
-    document.getElementById("result-title").textContent = `${c.business} · "${c.keyword}" in ${c.city}`;
-    const pts = (c.points || []);
-    document.getElementById("real-pins").innerHTML =
-      pts.map(p => `<div class="pin ${cls(p.rank)}">${label(p.rank)}</div>`).join("");
-    document.getElementById("st-avg").textContent = c.avg_rank ?? "–";
-    document.getElementById("st-top3").textContent = (c.top3_pct ?? "–") + (c.top3_pct == null ? "" : "%");
-    document.getElementById("st-found").textContent = (c.found_pct ?? "–") + (c.found_pct == null ? "" : "%");
-    document.getElementById("result-caption").textContent =
-      `${c.grid_size}×${c.grid_size} grid, about ${c.radius_mi} miles around your business. "21+" means not in the top 20.`;
-    document.getElementById("result-caption").insertAdjacentHTML("afterend",
-      `<p style="text-align:center;margin:14px 0 0"><a href="/thank-you${token ? "#scan=" + token : ""}" style="color:#6ee7b7;font-weight:800">See your plan →</a></p>`);
-    rv.scrollIntoView({ behavior: "smooth", block: "start" });
+    const planHref = "/thank-you" + (token ? "#scan=" + token : "");
+    document.getElementById("form-view").insertAdjacentHTML("beforeend",
+      `<p style="margin:16px 0 0"><a class="btn" href="${planHref}" style="display:block;text-align:center;text-decoration:none">See your plan →</a></p>`);
+    document.getElementById("form-view").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 })();
 </script>
