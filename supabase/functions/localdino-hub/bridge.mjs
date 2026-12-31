@@ -25,15 +25,15 @@ export function createBridge({secret,url,key,writeEnabled=false,fetcher=fetch,no
    const b=JSON.parse(raw);const t=Math.floor(now()/1000);
    if(!keys(b,['v','iat','exp','jti','operation','args'])||b.v!==1||!Number.isInteger(b.iat)||!Number.isInteger(b.exp)||b.iat>t+5||b.exp<=t||b.exp-b.iat!==30||!uuid(b.jti))return reply(401,{error:'unauthorized'});
    const a=b.args;let rpc;
-   if((['entitlements','onboarding_state'].includes(b.operation)&&keys(a,['p_user'])&&uuid(a.p_user))||(b.operation==='onboarding_create'&&keys(a,['p_user','p_profile'])&&uuid(a.p_user)&&plain(a.p_profile))){
-     if(b.operation==='onboarding_create'&&!writeEnabled)return reply(503,{error:'writes_disabled'});
+   if((['entitlements','onboarding_state'].includes(b.operation)&&keys(a,['p_user'])&&uuid(a.p_user))||(b.operation==='onboarding_create'&&keys(a,['p_user','p_profile'])&&uuid(a.p_user)&&plain(a.p_profile))||(b.operation==='social_prepare'&&keys(a,['p_user','p_business'])&&uuid(a.p_user)&&uuid(a.p_business))||(b.operation==='social_finalize'&&keys(a,['p_user','p_target'])&&uuid(a.p_user)&&uuid(a.p_target))){
+     if(['onboarding_create','social_prepare','social_finalize'].includes(b.operation)&&!writeEnabled)return reply(503,{error:'writes_disabled'});
      // Bind a signed session's stable user ID to its current confirmed email server-side.
      const userRes=await fetcher(url+'/auth/v1/admin/users/'+a.p_user,{method:'GET',redirect:'error',cache:'no-store',headers:{apikey:key,authorization:'Bearer '+key},signal:AbortSignal.timeout(8000)});
      if(!userRes.ok)return reply(503,{error:'unavailable'});
      const user=await userRes.json();
      if(user.id!==a.p_user||typeof user.email!=='string'||!user.email_confirmed_at)return reply(403,{error:'forbidden'});
      a.p_email=user.email.toLowerCase().trim();
-     rpc=b.operation==='onboarding_state'?'localdino_onboarding_state':b.operation==='onboarding_create'?'localdino_create_first_business':'localdino_resolve_entitlements';
+     rpc=({onboarding_state:'localdino_onboarding_state',onboarding_create:'localdino_create_first_business',social_prepare:'ld_prepare_selected_social_workspace',social_finalize:'ld_finalize_social_workspace',entitlements:'localdino_resolve_entitlements'})[b.operation];
    }else if(b.operation==='list'&&keys(a,['p_user'])&&uuid(a.p_user))rpc='ld_hub_list';
    else if(b.operation==='read'&&keys(a,['p_user','p_business'])&&uuid(a.p_user)&&uuid(a.p_business))rpc='ld_hub_read';
    else if(b.operation==='commit'&&keys(a,['p_user','p_business','p_account','p_revision','p_changes'])&&uuid(a.p_user)&&uuid(a.p_business)&&uuid(a.p_account)&&typeof a.p_revision==='string'&&/^[0-9]{1,18}$/.test(a.p_revision)&&plain(a.p_changes)){
