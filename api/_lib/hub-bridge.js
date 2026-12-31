@@ -2,7 +2,7 @@
 const {createHmac,randomUUID}=require('node:crypto');
 const {HubError,UUID}=require('./hub-domain');
 const URL='https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/localdino-hub';
-const errors={limit:[429,'Setup allowance reached. You can still enter details manually.'],not_found:[404,'Business not available.'],forbidden:[403,'You do not have permission to edit this business.'],conflict:[409,'Profile changed. Reload and review before saving.'],not_ready:[409,'Shared profile needs owner-approved setup.'],sync_pending:[409,'Resolve the previous product synchronization before saving another revision.'],invalid:[400,'Invalid profile changes.']};
+const errors={ai_unavailable:[503,'Dino could not generate service drafts right now. You can enter descriptions manually or try again. Your business setup can still continue.'],limit:[429,'Setup allowance reached. You can still enter details manually.'],not_found:[404,'Business not available.'],forbidden:[403,'You do not have permission to edit this business.'],conflict:[409,'Profile changed. Reload and review before saving.'],not_ready:[409,'Shared profile needs owner-approved setup.'],sync_pending:[409,'Resolve the previous product synchronization before saving another revision.'],invalid:[400,'Invalid profile changes.']};
 function createBridgeRepository({secret,fetcher=fetch,now=()=>Date.now()}){
  if(typeof secret!=='string'||secret.length<32)throw Error('Private Hub bridge not configured');
  const check=v=>{if(typeof v!=='string'||!UUID.test(v))throw new HubError(400,'Invalid business or login identifier.');return v;};
