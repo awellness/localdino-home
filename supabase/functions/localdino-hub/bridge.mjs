@@ -35,6 +35,11 @@ export function createBridge({secret,url,key,writeEnabled=false,fetcher=fetch,no
      a.p_email=user.email.toLowerCase().trim();
      rpc=({onboarding_state:'localdino_onboarding_state',onboarding_create:'localdino_create_first_business',social_prepare:'ld_prepare_selected_social_workspace',social_finalize:'ld_finalize_social_workspace',entitlements:'localdino_resolve_entitlements'})[b.operation];
    }else if(b.operation==='list'&&keys(a,['p_user'])&&uuid(a.p_user))rpc='ld_hub_list';
+   else if(b.operation==='setup_state'&&keys(a,['p_user'])&&uuid(a.p_user))rpc='ld_hub_setup_state';
+   else if(b.operation==='adopt_existing'&&keys(a,['p_user','p_business'])&&uuid(a.p_user)&&uuid(a.p_business)){
+    if(!writeEnabled)return reply(503,{error:'writes_disabled'});
+    rpc='ld_hub_adopt_existing_business';
+   }
    else if(b.operation==='read'&&keys(a,['p_user','p_business'])&&uuid(a.p_user)&&uuid(a.p_business))rpc='ld_hub_read';
    else if(b.operation==='commit'&&keys(a,['p_user','p_business','p_account','p_revision','p_changes'])&&uuid(a.p_user)&&uuid(a.p_business)&&uuid(a.p_account)&&typeof a.p_revision==='string'&&/^[0-9]{1,18}$/.test(a.p_revision)&&plain(a.p_changes)){
     // Only enable after the native sync worker has been tested. Atomic revision

@@ -6,8 +6,8 @@ const FIELDS=Object.freeze(Object.keys(LIMITS));
 const READ_ROLES=new Set(['owner','manager','staff','member','super_admin']);
 const EDIT_ROLES=new Set(['owner','manager','super_admin']);
 const own=(o,k)=>Object.hasOwn(o,k);
-class HubError extends Error { constructor(status,message){super(message);this.status=status;} }
-const die=(status,message)=>{throw new HubError(status,message);};
+class HubError extends Error { constructor(status,message,code){super(message);this.status=status;if(code)this.code=code;} }
+const die=(status,message,code)=>{throw new HubError(status,message,code);};
 const plain=o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&(Object.getPrototypeOf(o)===Object.prototype||Object.getPrototypeOf(o)===null);
 function id(v,label='Business'){if(typeof v!=='string'||!UUID.test(v))die(400,label+' identifier is invalid.');return v;}
 function text(v,k,max){if(typeof v!=='string'||v.length>max||v.includes('\0'))die(400,'Invalid '+k+'.');return v.trim();}
@@ -57,8 +57,16 @@ function safeProfile(row){
 }
 const SYNC_STATES=new Set(['pending','synced','conflict','failed','not_connected','not_required','partial']);
 function statusFor(v){return SYNC_STATES.has(v)?v:'pending';}
+function setupCodeFor(grant,row){
+ if(row&&row.ready===true)return 'complete';
+ if(grant?.role==='owner')return 'profile_missing';
+ return 'owner_approval_required';
+}
 function snapshot(grant,row,assets){
- if(!row||row.accountId!==grant.accountId||row.businessId!==grant.businessId||row.ready!==true||typeof row.revision!=='string'||!row.revision||!plain(row.profile))die(409,'Shared profile needs owner-approved setup before editing.');
+ if(!row||row.accountId!==grant.accountId||row.businessId!==grant.businessId||row.ready!==true||typeof row.revision!=='string'||!row.revision||!plain(row.profile)){
+  const code=setupCodeFor(grant,row);
+  die(409,code==='profile_missing'?'Setting up your shared profile':'Ask the business owner to finish setup.',code);
+ }
  const logos=assets.filter(a=>a.eligible===true&&UUID.test(a.id||'')&&a.businessId===grant.businessId).map(a=>({id:a.id,label:String(a.label||'Business logo').slice(0,200)}));
  const profile=safeProfile(row.profile);
  if(profile.logoAssetId&&!logos.some(a=>a.id===profile.logoAssetId))profile.logoAssetId=null;
@@ -71,13 +79,29 @@ function makeHub(repo){
   async list(userId){
    id(userId,'Login');
    const rows=await repo.listAuthorized(userId);
-   const seen=new Set();return rows.filter(r=>{try{access(r,r.businessId);id(r.businessId);if(seen.has(r.businessId))return false;seen.add(r.businessId);return true;}catch{return false;}}).map(r=>({accountId:r.accountId,businessId:r.businessId,name:String(r.name||'Business').slice(0,200),canEdit:EDIT_ROLES.has(r.role),socialLinked:r.socialLinked===true,profileReady:r.profileReady===true}));
+   const seen=new Set();return rows.filter(r=>{try{access(r,r.businessId);id(r.businessId);if(seen.has(r.businessId))return false;seen.add(r.businessId);return true;}catch{return false;}}).map(r=>({accountId:r.accountId,businessId:r.businessId,name:String(r.name||'Business').slice(0,200),role:r.role,isOwner:r.role==='owner',canEdit:EDIT_ROLES.has(r.role),socialLinked:r.socialLinked===true,profileReady:r.profileReady===true}));
+  },
+  async setup(userId){
+   id(userId,'Login');
+   if(typeof repo.setupState!=='function')die(503,'Temporarily unavailable, try again.','hub_unavailable');
+   return repo.setupState(userId);
+  },
+  async adopt(userId,businessId){
+   id(userId,'Login');id(businessId);
+   if(typeof repo.adoptExistingBusiness!=='function')die(503,'Temporarily unavailable, try again.','hub_unavailable');
+   return repo.adoptExistingBusiness({userId,businessId});
   },
   async get(userId,businessId){
    id(userId,'Login');id(businessId);
    // readAuthorized must resolve grant and profile in the same authoritative operation.
-   const result=await repo.readAuthorized({userId,businessId});
-   const grant=access(result?.grant,businessId);
+   let result=await repo.readAuthorized({userId,businessId});
+   let grant=access(result?.grant,businessId);
+   // Owners of Review-created businesses have no hub profile. Adopt once, then continue.
+   if((!result.row||result.row.ready!==true)&&grant.role==='owner'&&!result.row&&typeof repo.adoptExistingBusiness==='function'){
+    await repo.adoptExistingBusiness({userId,businessId});
+    result=await repo.readAuthorized({userId,businessId});
+    grant=access(result?.grant,businessId);
+   }
    return snapshot(grant,result.row,result.assets||[]);
   },
   async save(userId,businessId,revision,patch){
@@ -100,4 +124,4 @@ function makeHub(repo){
   }
  };
 }
-module.exports={HubError,makeHub,parsePatch,access,FIELDS,EDIT_ROLES,UUID};
+module.exports={HubError,makeHub,parsePatch,access,FIELDS,EDIT_ROLES,UUID,setupCodeFor};

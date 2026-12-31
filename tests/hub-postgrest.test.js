@@ -19,3 +19,11 @@ test('conflicts and database errors are mapped without exposing DB response deta
  const unavailable=createPostgrestRepository({url,key,fetcher:async()=>({ok:false})});
  await assert.rejects(unavailable.listAuthorized(IDs.owner),{status:503});
 });
+test('setup and adopt RPCs use fixed names and verified IDs',async()=>{
+ const calls=[];const repo=createPostgrestRepository({url,key,fetcher:async(u,o)=>{calls.push({u,o});return {ok:true,json:async()=>({state:'complete'})};}});
+ await repo.setupState(IDs.owner);
+ await repo.adoptExistingBusiness({userId:IDs.owner,businessId:IDs.a});
+ assert.equal(calls[0].u,url+'/rest/v1/rpc/ld_hub_setup_state');
+ assert.equal(calls[1].u,url+'/rest/v1/rpc/ld_hub_adopt_existing_business');
+ assert.deepEqual(JSON.parse(calls[1].o.body),{p_user:IDs.owner,p_business:IDs.a});
+});
