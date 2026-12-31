@@ -65,7 +65,7 @@
           Every red or yellow pin on that map is a customer who searched for your service and called someone else. If you are not in the Top 3, most of your local searchers never see you.
         </p>
         <div class="mt-8">
-          <a href="#pricing" class="quick-start">Quick start now <span aria-hidden="true">→</span></a>
+          <a href="#pricing" class="quick-start" onclick="track('quick_start_click')">Quick start now <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -84,6 +84,24 @@
           <div class="bg-dino-pale rounded-xl p-3 text-center border border-dino-line"><b id="st-found" class="block text-2xl font-black">–</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Found %</span></div>
         </div>
         <p id="scan-caption" class="text-center text-xs text-dino-muted mt-4"></p>
+        <div class="mt-10 rounded-2xl border border-dino-line bg-white p-6 text-left shadow-sm">
+          <h3 class="font-black text-xl mb-1">What this is worth to you</h3>
+          <p class="text-sm text-dino-muted mb-5">Estimate for <span id="calc-kw" class="font-bold text-dino-ink"></span> in <span id="calc-city" class="font-bold text-dino-ink"></span>.</p>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <label class="block text-sm font-bold">Average job value ($)
+              <input id="calc-job" type="number" min="0" value="1500" class="mt-1 w-full rounded-xl border border-dino-line px-4 py-3 text-base font-semibold">
+            </label>
+            <label class="block text-sm font-bold">Close rate (%)
+              <input id="calc-close" type="number" min="0" max="100" value="50" class="mt-1 w-full rounded-xl border border-dino-line px-4 py-3 text-base font-semibold">
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mt-6 text-center">
+            <div class="bg-dino-pale rounded-xl p-3 border border-dino-line"><b id="calc-searches" class="block text-2xl font-black">60</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Searches / mo</span></div>
+            <div class="bg-dino-pale rounded-xl p-3 border border-dino-line"><b id="calc-calls" class="block text-2xl font-black">10</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Calls / mo if top 3</span></div>
+            <div class="bg-dino-pale rounded-xl p-3 border border-dino-line"><b id="calc-rev" class="block text-2xl font-black text-dino-darkGreen">$7,500</b><span class="text-xs font-extrabold uppercase tracking-wide text-dino-muted">Revenue / mo</span></div>
+          </div>
+          <p class="text-xs text-dino-muted mt-4">Search count is a placeholder estimate until we load real search data. Calls assume 17% of searchers call a top-3 business. Your results will vary.</p>
+        </div>
       </div>
     </section>
 
@@ -237,6 +255,31 @@
     const cls = r => r == null || r > 7 ? "r" : r <= 3 ? "g" : "a";
     const label = r => r == null ? "21+" : r;
 
+    const TRACK_ENDPOINT = "https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/track-event";
+    window.track = function (event, meta) {
+      try {
+        fetch(TRACK_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, page: "thank-you", meta: meta || {} }), keepalive: true }).catch(() => {});
+      } catch (e) {}
+    };
+
+    const SEARCHES = 60;      // placeholder until Keyword Planner data is connected
+    const CALL_RATE = 0.17;   // share of searchers who call a top-3 business (assumption)
+    const money = n => "$" + Math.round(n).toLocaleString("en-US");
+    function runCalc() {
+      const job = Math.max(0, parseFloat(document.getElementById("calc-job").value) || 0);
+      const close = Math.min(100, Math.max(0, parseFloat(document.getElementById("calc-close").value) || 0));
+      const calls = Math.round(SEARCHES * CALL_RATE);
+      document.getElementById("calc-searches").textContent = SEARCHES.toLocaleString("en-US");
+      document.getElementById("calc-calls").textContent = calls;
+      document.getElementById("calc-rev").textContent = money(calls * job * close / 100);
+    }
+    ["calc-job", "calc-close"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", runCalc);
+      el.addEventListener("change", () => track("calc_change", { job: el.value, close: document.getElementById("calc-close").value }));
+    });
+    runCalc();
+
     fetch(SCAN_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
       .then(r => r.json().then(d => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
@@ -250,7 +293,10 @@
         document.getElementById("st-found").textContent = c.found_pct == null ? "–" : c.found_pct + "%";
         document.getElementById("scan-caption").textContent =
           `${c.grid_size}×${c.grid_size} grid, about ${c.radius_mi} miles around your business. "21+" means not in the top 20.`;
+        document.getElementById("calc-kw").textContent = `"${c.keyword}"`;
+        document.getElementById("calc-city").textContent = c.city;
         document.getElementById("scan-view").classList.remove("hidden");
+        track("calc_view", { keyword: c.keyword, city: c.city });
       })
       .catch(() => {});
   })();
