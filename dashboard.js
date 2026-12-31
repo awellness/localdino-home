@@ -22,7 +22,7 @@ function planName(session) {
   const e=session && session.entitlements;
   return e && e.verified===true && typeof e.plan==='string' && Object.hasOwn(PLAN_NAMES,e.plan) ? PLAN_NAMES[e.plan] : 'Beta workspace';
 }
-const REVIEW_ROUTES={dashboard:'/app.html',reviews:'/google.html',posts:'/google.html#posts',visibility:'/visibility.html',requests:'/app.html#cSlug'};
+const REVIEW_ROUTES={dashboard:'/app.html?central=1',reviews:'/google.html',posts:'/google.html#posts',visibility:'/visibility.html',requests:'/app.html?central=1#cSlug'};
 const SOCIAL_VIEWS=['home','new','posts','autopilot','blog','research','media','setup','connections','approve','calendar'];
 function productUrl(session,module,view){
   if(module==='review'||module==='advanced'){
