@@ -66,7 +66,10 @@ async function supa(path, body, token) {
     method: body === null ? 'GET' : 'POST', headers, body: body === null ? undefined : JSON.stringify(body),
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(Error(data.msg || data.error_description || 'Auth failed'), { status: r.status });
+  if (!r.ok) {
+    const raw = [data.error_code, data.code, data.error].find((value) => typeof value === 'string' && /^[a-zA-Z0-9._-]{1,64}$/.test(value)) || '';
+    throw Object.assign(Error(data.msg || data.error_description || 'Auth failed'), { status: r.status, code: raw || undefined });
+  }
   return data;
 }
 
