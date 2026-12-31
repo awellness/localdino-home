@@ -4,55 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Thank you · Local Dino</title>
+<title>Pick your plan · Local Dino</title>
 <style>
   :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --brand:#2563eb; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f8fafc; }
-  main { max-width: 880px; margin: 0 auto; padding: 56px 20px 72px; }
-  h1 { font-size: 2.2rem; margin: 0 0 10px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 72px; text-align: center; }
+  h1 { font-size: 2.3rem; margin: 0 0 10px; }
   .lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 36px; }
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .card { background:#fff; border:1px solid var(--line); border-radius: 14px; padding: 22px; display:flex; flex-direction:column; }
-  .card h2 { font-size: 1.15rem; margin: 0 0 8px; }
-  .card p { color: var(--muted); margin: 0 0 16px; line-height: 1.5; flex: 1; }
-  .tag { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
-  .cta { margin-top: 40px; text-align: center; }
-  .btn { display:inline-block; background: var(--brand); color:#fff; text-decoration:none; font-weight:700; padding: 14px 26px; border-radius: 10px; }
-  .next { color: var(--muted); margin-top: 14px; font-size: .95rem; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); text-align: left; }
+  .card { background:#fff; border:1px solid var(--line); border-radius: 14px; padding: 24px; display:flex; flex-direction:column; }
+  .card h2 { font-size: 1.15rem; margin: 0 0 6px; }
+  .price { font-size: 1.8rem; font-weight: 800; margin: 0 0 4px; }
+  .price small { font-size: .95rem; font-weight: 600; color: var(--muted); }
+  .save { color: #15803d; font-weight: 700; font-size: .9rem; margin: 0 0 12px; }
+  ul { padding-left: 18px; color: var(--muted); line-height: 1.6; margin: 10px 0 20px; flex: 1; }
+  .btn { display:block; text-align:center; background: var(--brand); color:#fff; text-decoration:none; font-weight:700; padding: 13px 16px; border-radius: 10px; }
+  .btn.alt { background:#0f172a; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Thank you. You're in.</h1>
-  <p class="lead">Your order is confirmed. Here is what you signed up for.</p>
+  <h1>Start Showing Up Everywhere</h1>
+  <p class="lead">Pick the job you need done today. Upgrade when you are ready.</p>
 
   <div class="grid">
     <section class="card">
-      <div class="tag">Review Dino Basic</div>
-      <h2>Google reviews on autopilot</h2>
-      <p>Ask for reviews and track your Google profile from one dashboard.</p>
+      <h2>Review Dino Basic</h2>
+      <p class="price">$9.99 <small>/mo</small></p>
+      <ul>
+        <li>Review tools and branded review page</li>
+        <li>Google Business Profile basics</li>
+        <li>Starter visibility features</li>
+      </ul>
+      <a class="btn" href="https://web.localdino.com/payment-link/6b149699f1ebd38419e7a984">Choose Basic</a>
     </section>
-    <section class="card">
-      <div class="tag">Review Dino Pro</div>
-      <h2>Reviews plus map tracking</h2>
-      <p>Everything in Basic, plus map ranking tracking and review replies.</p>
-    </section>
-    <section class="card">
-      <div class="tag">Social Dino</div>
-      <h2>Content that gets approved, then posted</h2>
-      <p>Drafts for your social channels that you review before anything goes live.</p>
-    </section>
-    <section class="card">
-      <div class="tag">Local Dino Complete</div>
-      <h2>Review Dino and Social Dino together</h2>
-      <p>The full Local Dino package: reviews, map visibility and social content.</p>
-    </section>
-  </div>
 
-  <div class="cta">
-    <a class="btn" href="login.html">Go to your dashboard</a>
-    <p class="next">Questions? Reply to your confirmation email and we will help you get set up.</p>
+    <section class="card">
+      <h2>Review Dino Pro</h2>
+      <p class="price">$49 <small>/mo</small></p>
+      <ul>
+        <li>Everything in Basic</li>
+        <li>Review replies and Google posts</li>
+        <li>Map visibility and competitor insights</li>
+      </ul>
+      <a class="btn" href="https://web.localdino.com/payment-link/6b149c344f5353fbf32c9c8f">Choose Pro</a>
+    </section>
+
+    <section class="card">
+      <h2>Social Dino</h2>
+      <p class="price">$139 <small>/mo</small></p>
+      <ul>
+        <li>Research and content creation</li>
+        <li>Video, carousels, blogs and autopilot tools</li>
+        <li>Shared media and approval workflow</li>
+      </ul>
+      <a class="btn" href="https://web.localdino.com/payment-link/6b31490a2904a980b888bc7b">Choose Social Dino</a>
+    </section>
+
+    <section class="card">
+      <h2>Local Dino Complete</h2>
+      <p class="price">$149 <small>/mo</small></p>
+      <p class="save">Save $39 every month</p>
+      <ul>
+        <li>Everything in Review Dino Pro</li>
+        <li>Everything in Social Dino</li>
+        <li>One login and shared workspace</li>
+      </ul>
+      <a class="btn alt" href="https://web.localdino.com/payment-link/6b31490aa17ab0498e0598bf">Choose Complete</a>
+    </section>
   </div>
 </main>
 </body>
