@@ -189,7 +189,7 @@
   @keyframes fcsp{to{transform:rotate(360deg)}}
   .fc-box .fine{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
   .hidden{display:none !important}
-  .overlay{position:fixed;inset:0;background:rgba(20,18,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .overlay{position:fixed;inset:0;background:rgba(20,18,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
   .modal{background:#fff;border-radius:18px;padding:26px;max-width:460px;width:100%;max-height:92vh;overflow:auto;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
   .modal h2{margin:0 0 6px;font-size:22px}
   .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
@@ -244,9 +244,37 @@
   .rk-legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 0}
   .rk-legend .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
   .rk-legend .sw.g{background:#2f8f4e}.rk-legend .sw.o{background:#e09a2b}.rk-legend .sw.r{background:#d2443c}
+
+/* Mobile navigation, matching the homepage */
+.site-menu-header{position:sticky;top:0;z-index:10;background:#fffffff5;backdrop-filter:blur(8px);border-bottom:1px solid #dbe5e4;flex:0 0 auto;padding:0}
+.site-menu-header .site-menu-bar{max-width:1160px;width:100%;margin:0 auto;min-height:70px;box-sizing:border-box;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+.site-menu-header .site-menu-brand{display:flex;align-items:center;justify-content:flex-start;gap:10px;font:900 22px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#101827;text-decoration:none;letter-spacing:normal;white-space:nowrap}
+.site-menu-header .site-menu-brand img{width:40px;height:40px;padding:0;background:transparent;border-radius:11px}
+.site-menu-header .site-menu-brand b{color:#059669}
+#site-nav{display:flex;align-items:center;gap:20px;color:#3f4d5c;font:700 14px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;text-align:left}
+#site-nav a{color:inherit;text-decoration:none}
+#site-nav a:hover{color:#059669}
+#site-nav a.login{border:1px solid #dbe5e4;padding:9px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+#site-nav a.navbtn{background:#059669;color:#fff;border-radius:11px;padding:11px 16px;font-weight:900;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box;width:auto}
+.nav-toggle{display:none;width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;padding:0;border:1px solid #dbe5e4;border-radius:10px;background:#fff;align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;box-sizing:border-box}
+.nav-toggle span{display:block;width:18px;height:2px;background:#101827;border-radius:2px}
+.nav-toggle:focus-visible,#site-nav a:focus-visible{outline:3px solid #059669;outline-offset:2px}
+[id]{scroll-margin-top:71px}
+@media(max-width:800px){
+.site-menu-header .site-menu-bar{min-height:62px;padding:0 12px}
+.site-menu-header .site-menu-brand{font-size:18px;gap:7px}
+.site-menu-header .site-menu-brand img{width:34px;height:34px}
+.nav-toggle{display:flex}
+#site-nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid #dbe5e4;flex-direction:column;align-items:stretch;gap:4px;padding:8px 12px 16px;box-shadow:0 12px 24px #10203014;box-sizing:border-box}
+#site-nav.is-open{display:flex}
+#site-nav a{display:flex;align-items:center;min-height:44px;padding:10px 12px;font-size:16px;box-sizing:border-box}
+#site-nav a.login,#site-nav a.navbtn{justify-content:center;white-space:nowrap}
+[id]{scroll-margin-top:63px}
+}
 </style>
 </head>
 <body>
+<header class="site-menu-header"><div class="site-menu-bar"><a class="site-menu-brand" href="/"><img src="/logo-96.png" alt="Local Dino"><span>Local<b>Dino</b></span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button><nav id="site-nav" aria-label="Main navigation"><a href="/#reality">The Reality</a><a href="/#products">Products</a><a href="/pricing">Pricing</a><a href="/homeservices.html">Home Services</a><a class="login" href="/login">Log in</a><a class="navbtn" href="/#pricing">Get Started</a></nav></div></header>
 <header class="hero">
   <a class="back" href="https://localdino.com">&larr; Back to Local Dino</a>
   <div class="titlerow">
@@ -769,6 +797,7 @@
     setInterval(()=>{ if(manual) return; i=(i+1)%2; btns[i].click(); }, 2800);
   })();
 </script>
+<script>(()=>{const toggle=document.querySelector(".nav-toggle"),nav=document.getElementById("site-nav");if(!toggle||!nav)return;const setOpen=open=>{nav.classList.toggle("is-open",open);toggle.setAttribute("aria-expanded",open?"true":"false");toggle.setAttribute("aria-label",open?"Close menu":"Open menu")};toggle.addEventListener("click",()=>setOpen(toggle.getAttribute("aria-expanded")!=="true"));nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>setOpen(false)));document.addEventListener("keydown",event=>{if(event.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true"){setOpen(false);toggle.focus()}});window.addEventListener("resize",()=>{if(window.innerWidth>800)setOpen(false)})})();</script>
 </body>
 </html>
 
