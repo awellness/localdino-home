@@ -85,7 +85,7 @@ begin
  update public.local_dino_hub_profiles p set profile=p.profile||p_changes,revision=p.revision+1,updated_by=p_user,updated_at=now()
  where p.business_id=p_business and p.account_id=p_account returning p.revision into v_revision;
  insert into public.local_dino_hub_sync_jobs(business_id,account_id,product,target_id,source_revision,changes,baseline)
- values(p_business,p_account,'review',p_business,v_revision,p_changes,p.baseline);
+ values(p_business,p_account,'review',p_business,v_revision,p_changes,v_profile.product_baselines->'review');
  if v_social is not null then
    insert into public.local_dino_hub_sync_jobs(business_id,account_id,product,target_id,source_revision,changes,baseline)
    values(p_business,p_account,'social',v_social,v_revision,p_changes,v_profile.product_baselines->'social');
