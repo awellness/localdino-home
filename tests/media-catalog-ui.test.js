@@ -152,6 +152,8 @@ test('Media Library polish keeps one Basic upgrade note, full-width empty state,
   assert.match(css,/#main-content:focus\{outline:none\}/);
   assert.match(css,/a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible\{outline:3px solid #42a99b;outline-offset:4px\}/);
   assert.match(html,/id="main-content"[^>]*tabindex="-1"/);
-  assert.match(html,/dashboard\.css\?v=11/);
-  assert.match(html,/media-catalog\.js\?v=6/);
+  assert.match(html,/dashboard\.css\?v=12/);
+  assert.match(html,/media-catalog\.js\?v=7/);
+  assert.match(css,/\.media-plans-link\{white-space:nowrap/);
+  assert.match(css,/#media-catalog>\.note\{margin:0 0 12px\}/);
 });

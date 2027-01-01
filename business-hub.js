@@ -97,7 +97,7 @@
     business_not_created: {title:'Create your business first', note:'Start first-time setup to create your shared business profile.', action:'onboarding'},
     profile_missing: {title:'Setting up your shared profile', note:'Local Dino is connecting this business to the shared profile.', action:null},
     owner_approval_required: {title:'Ask the business owner to finish setup', note:'This business is not ready for shared editing yet.', action:null},
-    complete: {title:'Shared business profile', note:'Changes update the canonical profile. Product synchronization status is reported separately.', action:null}
+    complete: {title:'Shared business profile', note:'Changes update your business profile. Review Dino and Social Dino may take a moment to show the update.', action:null}
   };
   function setupView(code) {
     return SETUP_COPY[code] || SETUP_COPY.hub_unavailable;
@@ -143,7 +143,7 @@
       const adopting=setupCode==='profile_missing'||(loading&&active&&active.profileReady===false&&active.isOwner);
       add(banner,'strong','',adopting?'Setting up your shared profile':loading?'Loading business profile…':view?view.title:ctl?.snapshot ? (editable?'Shared business profile':'Read-only business profile') : 'Shared business profile');
       if(adopting)add(banner,'div','hub-spinner','');
-      add(banner,'p','note',notice||(view?view.note:ctl?.snapshot?(ctl.snapshot.syncStatus||'Changes update the canonical profile. Product synchronization status is reported separately.'):'Choose a business to open its shared profile.'));
+      add(banner,'p','note',notice||(view?view.note:ctl?.snapshot?(ctl.snapshot.syncStatus||'Changes update your business profile. Review Dino and Social Dino may take a moment to show the update.'):'Choose a business to open its shared profile.'));
       if(setupCode==='not_signed_in'){const a=add(banner,'a','primary','Log in');a.href='/login';}
       if(setupCode==='business_not_created'){const a=add(banner,'a','primary','Start business setup');a.href='/onboarding.html';}
       if(failed||setupCode==='hub_unavailable')action(banner,'Retry',()=>{if(ctl?.dirty&&!global.confirm('Discard unsaved edits and reload?'))return;active?load():loadBusinesses();});
@@ -159,7 +159,7 @@
       if(setupCode&&setupCode!=='complete'&&!ctl?.snapshot)return;
       if(ctl?.snapshot?.sync){
         const status=add(root,'div','hub-sync');
-        const labels={pending:'Sync pending',synced:'Synced',conflict:'Needs review',failed:'Sync failed',not_connected:'Not connected',not_required:'Not required',partial:'Partially synced'};
+        const labels={pending:'Updating',synced:'Up to date',conflict:'Needs review',failed:'Could not update',not_connected:'Not connected',not_required:'Not needed',partial:'Partly updated'};
         for(const [key,name] of [['review','Review Dino'],['social','Social Dino']])add(status,'span','',name+': '+(labels[ctl.snapshot.sync[key]]||'Not confirmed'));
         action(status,'Refresh status',()=>{if(!ctl?.busy&&!ctl?.dirty)load();}).disabled=loading||!!ctl?.busy||!!ctl?.dirty;
       }
@@ -234,11 +234,11 @@
       const saveMessage=add(saveBar,'span','note');
       const saveButton=action(saveBar,'Save shared changes',async()=>{
         notice='';const promise=ctl.save();draw();
-        try{const saved=await promise;notice=saved.syncStatus||'Shared profile saved. Check each product’s synchronization status separately.';}
+        try{const saved=await promise;notice=saved.syncStatus||'Business profile saved. Review Dino and Social Dino will pick up the changes shortly.';}
         catch(e){if(e.status===409)failed=true;notice=setupView(codeFromFailure(e)).note;}
         draw();
       },'primary');
-      function refreshSave(){saveButton.disabled=!editable||!ctl?.dirty;saveMessage.textContent=editable?(ctl.dirty?'Unsaved changes':'No unsaved changes'):(syncBlocked?'Resolve or wait for product synchronization':'Shared saving unavailable');}
+      function refreshSave(){saveButton.disabled=!editable||!ctl?.dirty;saveMessage.textContent=editable?(ctl.dirty?'Unsaved changes':'No unsaved changes'):(syncBlocked?'Wait until Review Dino and Social Dino finish updating':'Shared saving unavailable');}
       refreshSave();
       const existing=add(root,'div','hub-native');add(existing,'p','note','Existing product tools (open their current workspace, not necessarily the selected business)');const nativeActions=add(existing,'div','actions');
       link(nativeActions,'Review Dino setup','review','dashboard');link(nativeActions,'Social Dino setup','social','setup');

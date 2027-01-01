@@ -46,7 +46,7 @@ const PLAN_CARDS = {
       'Facebook, Instagram &amp; TikTok — approve and schedule connected posts'
     ],
     rollout: [
-      { label: 'In rollout', text: 'Automated competitor ad discovery, AI voiceovers &amp; presenters (enabled beta workspaces).' },
+      { label: 'In rollout', text: 'Automated competitor ad discovery, AI voiceovers and presenters are rolling out to some workspaces.' },
       { label: 'In development', text: 'Unified media library with platform-specific image sizes.' }
     ]
   },
