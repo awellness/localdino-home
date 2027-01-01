@@ -5,7 +5,7 @@ const {isDeepStrictEqual}=require('node:util');
 const {UUID}=require('./hub-domain');
 const MAP={
  review:{name:'name',industry:'industry',brand_color:'brand_color'},
- social:{name:'business_name',industry:'industry',website:'website',phone:'business_phone',contact_email:'contact_email',location:'location',description:'business_description',brand_voice:'brand_voice',audience:'audience',differentiators:'differentiators'}
+ social:{name:'business_name',industry:'industry',website:'website',phone:'business_phone',contact_email:'contact_email',location:'location',description:'business_description',brand_voice:'brand_voice',audience:'audience',differentiators:'differentiators',specialty:'business_specialty'}
 };
 const copy=v=>structuredClone(v);
 function buildProjection(job,current){
