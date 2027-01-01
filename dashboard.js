@@ -10,7 +10,7 @@ const PLAN_NAMES = {agency:'Agency',review_social:'Review Dino Basic + Social Di
 const PLAN_MODULES = {agency:['review','advanced','social','blog'],review_social:['review','social','blog'],review_basic:['review'],review_pro:['review','advanced'],social:['social','blog'],complete:['review','advanced','social','blog'],none:[]};
 // Internal module key `advanced` is the Review Dino Pro entitlement alias.
 const MODULE_NAMES = {review:'Review Dino',advanced:'Review Dino Pro',social:'Social Dino',blog:'Blog Dino'};
-const VIEWS = {overview:'Overview',settings:'Settings',business:'Business Setup',media:'Media Library',approvals:'Approvals',ask:'Ask Dino','locked-social':'Social Dino','locked-blog':'Blog Dino'};
+const VIEWS = {overview:'Overview',settings:'Settings',business:'Business Setup',media:'Media Library',approvals:'Approvals',ask:'Ask Dino','locked-advanced':'Review Dino Pro','locked-social':'Social Dino','locked-blog':'Blog Dino'};
 
 function accessFor(session, module) {
   const e = session && session.entitlements;
@@ -48,7 +48,7 @@ function requestedProduct(search){return search==='?open=review'?'review':search
 function getView(hash){const key=String(hash||'').replace(/^#/,'');return Object.hasOwn(VIEWS,key)?key:'overview';}
 const REVIEW_ITEMS=[['Dashboard','review','dashboard'],['Reviews','advanced','reviews'],['Review page & QR','review','requests'],['Google Posts','advanced','posts'],['Visibility','advanced','visibility']];
 const SOCIAL_ITEMS=[['Dashboard','social','home'],['Create','social','new'],['Content','social','posts'],['Autopilot','social','autopilot'],['Blog','blog','blog'],['Research','social','research']];
-function lockedPlanHref(module){return module==='blog'?'/dashboard#locked-blog':module==='social'?'/dashboard#locked-social':'/pricing';}
+function lockedPlanHref(module){return module==='blog'?'/dashboard#locked-blog':module==='social'?'/dashboard#locked-social':module==='advanced'?'/dashboard#locked-advanced':'/pricing';}
 function destination(session,m,v){return accessFor(session,m)==='locked'?lockedPlanHref(m):productUrl(session,m,v);}
 if(typeof module!=='undefined'&&module.exports)module.exports={accessFor,planName,productUrl,getView,destination,lockedPlanHref,REVIEW_ITEMS,SOCIAL_ITEMS,requestedProduct,selectedBusinessReady};
 if(typeof document!=='undefined'){
@@ -74,6 +74,7 @@ if(typeof document!=='undefined'){
  media:()=>head('Media Library','One library for business photos, videos, recordings and B-roll.')+'<div id="media-catalog"></div>',
  approvals:()=>head('Approvals','Open the existing queues. A combined live queue is not connected yet.')+card('Review Dino','Google reviews and posts.',[link('Review replies','advanced','reviews'),link('Google Posts','advanced','posts')])+card('Social Dino','Review social content and blog drafts.',[link('Content approvals','social','approve'),link('Blog drafts','blog','blog')]),
  ask:()=>head('Ask Dino','A shared cross-product assistant is planned.')+card('Existing assistants','Use the assistant in your current product while we connect shared business data.',[link('Review Dino','review','dashboard'),link('Social Dino','social','home')]),
+ 'locked-advanced':()=>planLock('advanced'),
  'locked-social':()=>planLock('social'),
  'locked-blog':()=>planLock('blog')
  };

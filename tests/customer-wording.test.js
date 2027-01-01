@@ -16,9 +16,9 @@ test('customer-facing pages avoid internal product wording and LocalDino spellin
     if (file.endsWith('.html')) assert.doesNotMatch(text, /LocalDino/, file);
   }
   assert.doesNotMatch(read('onboarding.html'), /Business Hub/);
-  assert.match(read('business-hub.js'), /Not needed/);
+  assert.match(read('business-hub.js'), /Not on this plan/);
   assert.doesNotMatch(read('business-hub.js'), /Not required/);
-  assert.match(read('pricing.html'), /rolling out to some workspaces/);
+  assert.match(read('pricing.html'), /rolling out now/);
   assert.match(read('pricing.html'), /when your connected accounts are ready/);
   assert.match(read('login.html'), /h1\{font-size:22px;margin:0 0 22px\}/);
 });

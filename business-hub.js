@@ -159,7 +159,7 @@
       if(setupCode&&setupCode!=='complete'&&!ctl?.snapshot)return;
       if(ctl?.snapshot?.sync){
         const status=add(root,'div','hub-sync');
-        const labels={pending:'Updating',synced:'Up to date',conflict:'Needs review',failed:'Could not update',not_connected:'Not connected',not_required:'Not needed',partial:'Partly updated'};
+        const labels={pending:'Updating',synced:'Up to date',conflict:'Needs review',failed:'Could not update',not_connected:'Not connected',not_required:'Not on this plan',partial:'Partly updated'};
         for(const [key,name] of [['review','Review Dino'],['social','Social Dino']])add(status,'span','',name+': '+(labels[ctl.snapshot.sync[key]]||'Not confirmed'));
         action(status,'Refresh status',()=>{if(!ctl?.busy&&!ctl?.dirty)load();}).disabled=loading||!!ctl?.busy||!!ctl?.dirty;
       }
@@ -240,7 +240,7 @@
       },'primary');
       function refreshSave(){saveButton.disabled=!editable||!ctl?.dirty;saveMessage.textContent=editable?(ctl.dirty?'Unsaved changes':'No unsaved changes'):(syncBlocked?'Wait until Review Dino and Social Dino finish updating':'Shared saving unavailable');}
       refreshSave();
-      const existing=add(root,'div','hub-native');add(existing,'p','note','Existing product tools (open their current workspace, not necessarily the selected business)');const nativeActions=add(existing,'div','actions');
+      const existing=add(root,'div','hub-native');add(existing,'p','note','Open product setup directly');const nativeActions=add(existing,'div','actions');
       link(nativeActions,'Review Dino setup','review','dashboard');link(nativeActions,'Social Dino setup','social','setup');
     }
     async function load(){if(!ctl)return;if(active&&!active.profileReady&&!active.isOwner){loading=false;failed=false;setupCode='owner_approval_required';notice=setupView(setupCode).note;draw();return;}loading=true;failed=false;notice='';if(active&&!active.profileReady)setupCode='profile_missing';draw();try{await ctl.load();setupCode='complete';if(active)active.profileReady=true;}catch(e){setupCode=codeFromFailure(e);notice=setupView(setupCode).note;failed=setupCode==='hub_unavailable';}finally{loading=false;draw();}}
