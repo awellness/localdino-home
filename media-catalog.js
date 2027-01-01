@@ -48,11 +48,12 @@
     const counts=[assets.filter(a=>a.type==='photo').length+' photos',assets.filter(a=>a.type==='video').length+' videos',assets.filter(a=>a.type==='audio').length+' audio'];
     status.textContent=assets.length+' unique assets · '+counts.join(' · ')+(data.socialError?' · Social source unavailable, showing Review photos only.':!data.mapped?' · No Social Dino workspace linked for this business.':'');
     if(canEdit){const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);if(mapped){for(const [kind,label] of [['broll','Upload B-roll / video'],['recording','Upload or record voice / video']]){const b=el('button',label,'secondary');b.onclick=()=>uploadMedia(kind);links.append(b);}}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review)addLink('Use photos in Review Dino','review','posts');
-    if(data.permissions.social&&data.mapped)addLink('Open Social Dino media / editing','social','media');
-    if(!data.permissions.social){const a=el('a','🔒 Video editing, B-roll & voice tools','secondary');a.href='/pricing';links.append(a);}
+    if(data.profileReady!==false&&data.permissions.social&&data.mapped)addLink('Open Social Dino media / editing','social','media');
+    if(data.profileReady===false){const note=el('p','Social Dino editing unlocks after shared setup. ','note');const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';note.append(setup);links.append(note);}
+    else if(!data.permissions.social){const a=el('a','🔒 Video editing, B-roll & voice tools','secondary');a.href='/pricing';links.append(a);}
     else if(!data.permissions.edit)links.append(el('span','Editing requires an owner or manager role.','note'));
     render();
-   }catch(e){if(token===serial)status.textContent=e.message;}
+   }catch(e){if(token===serial){status.textContent=e.message;if(/setup incomplete|shared setup/i.test(e.message)){const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';links.append(setup);}}}
   }
  
  function dialog(title){const d=el('dialog');d.style.cssText='width:min(92vw,640px);border:1px solid #ccd5d2;border-radius:14px;padding:20px;max-height:90vh;overflow:auto';const h=el('h2',title),close=el('button','Close','secondary'),msg=el('p','','note');close.onclick=()=>d.close();d.append(h,close,msg);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();return {d,msg};}
@@ -96,10 +97,10 @@
  business.addEventListener('change',load);
   request('/api/business-hub/businesses').then(d=>{
    if(!root.isConnected)return;
-   const choices=(d.businesses||[]).filter(b=>b.profileReady===true);
+   const choices=(d.businesses||[]).filter(b=>b&&typeof b.businessId==='string'&&typeof b.name==='string');
    for(const b of choices)business.append(option(b.businessId,b.name));
-   if(choices.length){business.value=(choices.find(b=>b.socialLinked)||choices[0]).businessId;load();}
-   else status.textContent='Finish Business Setup before opening the library.';
+   if(choices.length){business.value=(choices.find(b=>b.profileReady===true&&b.socialLinked)||choices.find(b=>b.profileReady===true)||choices[0]).businessId;load();}
+   else{status.textContent='Finish Business Setup before opening the library.';const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';links.append(setup);}
   }).catch(e=>{status.textContent=e.message;});
  }
  window.LocalDinoMediaCatalog={mount};
