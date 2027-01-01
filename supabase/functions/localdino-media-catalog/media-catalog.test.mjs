@@ -15,7 +15,7 @@ async function request({signed=true,plan='agency',mapped=true,forbidden=false,so
   const u=new URL(url);let payload;
   if(u.pathname.endsWith('ld_hub_read'))payload=forbidden?{}:{grant:{businessId:id,accountId:acct,role},row:rowMissing?null:{ready,businessId:id,accountId:acct}};
   else if(u.pathname.endsWith('/users/'+user))payload={id:user,email:'verified@example.test',email_confirmed_at:'2026'};
-  else if(u.pathname.endsWith('localdino_resolve_entitlements')){assert.equal(JSON.parse(opts.body).p_account,acct);payload={verified:true,plan,account_id:acct,modules:{review:plan!=='social'&&plan!=='none',social:plan==='agency'||plan==='social'}};}
+  else if(u.pathname.endsWith('localdino_resolve_entitlements')){assert.equal(JSON.parse(opts.body).p_account,acct);payload={verified:true,plan,account_id:acct,modules:{review:plan!=='social'&&plan!=='none',advanced:['review_pro','complete','agency'].includes(plan),social:plan==='agency'||plan==='social'||plan==='complete'}};}
   else if(u.pathname.endsWith('local_dino_account_business')){assert.equal(u.searchParams.get('login_user_id'),'eq.'+user);payload=mapped?[{review_account_id:acct,review_business_id:id,social_business_id:socialId}]:[];}
   else if(u.pathname.endsWith('local_dino_media_labels')){if(opts.method==='POST'){writes++;assert.equal(JSON.parse(opts.body).business_id,id);}payload=[];}
   else if(u.pathname.endsWith('/businesses'))payload=[{owner_id:user}];
@@ -44,3 +44,18 @@ test('exact selection of native Review photo and rejection of Social without cle
 test('Review-entitled users can browse and select photos before shared setup is ready',async()=>{for(const opts of [{ready:false,mapped:false,plan:'review_basic'},{rowMissing:true,mapped:true,plan:'review_pro'}]){const listed=await request(opts);assert.equal(listed.status,200);assert.equal(listed.body.profileReady,false);assert.equal(listed.body.permissions.edit,false);assert.equal(listed.body.assets.length,1);assert.equal(listed.photoCalls,1);assert.equal(listed.socialCalls,0);const selected=await request({...opts,operation:{op:'select',assetId:'review:'+row}});assert.equal(selected.status,200);assert.equal(selected.body.asset.id,'review:'+row);}});
 test('writes stay blocked and Social-only or ungranted users cannot read a not-ready catalog',async()=>{const write=await request({ready:false,mapped:false,operation:{op:'upload',origin:'real',service:'Service',data:Buffer.from([255,216,255,217]).toString('base64'),confirm:true}});assert.equal(write.status,403);assert.equal(write.writes,0);const label=await request({ready:false,operation:{op:'label',assetId:'review:'+row,origin:'ai',services:['Service']}});assert.equal(label.status,403);assert.equal(label.writes,0);const socialOnly=await request({ready:false,plan:'social'});assert.equal(socialOnly.status,404);assert.equal(socialOnly.photoCalls,0);const ungranted=await request({ready:false,forbidden:true,plan:'review_basic'});assert.equal(ungranted.status,404);assert.equal(ungranted.photoCalls,0);});
 test('ready Social businesses keep the existing catalog permissions',async()=>{const r=await request();assert.equal(r.status,200);assert.equal(r.body.profileReady,true);assert.equal(r.body.permissions.edit,true);assert.equal(r.socialCalls,1);});
+const jpegOp={op:'upload',origin:'real',service:'Service',data:Buffer.from([255,216,255,217]).toString('base64'),confirm:true};
+test('DD-24: Review Pro can upload photos; Basic cannot; classify and crop stay Social-only',async()=>{
+ for(const mapped of [false,true]){
+  const pro=await request({plan:'review_pro',mapped,operation:jpegOp});assert.equal(pro.status,200);assert.equal(pro.writes,2);
+  const basic=await request({plan:'review_basic',mapped,operation:jpegOp});assert.equal(basic.status,403);assert.equal(basic.writes,0);
+ }
+ const complete=await request({plan:'complete',mapped:false,operation:jpegOp});assert.equal(complete.status,200);
+ const member=await request({plan:'review_pro',role:'member',mapped:false,operation:jpegOp});assert.equal(member.status,403);assert.equal(member.writes,0);
+ const notReady=await request({plan:'review_pro',ready:false,mapped:false,operation:jpegOp});assert.equal(notReady.status,403);assert.equal(notReady.writes,0);
+ const linkedSocial=await request({plan:'agency',mapped:true,operation:jpegOp});assert.equal(linkedSocial.status,409);
+ for(const operation of [{op:'label',assetId:'review:'+row,origin:'ai',services:['Service']},{op:'bytes',assetId:'review:'+row}]){const r=await request({plan:'review_pro',mapped:false,operation});assert.equal(r.status,403);assert.equal(r.writes,0);}
+ const list=await request({plan:'review_pro',mapped:false});assert.equal(list.body.permissions.upload,true);assert.equal(list.body.permissions.edit,false);
+ const basicList=await request({plan:'review_basic',mapped:false});assert.equal(basicList.body.permissions.upload,false);
+ const socialList=await request({plan:'agency'});assert.equal(socialList.body.permissions.upload,true);assert.equal(socialList.body.permissions.edit,true);
+});
