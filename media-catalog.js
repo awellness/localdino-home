@@ -4,9 +4,16 @@
  const option=(value,label)=>{const n=el('option',label);n.value=value;return n;};
  const select=(label)=>{const n=el('select');n.setAttribute('aria-label',label);return n;};
  const request=async(path,body)=>{const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed.');return d;};
- function mount(root,{linkFor}){
-  let serial=0,assets=[],offset=0,canEdit=false,mapped=false,selected=new Set(),batchButton;
+ function reviewProFromSession(session){
+  const e=session&&session.entitlements;
+  if(!e||e.verified!==true)return false;
+  if(e.modules&&typeof e.modules.advanced==='boolean')return e.modules.advanced;
+  return ['review_pro','complete','agency'].includes(e.plan);
+ }
+ function mount(root,{linkFor,reviewPro}={}){
+  let serial=0,assets=[],offset=0,canEdit=false,mapped=false,selected=new Set(),batchButton,hasReview=false,reviewProPlan=reviewPro===true,planReady=typeof reviewPro==='boolean'?Promise.resolve(reviewPro===true):null;
   const toolbar=el('div',undefined,'media-toolbar'), business=select('Business'), type=select('Media type'), service=select('Service'), library=select('Source library'), origin=select('Asset origin'), search=el('input'), status=el('p','Loading businesses…','note'), links=el('div',undefined,'actions'), grid=el('div',undefined,'media-grid'), more=el('button','Show more','secondary');
+  const libraryFiltered=()=>!!(search.value.trim()||type.value||service.value||library.value||origin.value);
   search.type='search';search.placeholder='Search assets';search.setAttribute('aria-label','Search assets');
   business.append(option('','Select business'));type.append(option('','All media'),option('photo','Photos'),option('video','Video / B-roll'),option('audio','Audio / voice'),option('other','Other'));service.append(option('','All services'));library.append(option('','Both products'),option('Review Dino','Review Dino'),option('Social Dino','Social Dino'));
   origin.append(option('','All origins'),option('real','Real business'),option('stock','Stock'),option('ai','AI-generated'),option('unknown','Not classified'));toolbar.append(business,search,type,service,library,origin);root.replaceChildren(toolbar,status,links,grid,more);more.hidden=true;
@@ -32,7 +39,15 @@
    }
    offset=Math.min(offset+36,filtered.length);more.hidden=offset>=filtered.length;
    grid.setAttribute('aria-label',filtered.length+' matching assets');
-   if(!filtered.length)grid.append(el('p','No matching assets.','note'));
+   if(!filtered.length){
+    if(!assets.length&&!libraryFiltered()){
+     const empty=el('div',undefined,'note media-empty');
+     empty.append(el('p','No photos yet. Photos you add for this business will appear here.'));
+     if(reviewProPlan===true){const add=el('a','Add photos in Review Dino','text-link');add.href='https://review.localdino.com/google.html';empty.append(add);}
+     else if(hasReview){empty.append(el('p','Photo uploads are included with Review Dino Pro'));const plans=el('a','View plans','text-link');plans.href='/pricing';empty.append(plans);}
+     grid.append(empty);
+    }else grid.append(el('p','No matching assets.','note'));
+   }
   }
   for(const field of [type,service,library,origin])field.addEventListener('change',()=>render());search.addEventListener('input',()=>render());more.addEventListener('click',()=>render(false));
   function updateBatch(){if(batchButton){batchButton.disabled=!selected.size;batchButton.textContent='Classify selected ('+selected.size+')';}}
@@ -43,11 +58,11 @@
     const data=await request('/api/media-catalog?businessId='+encodeURIComponent(chosen));
     if(token!==serial||!root.isConnected)return;
     if(data.businessId!==chosen||!Array.isArray(data.assets))throw Error('Media response did not match your business.');
-    assets=data.assets;canEdit=data.permissions.edit===true;mapped=data.mapped===true;
+    assets=data.assets;canEdit=data.permissions.edit===true;mapped=data.mapped===true;hasReview=data.permissions.review===true;reviewProPlan=await planReady;
     for(const name of [...new Set(assets.flatMap(a=>a.services))].sort())service.append(option(name,name));
     const counts=[assets.filter(a=>a.type==='photo').length+' photos',assets.filter(a=>a.type==='video').length+' videos',assets.filter(a=>a.type==='audio').length+' audio'];
     status.textContent=assets.length+' unique assets · '+counts.join(' · ')+(data.socialError?' · Social source unavailable, showing Review photos only.':!data.mapped?' · No Social Dino workspace linked for this business.':'');
-    if(canEdit){const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);if(mapped){for(const [kind,label] of [['broll','Upload B-roll / video'],['recording','Upload or record voice / video']]){const b=el('button',label,'secondary');b.onclick=()=>uploadMedia(kind);links.append(b);}}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review)addLink('Use photos in Review Dino','review','posts');
+    if(canEdit){const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);if(mapped){for(const [kind,label] of [['broll','Upload B-roll / video'],['recording','Upload or record voice / video']]){const b=el('button',label,'secondary');b.onclick=()=>uploadMedia(kind);links.append(b);}}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review&&reviewProPlan===true)addLink('Use photos in Review Dino','review','posts');else if(data.permissions.review){const note=el('p','Photo uploads are included with Review Dino Pro. ','note');const plans=el('a','View plans','text-link');plans.href='/pricing';note.append(plans);links.append(note);}
     if(data.profileReady!==false&&data.permissions.social&&data.mapped)addLink('Open Social Dino media / editing','social','media');
     if(data.profileReady===false){const note=el('p','Social Dino editing unlocks after shared setup. ','note');const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';note.append(setup);links.append(note);}
     else if(!data.permissions.social){const a=el('a','🔒 Video editing, B-roll & voice tools','secondary');a.href='/pricing';links.append(a);}
@@ -95,6 +110,7 @@
  const p=field(d,'Platform format',select('Platform format'));for(const k of Object.keys(presets))p.append(option(k,k));const mode=field(d,'Fit / crop',select('Fit or crop'));mode.append(option('crop','Fill (center crop)'),option('fit','Fit (white padding)'));const area=el('div');d.append(area);let canvas;const draw=()=>{canvas=renderCanvas(img,...presets[p.value],mode.value);canvas.style.cssText='max-width:100%;max-height:340px;object-fit:contain;display:block;margin:auto';area.replaceChildren(canvas);};p.onchange=mode.onchange=draw;draw();
  const download=el('button','Download JPEG','secondary');download.onclick=()=>{const link=el('a');link.download=p.value.replace(/[^a-z0-9]+/gi,'-')+'.jpg';link.href='data:image/jpeg;base64,'+jpeg(canvas);link.click();};d.append(download);const c=consent(d),n=checkBox(d,'No identifiable people are shown (ready for creative use).'),save=el('button','Save resized copy to library','primary');d.append(save);save.onclick=async()=>{save.disabled=true;try{if(chosen!==business.value)throw Error('Business changed.');const result=await saveCanvas(canvas,a.origin,a.services[0]||'',c,n,chosen,'Resized-'+Date.now()+'.jpg');msg.textContent=result;load();}catch(e){msg.textContent=e.message;save.disabled=false;}};}catch(e){msg.textContent=e.message;}}
  business.addEventListener('change',load);
+  if(!planReady)planReady=request('/api/auth/me').then(reviewProFromSession).catch(()=>false);
   request('/api/business-hub/businesses').then(d=>{
    if(!root.isConnected)return;
    const choices=(d.businesses||[]).filter(b=>b&&typeof b.businessId==='string'&&typeof b.name==='string');
