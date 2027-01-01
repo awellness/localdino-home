@@ -62,11 +62,7 @@ begin
  -- Trusted server has validated full values/service IDs. Defense-in-depth field allowlist.
  if p_changes is null or jsonb_typeof(p_changes) is distinct from 'object' or p_changes='{}'::jsonb
    or exists(select 1 from jsonb_object_keys(p_changes) as fields(k) where k not in ('name','industry','website','phone','contact_email','location','description','brand_color','brand_voice','audience','differentiators','services','logoAssetId'))
-   or (p_changes ? 'specialty' and (jsonb_typeof(p_changes->'specialty') is distinct from 'string' or length(trim(p_changes->>'specialty'))>120))
  then return jsonb_build_object('error','invalid'); end if;
- if p_changes ? 'specialty' then
-   p_changes:=jsonb_set(p_changes,'{specialty}',to_jsonb(trim(p_changes->>'specialty')),true);
- end if;
  if p_changes ? 'logoAssetId' and p_changes->'logoAssetId' <> 'null'::jsonb then
    v_asset:=p_changes->>'logoAssetId';
    perform 1 from public.local_dino_hub_logo_refs l where l.id=v_asset and l.business_id=p_business and l.account_id=p_account and l.eligible for share;
