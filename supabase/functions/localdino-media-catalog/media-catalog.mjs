@@ -69,6 +69,8 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
    const e=await rest('rpc/localdino_resolve_entitlements',{p_user:b.userId,p_email:user.email,p_account:g.accountId});
    if(e?.verified!==true||e.account_id!==g.accountId||!['review_basic','review_pro','social','complete','review_social','agency'].includes(e.plan))return json(403,{error:'An active, verified subscription is required.'});
    const allowed={review:e.modules?.review===true,social:e.modules?.social===true,edit:profileReady&&e.modules?.social===true&&['owner','manager','super_admin'].includes(g.role)};
+   // DD-24: Review Dino Pro (advanced) may upload photos too; classify/crop/B-roll/voice stay Social-editor only.
+   allowed.upload=profileReady&&(e.modules?.social===true||e.modules?.advanced===true)&&['owner','manager','super_admin'].includes(g.role);
    if(!allowed.review&&!allowed.social)return json(403,{error:'Media access requires a subscription.'});
    if(!profileReady){
     if(!allowed.review)return json(404,{error:'Business unavailable or setup incomplete.'});
@@ -78,7 +80,9 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
    const maps=await rest('local_dino_account_business?'+mq);
    if(!Array.isArray(maps)||maps.length>1)throw Error();
    const mapped=maps.length===1&&maps[0].review_account_id===g.accountId&&maps[0].review_business_id===b.businessId&&id(maps[0].social_business_id);
-   if(['upload','label','bytes','upload_ticket','label_batch'].includes(op)&&!allowed.edit)return json(403,{error:'Social Dino and an editing role are required.'});
+   if(['label','bytes','label_batch'].includes(op)&&!allowed.edit)return json(403,{error:'Social Dino and an editing role are required.'});
+   if(op==='upload'&&!allowed.upload)return json(403,{error:'Photo uploads need Review Dino Pro, Social Dino or Local Dino Complete, and an owner or manager role.'});
+   if(op==='upload_ticket'&&!allowed.edit)return json(403,{error:'Social Dino and an editing role are required.'});
    if(op==='upload_ticket'){
     if(!mapped)return json(409,{error:'Link this business to Social Dino before uploading.'});
     if(!validUpload(b))return json(400,{error:'Unsupported file, size, or missing permission confirmation.'});
@@ -88,7 +92,7 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
     return json(200,{url:uploadUrl,token:payload+'.'+sig});
    }
    if(op==='upload'){
-    if(mapped)return json(409,{error:'Use the native shared upload for this linked business.'});
+    if(mapped&&allowed.edit)return json(409,{error:'Use the native shared upload for this linked business.'});
     if(b.confirm!==true||!origins.has(b.origin)||typeof b.service!=='string'||b.service.length>200||typeof b.data!=='string'||b.data.length>2800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.data))return json(400,{error:'Invalid image upload.'});
     let bytes;try{bytes=Uint8Array.from(atob(b.data),x=>x.charCodeAt(0));}catch{return json(400,{error:'Invalid image.'});}
     if(bytes.length<4||bytes.length>2000000||bytes[0]!==255||bytes[1]!==216||bytes[2]!==255||bytes.at(-2)!==255||bytes.at(-1)!==217)return json(400,{error:'Upload a JPEG under 2 MB.'});

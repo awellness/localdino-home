@@ -55,6 +55,12 @@ function find(root,pred){
   return null;
 }
 
+function findAll(root,pred,out=[]){
+  if(pred(root))out.push(root);
+  for(const child of root.children||[])findAll(child,pred,out);
+  return out;
+}
+
 test('media library lists a granted not-ready business and keeps Social editing locked',async()=>{
   const root=await mountCatalog({
     businesses:[{businessId:pendingId,name:'Maple',profileReady:false,socialLinked:false}],
@@ -113,4 +119,39 @@ test('empty search or filter results keep the matching-assets message',async()=>
   const text=textOf(root);
   assert.match(text,/No matching assets/);
   assert.doesNotMatch(text,/No photos yet/);
+});
+
+test('DD-24: Pro with upload permission sees Upload photo and Basic still sees the Pro upgrade note',async()=>{
+  const pro=await mountCatalog({businesses:readyBusiness,reviewPro:true,catalog:{ok:true,json:async()=>({businessId:pendingId,permissions:{review:true,social:false,edit:false,upload:true},mapped:true,profileReady:true,assets:[]})}});
+  const proText=textOf(pro);
+  assert.match(proText,/Upload photo/);
+  assert.match(proText,/Use Upload photo above to add photos to this library\./);
+  assert.doesNotMatch(proText,/Add photos in Review Dino/);
+  assert.doesNotMatch(proText,/Upload B-roll/);
+  assert.doesNotMatch(proText,/Classify selected/);
+
+  const basic=await mountCatalog({businesses:readyBusiness,reviewPro:false,catalog:{ok:true,json:async()=>({businessId:pendingId,permissions:{review:true,social:false,edit:false,upload:false},mapped:false,profileReady:true,assets:[]})}});
+  const basicText=textOf(basic);
+  assert.doesNotMatch(basicText,/Upload photo/);
+  assert.match(basicText,/Photo uploads are included with Review Dino Pro/);
+  assert.match(basicText,/\/pricing/);
+});
+
+test('Media Library polish keeps one Basic upgrade note, full-width empty state, wrapping filters, and main focus without a heavy outline',async()=>{
+  const basic=await mountCatalog({businesses:readyBusiness,reviewPro:false,catalog:{ok:true,json:async()=>({businessId:pendingId,permissions:{review:true,social:false,edit:false,upload:false},mapped:false,profileReady:true,assets:[]})}});
+  const upgradeNotes=findAll(basic,n=>/Photo uploads are included with Review Dino Pro/.test(n.textContent||''));
+  assert.equal(upgradeNotes.length,2);
+  assert.ok(upgradeNotes.some(n=>String(n.className).includes('media-upgrade-note')));
+  assert.ok(upgradeNotes.some(n=>String(n.className).includes('media-empty-upgrade')));
+
+  const css=fs.readFileSync(path.join(__dirname,'../dashboard.css'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'../dashboard.html'),'utf8');
+  assert.match(css,/\.media-empty,\.media-grid>\.note\{grid-column:1\/-1;width:100%;max-width:none\}/);
+  assert.match(css,/\.media-empty-upgrade\{display:none\}/);
+  assert.match(css,/@media\(max-width:390px\)\{\.media-toolbar select,\.media-toolbar input\{flex:1 1 100%;min-width:0;width:100%\}\}/);
+  assert.match(css,/#main-content:focus\{outline:none\}/);
+  assert.match(css,/a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible\{outline:3px solid #42a99b;outline-offset:4px\}/);
+  assert.match(html,/id="main-content"[^>]*tabindex="-1"/);
+  assert.match(html,/dashboard\.css\?v=11/);
+  assert.match(html,/media-catalog\.js\?v=6/);
 });
