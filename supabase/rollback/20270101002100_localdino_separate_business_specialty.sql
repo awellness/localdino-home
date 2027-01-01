@@ -15,10 +15,9 @@ begin
  state:=public.localdino_onboarding_state(p_user,p_email);
  if state->>'state'<>'ready' then return state;end if;
  if p_profile is null or jsonb_typeof(p_profile) is distinct from 'object'
- or exists(select 1 from jsonb_object_keys(p_profile) k where k not in ('name','industry','specialty','website','phone','contact_email','location','description','brand_color','brand_voice','audience','differentiators','services'))
+ or exists(select 1 from jsonb_object_keys(p_profile) k where k not in ('name','industry','website','phone','contact_email','location','description','brand_color','brand_voice','audience','differentiators','services'))
  or coalesce(length(trim(p_profile->>'name')),0) not between 1 and 200
  or coalesce(length(trim(p_profile->>'industry')),0) not between 1 and 120
- or coalesce(length(trim(p_profile->>'specialty')),0)>120
  or jsonb_typeof(p_profile->'services') is distinct from 'array'
  then return jsonb_build_object('error','invalid');end if;
  if jsonb_array_length(p_profile->'services') not between 1 and 200 then return jsonb_build_object('error','invalid');end if;
@@ -33,7 +32,7 @@ begin
  values(v_business,p_user,p_email,v_account,'ld-'||replace(v_business::text,'-',''),trim(p_profile->>'name'),v_industry,v_city,v_color,v_services,v_details);
  v_baseline:=jsonb_build_object('name',trim(p_profile->>'name'),'industry',v_industry,'city',v_city,'brand_color',v_color,'services',to_jsonb(v_services),'service_descriptions',v_details,'logo_url','');
  insert into public.local_dino_hub_profiles(business_id,account_id,ready,profile,product_baselines,updated_by)
- values(v_business,v_account,true,p_profile||jsonb_build_object('specialty',coalesce(trim(p_profile->>'specialty'),''),'brand_color',v_color,'logoAssetId',null),jsonb_build_object('review',v_baseline),p_user);
+ values(v_business,v_account,true,p_profile||jsonb_build_object('brand_color',v_color,'logoAssetId',null),jsonb_build_object('review',v_baseline),p_user);
  return jsonb_build_object('state','created','businessId',v_business,'accountId',v_account,'socialConnection','not_connected','plan',state->>'plan');
 end $function$
 
