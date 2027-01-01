@@ -16,6 +16,7 @@
 
 .hub-chooser{display:grid;gap:8px;padding:16px 19px;border:1px solid var(--line);border-radius:12px;background:#fff}.hub-chooser select,.hub-logo-select{font:inherit;color:var(--fg);background:white;border:1px solid #cbd9d0;border-radius:8px;min-height:44px;padding:10px;width:100%;max-width:520px}.hub-sync{display:flex;gap:10px;flex-wrap:wrap}.hub-sync span{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--muted)}
 .hub-spinner{width:22px;height:22px;border:3px solid #cfe3d8;border-top-color:#117567;border-radius:50%;animation:hub-spin .8s linear infinite}.hub-banner .primary{justify-self:start;margin-top:6px}
+.finish-setup{margin:8px 10px 4px;font-size:13px}.product .finish-setup{margin:0}
 @keyframes hub-spin{to{transform:rotate(360deg)}}
 
 /* Shared media catalog */

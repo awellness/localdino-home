@@ -60,13 +60,20 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
    const rest=(p,b)=>db('/rest/v1/'+p,b);
    const write=async(path,body,options={})=>{const r=await fetcher(ROOT+path,{method:'POST',redirect:'error',cache:'no-store',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json',...options},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('write failed');return r;};
    const scope=await rest('rpc/ld_hub_read',{p_user:b.userId,p_business:b.businessId}),g=scope?.grant;
-   if(!g||g.businessId!==b.businessId||!id(g.accountId)||!['owner','manager','member','staff'].includes(g.role)&&!(g.role==='super_admin'&&g.platformAdminVerified===true)||scope?.row?.ready!==true||scope.row.businessId!==b.businessId||scope.row.accountId!==g.accountId)return json(404,{error:'Business unavailable or setup incomplete.'});
+   if(!g||g.businessId!==b.businessId||!id(g.accountId)||!['owner','manager','member','staff'].includes(g.role)&&!(g.role==='super_admin'&&g.platformAdminVerified===true))return json(404,{error:'Business unavailable or setup incomplete.'});
+   const row=scope?.row;
+   if(row&&(row.businessId!==b.businessId||row.accountId!==g.accountId))return json(404,{error:'Business unavailable or setup incomplete.'});
+   const profileReady=row?.ready===true;
    const user=await db('/auth/v1/admin/users/'+b.userId);
    if(user.id!==b.userId||!user.email_confirmed_at||typeof user.email!=='string')return json(403,{error:'Verified sign-in required.'});
    const e=await rest('rpc/localdino_resolve_entitlements',{p_user:b.userId,p_email:user.email,p_account:g.accountId});
    if(e?.verified!==true||e.account_id!==g.accountId||!['review_basic','review_pro','social','complete','review_social','agency'].includes(e.plan))return json(403,{error:'An active, verified subscription is required.'});
-   const allowed={review:e.modules?.review===true,social:e.modules?.social===true,edit:e.modules?.social===true&&['owner','manager','super_admin'].includes(g.role)};
+   const allowed={review:e.modules?.review===true,social:e.modules?.social===true,edit:profileReady&&e.modules?.social===true&&['owner','manager','super_admin'].includes(g.role)};
    if(!allowed.review&&!allowed.social)return json(403,{error:'Media access requires a subscription.'});
+   if(!profileReady){
+    if(!allowed.review)return json(404,{error:'Business unavailable or setup incomplete.'});
+    if(!['list','select'].includes(op))return json(403,{error:'Social Dino editing unlocks after shared setup.'});
+   }
    const mq=new URLSearchParams({select:'review_account_id,review_business_id,social_business_id',review_account_id:'eq.'+g.accountId,review_business_id:'eq.'+b.businessId,login_user_id:'eq.'+b.userId,status:'eq.applied',limit:'2'});
    const maps=await rest('local_dino_account_business?'+mq);
    if(!Array.isArray(maps)||maps.length>1)throw Error();
@@ -111,7 +118,7 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
     const rows=await rest('photo_library?'+q);return {rows,nextCursor:rows.length===200?rows.at(-1).id:null};
    },b.businessId):Promise.resolve();
    let socialError=false;
-   const z=(allowed.social||allowed.review)&&mapped&&(!target||target[0]==='social')?pages(social,async cursor=>{
+   const z=profileReady&&(allowed.social||allowed.review)&&mapped&&(!target||target[0]==='social')?pages(social,async cursor=>{
     const iat=Math.floor(now()/1000),body=JSON.stringify({v:2,iat,exp:iat+30,jti:crypto.randomUUID(),businessId:maps[0].social_business_id,cursor,limit:200,assetId:target?target[1]:null});
     const signature=hex(await crypto.subtle.sign('HMAC',hmac,enc.encode('localdino:media-source:social:v2:'+body)));
     const r=await fetcher(SOCIAL,{method:'POST',redirect:'error',cache:'no-store',headers:{'content-type':'application/json','x-localdino-media-signature':signature},body,signal:AbortSignal.timeout(10000)});
@@ -132,7 +139,7 @@ export function createCatalog({url,key,secret,fetcher=fetch,now=()=>Date.now()})
     if(op==='label'){if(!origins.has(b.origin)||!Array.isArray(b.services)||b.services.length>20||b.services.some(x=>typeof x!=='string'||x.length>100))return json(400,{error:'Invalid classification.'});await write('/rest/v1/local_dino_media_labels?on_conflict=business_id,asset_ref',{business_id:b.businessId,account_id:g.accountId,asset_ref:b.assetId,origin:b.origin,service_tags:[...new Set(b.services.map(x=>x.trim()).filter(Boolean))],updated_by:b.userId,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates'});return json(200,{ok:true});}
     if(op==='bytes'){if(a.type!=='photo'||!a.assetUrl||(!photoUrl(a.assetUrl)&&!socialUrl(a.assetUrl)))return json(403,{error:'Image not available for editing.'});const r=await fetcher(a.assetUrl,{redirect:'error',signal:AbortSignal.timeout(12000)});if(!r.ok||!/^image\/(jpeg|png|webp)(?:;|$)/i.test(r.headers.get('content-type')||''))return json(400,{error:'Image cannot be edited.'});const reader=r.body.getReader();let size=0,parts=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2500000){await reader.cancel();return json(413,{error:'Image is too large for online resizing.'});}parts.push(value);}let binary='';for(const p of parts)for(let i=0;i<p.length;i+=8192)binary+=String.fromCharCode(...p.subarray(i,i+8192));return json(200,{data:btoa(binary),mime:r.headers.get('content-type').split(';')[0]});}
    }
-   return json(200,{businessId:b.businessId,permissions:allowed,mapped,socialError,assets});
+   return json(200,{businessId:b.businessId,permissions:allowed,mapped,socialError,assets,profileReady});
   }catch{return json(503,{error:'Media library temporarily unavailable.'});}
  };
 }
