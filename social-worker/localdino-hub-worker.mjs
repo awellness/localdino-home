@@ -4,7 +4,7 @@ const GATEWAY='https://eejhvgjkvtfoudyzdgzd.supabase.co/functions/v1/localdino-h
 const SOCIAL='https://txlnukbrksrqctydpawt.supabase.co';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
-const allowed=new Set(['business_name','industry','website','business_phone','contact_email','location','business_description','brand_voice','audience','differentiators','services','service_details']);
+const allowed=new Set(['business_name','industry','website','business_phone','contact_email','location','business_description','brand_voice','audience','differentiators','business_specialty','services','service_details']);
 export function createHubWorker({secret,socialUrl,socialKey,fetcher=fetch,now=()=>Date.now()}){
  if(typeof secret!=='string'||secret.length<32||socialUrl!==SOCIAL||!socialKey)throw Error('Hub worker is not configured');
  async function request(operation,args={}){
