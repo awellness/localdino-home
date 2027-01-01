@@ -65,7 +65,7 @@ begin
  then return jsonb_build_object('error','invalid'); end if;
  if p_changes ? 'logoAssetId' and p_changes->'logoAssetId' <> 'null'::jsonb then
    v_asset:=p_changes->>'logoAssetId';
-   perform 1 from public.local_dino_hub_logo_refs l where l.id=v_asset and l.business_id=p_business and l.account_id=p_account and l.eligible for share;
+   perform 1 from public.local_dino_hub_logo_refs l where l.id::text=v_asset and l.business_id=p_business and l.account_id=p_account and l.eligible for share;
    if not found then return jsonb_build_object('error','forbidden'); end if;
  end if;
  -- Pilot: don't permit later writes to overtake incomplete outbox work. Resolve the earlier revision first.
