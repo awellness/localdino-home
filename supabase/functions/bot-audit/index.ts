@@ -38,6 +38,8 @@ Deno.serve(async (req) => {
     const contact_id = clean(b.contact_id, 60);
     const email = clean(b.email, 120).toLowerCase();
     const phone = digits(clean(b.phone, 30));
+    const requestedPlaceId = b.place_id == null || b.place_id === "" ? "" : b.place_id;
+    if (typeof requestedPlaceId !== "string" || (requestedPlaceId !== "" && !/^[A-Za-z0-9_-]{1,500}$/.test(requestedPlaceId))) return json({ error: "Invalid place_id" }, 400);
     if (!business || !city || !keyword || !contact_id) return json({ error: "business_name, city, keyword and contact_id are required" }, 400);
 
     // one scan per business, unless force is set
@@ -55,14 +57,14 @@ Deno.serve(async (req) => {
     if (insErr) throw new HttpError(500, "Could not save the audit");
 
     try {
-      const result = await runCheck(business, keyword, city);
-      await sb.from("bot_audits").update({ result, listing_name: result.business }).eq("id", row.id);
+      const result = await runCheck(business, keyword, city, phone, requestedPlaceId);
+      const { error: saveErr } = await sb.from("bot_audits").update({ result, listing_name: result.business }).eq("id", row.id);
+      if (saveErr) throw new HttpError(500, "Could not save the audit");
       await sendToGHL(contact_id, email, phone, business, city, keyword, viewToken, result);
       return json({ already_scanned: false, view_token: viewToken, report_url: reportUrl(viewToken), check: { keyword, city, ...result } });
     } catch (e) {
       const msg = (e as Error).message || "Scan failed";
       await sb.from("bot_audits").update({ error: msg }).eq("id", row.id);
-      await sendToGHL(contact_id, email, phone, business, city, keyword, viewToken, { error: msg });
       throw e;
     }
   } catch (e) {
@@ -85,7 +87,7 @@ function publicView(row: any) {
 }
 
 // find the business by name in the city; take the listing whose name matches best, else the top hit
-async function findListing(name: string, city: string) {
+async function findOriginalListing(name: string, city: string) {
   const res = await placesSearch(`${name} ${city}`, { fields: "places.id,places.displayName,places.location", pageSize: 20 });
   const places = res.places || [];
   const target = norm(name);
@@ -94,8 +96,135 @@ async function findListing(name: string, city: string) {
   return exact || loose || places.find((p: any) => p.location) || null;
 }
 
-async function runCheck(name: string, keyword: string, city: string) {
-  const biz = await findListing(name, city);
+// Fallback for businesses Google omits by default, especially pure service-area businesses.
+function validLocation(l: any): boolean {
+  return !!l && typeof l.latitude === "number" && typeof l.longitude === "number" &&
+    Number.isFinite(l.latitude) && Number.isFinite(l.longitude);
+}
+function businessKey(v: string) {
+  const parts = v.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/&/g, " and ").replace(/['’]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+  while (parts.length > 1 && /^(llc|inc|incorporated|corp|corporation|ltd|co|company)$/.test(parts[parts.length - 1])) parts.pop();
+  return parts.join("");
+}
+function phoneKey(v: unknown) {
+  const d = digits(String(v ?? ""));
+  return d.length === 11 && d.startsWith("1") ? d.slice(1) : d;
+}
+function distanceKm(a: any, b: any) {
+  const rad = (n: number) => n * Math.PI / 180;
+  const x = rad(b.latitude - a.latitude), y = rad(b.longitude - a.longitude);
+  const h = Math.sin(x / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(y / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+async function findListing(name: string, city: string, phone = "", requestedPlaceId = "") {
+  let original: any = null;
+  if (!requestedPlaceId) {
+    original = await findOriginalListing(name, city);
+    if (original) {
+      const n = norm(original.displayName?.text || "");
+      if (n === norm(name) || n.includes(norm(name))) return original;
+    }
+  }
+
+  let cityLocation: any = undefined;
+  async function getCity() {
+    if (cityLocation === undefined) {
+      const r = await placesSearch(city, { fields: "places.id,places.displayName,places.location,places.types", pageSize: 5 });
+      const geo = ["locality", "sublocality", "sublocality_level_1", "political", "administrative_area_level_1",
+        "administrative_area_level_2", "administrative_area_level_3", "postal_code", "postal_town", "neighborhood", "colloquial_area"];
+      cityLocation = (r.places || []).find((c: any) => validLocation(c.location) && (c.types || []).some((t: string) => geo.includes(t)))?.location || null;
+    }
+    return cityLocation;
+  }
+
+  async function select(candidates: any[]) {
+    const center = await getCity();
+    if (!center) return null;
+    const wantedPhone = phoneKey(phone);
+    const wantedName = businessKey(name);
+    const byPhone: any[] = [];
+    const byName: any[] = [];
+    const seen = new Set<string>();
+    for (const c of candidates) {
+      if (!c?.id || seen.has(c.id) || c.businessStatus === "CLOSED_PERMANENTLY") continue;
+      seen.add(c.id);
+      const hasLocation = validLocation(c.location);
+      if (hasLocation) {
+        if (distanceKm(center, c.location) > 50) continue;
+      } else if (c.pureServiceAreaBusiness !== true) continue;
+      const phones = [phoneKey(c.internationalPhoneNumber), phoneKey(c.nationalPhoneNumber)].filter(Boolean);
+      if (wantedPhone.length >= 10 && phones.includes(wantedPhone)) byPhone.push(c);
+      else if (wantedName && businessKey(c.displayName?.text || "") === wantedName) byName.push(c);
+    }
+    const unique = byPhone.length ? byPhone : byName;
+    if (unique.length > 1) {
+      throw new HttpError(404, `We couldn't find a Google listing for ${name} in ${city}. More than one listing matched; provide the correct place_id.`);
+    }
+    if (!unique.length) return null;
+    const found = unique[0];
+    return validLocation(found.location)
+      ? { ...found, serviceArea: found.pureServiceAreaBusiness === true }
+      : { ...found, location: center, serviceArea: true, cityCentered: true };
+  }
+
+  if (requestedPlaceId) {
+    const getDetails = async (withPhone: boolean) => {
+      const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(requestedPlaceId)}`, {
+        method: "GET",
+        headers: {
+          "X-Goog-Api-Key": KEY,
+          "X-Goog-FieldMask": "id,displayName,location,pureServiceAreaBusiness,businessStatus" +
+            (withPhone ? ",internationalPhoneNumber,nationalPhoneNumber" : ""),
+        },
+      });
+      if (r.status === 404) return null;
+      const c = await r.json();
+      if (!r.ok) throw new HttpError(502, c?.error?.message || `Google error ${r.status}`);
+      return c;
+    };
+    const c = await getDetails(false);
+    if (!c) return null;
+    let found = await select([c]);
+    if (!found && phone) {
+      const detailed = await getDetails(true);
+      found = detailed ? await select([detailed]) : null;
+    }
+    return found;
+  }
+
+  const center = await getCity();
+  if (!center) return original;
+  const fields = "places.id,places.displayName,places.location,places.pureServiceAreaBusiness,places.businessStatus";
+  const options: Record<string, unknown> & { fields: string } = {
+    fields, pageSize: 20, includePureServiceAreaBusinesses: true,
+    locationBias: { circle: { center, radius: 50000 } },
+  };
+  const first = await placesSearch(`${name} ${city}`, options);
+  let found = await select(first.places || []);
+  if (found) return found;
+
+  if (phone) {
+    const r = await placesSearch(toE164(phone), { ...options, fields: fields + ",places.internationalPhoneNumber,places.nationalPhoneNumber" });
+    // A phone search must confirm the same phone, not just a similar name.
+    const confirmed = (r.places || []).filter((c: any) =>
+      [phoneKey(c.internationalPhoneNumber), phoneKey(c.nationalPhoneNumber)].includes(phoneKey(phone)) && phoneKey(phone).length >= 10);
+    found = await select(confirmed);
+    if (found) return found;
+  }
+
+  if (!original) {
+    const state = city.includes(",") ? city.split(",").slice(1).join(",").trim() : "";
+    const r = await placesSearch(state ? `${name} ${state}` : name, options);
+    found = await select(r.places || []);
+    if (found) return found;
+  }
+  return original;
+}
+
+async function runCheck(name: string, keyword: string, city: string, phone = "", requestedPlaceId = "") {
+  const biz = await findListing(name, city, phone, requestedPlaceId);
   if (!biz) throw new HttpError(404, `We couldn't find a Google listing for ${name} in ${city}.`);
   const center = { lat: biz.location.latitude, lng: biz.location.longitude };
   const placeId: string = biz.id;
@@ -111,7 +240,7 @@ async function runCheck(name: string, keyword: string, city: string) {
   const points: any[] = [];
   for (let i = 0; i < grid.length; i += 6) {
     const batch = grid.slice(i, i + 6);
-    const res = await Promise.all(batch.map((p) => searchAt(keyword, city, p, placeId)));
+    const res = await Promise.all(batch.map((p) => searchAt(keyword, city, p, placeId, biz.serviceArea === true)));
     batch.forEach((p, j) => points.push({ lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), ...res[j] }));
   }
   const ok = points.filter((p) => !p.err);
@@ -122,6 +251,7 @@ async function runCheck(name: string, keyword: string, city: string) {
     matched_name: norm(biz.displayName?.text || "") === norm(name),
     grid_size: GRID,
     radius_mi: RADIUS_MI,
+    ...(biz.cityCentered ? { center_source: "city" } : {}),
     points: points.map(({ lat, lng, rank }) => ({ lat, lng, rank })),
     avg_rank: +(ok.reduce((s, p) => s + (p.rank || 21), 0) / ok.length).toFixed(1),
     found_pct: Math.round((found.length / ok.length) * 100),
@@ -129,12 +259,13 @@ async function runCheck(name: string, keyword: string, city: string) {
   };
 }
 
-async function searchAt(keyword: string, city: string, p: { lat: number; lng: number }, placeId: string) {
+async function searchAt(keyword: string, city: string, p: { lat: number; lng: number }, placeId: string, includeServiceArea = false) {
   try {
     const j = await placesSearch(`${keyword} ${city}`, {
       fields: "places.id",
       pageSize: 20,
       locationBias: { circle: { center: { latitude: p.lat, longitude: p.lng }, radius: BIAS_KM * 1000 } },
+      ...(includeServiceArea ? { includePureServiceAreaBusinesses: true } : {}),
     });
     const places = j.places || [];
     const idx = places.findIndex((x: any) => x.id === placeId);
@@ -166,6 +297,8 @@ function toE164(d: string) {
 
 async function sendToGHL(contact_id: string, email: string, phone: string, business: string, city: string, keyword: string, token: string, result: any) {
   if (!GHL_URL) return;
+  if (!result || result.error || !Array.isArray(result.points) || result.points.length === 0 ||
+      ![result.found_pct, result.top3_pct, result.avg_rank].every((v: unknown) => typeof v === "number" && Number.isFinite(v))) return;
   const body = {
     contact_id,
     first_name: "",
