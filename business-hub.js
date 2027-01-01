@@ -32,7 +32,7 @@
       ['name','Business name','text'], ['industry','Industry','select'],
       ['website','Website','url'], ['phone','Public phone','tel'],
       ['contact_email','Public contact email','email'], ['location','Location / service area','text'],
-      ['description','Business description','textarea']
+      ['description','Business description','textarea'], ['specialty','Specialty','text']
     ],
     brand: [
       ['brand_color','Brand color (hex)','text'], ['brand_voice','Brand voice','textarea'],
@@ -66,6 +66,7 @@
       try { const u=new URL(patch.website); if(!['https:','http:'].includes(u.protocol)||u.username||u.password) throw Error(); } catch { return 'Enter a valid website URL starting with https:// or http://.'; }
     }
     if(patch.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patch.contact_email)) return 'Enter a valid public contact email.';
+    if(patch.specialty && patch.specialty.length>120) return 'Specialty must be 120 characters or fewer.';
     if(patch.brand_color && !/^#[0-9a-f]{6}$/i.test(patch.brand_color)) return 'Use a six-digit hex color, such as #117567.';
     if(patch.services && patch.services.some(s=>!s.name.trim())) return 'Give each service a name.';
     if(patch.services && new Set(patch.services.map(s=>s.name.trim())).size!==patch.services.length) return 'Service names must be distinct. Review duplicate entries.';

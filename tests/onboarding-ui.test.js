@@ -66,7 +66,7 @@ function harness(preview=true){
   const elements=new Map(ids.map(id=>[id,node(id==='wizard-form'?'form':'div',id)]));
   const form=elements.get('wizard-form');
   form.elements={};
-  for(const name of ['name','industry','website','phone','contact_email','location','description','brand_color','brand_voice','audience','differentiators']){
+  for(const name of ['name','industry','specialty','website','phone','contact_email','location','description','brand_color','brand_voice','audience','differentiators']){
     const field=node(name==='industry'?'select':name==='description'||name.includes('brand')||name==='audience'||name==='differentiators'?'textarea':'input');
     field.name=name;field.value=name==='brand_color'?'#059669':'';
     if(['name','industry'].includes(name))field.required=true;

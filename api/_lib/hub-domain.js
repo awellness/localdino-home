@@ -1,7 +1,7 @@
 'use strict';
 const {randomUUID}=require('node:crypto');
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const LIMITS={name:200,industry:120,website:2048,phone:80,contact_email:320,location:500,description:5000,brand_color:7,brand_voice:3000,audience:3000,differentiators:3000};
+const LIMITS={name:200,industry:120,website:2048,phone:80,contact_email:320,location:500,description:5000,brand_color:7,brand_voice:3000,audience:3000,differentiators:3000,specialty:120};
 const FIELDS=Object.freeze(Object.keys(LIMITS));
 const READ_ROLES=new Set(['owner','manager','staff','member','super_admin']);
 const EDIT_ROLES=new Set(['owner','manager','super_admin']);
