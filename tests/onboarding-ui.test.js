@@ -133,7 +133,10 @@ test('saving onboarding marks every progress step including step 4 as done',asyn
   await completeWizard(saved);
   assert.equal(saved.el('finished').hidden,false);
   for(const item of saved.el('progress').children)assert.equal(item.classList.contains('done'),true);
-  assert.match(saved.el('finish-message').textContent,/Your business information is saved and used by Review Dino/);
+  assert.equal(saved.el('finish-title').textContent,'Your business profile is saved');
+  assert.match(saved.el('finish-message').textContent,/Review Dino can use these details now/);
   assert.match(saved.el('finish-message').textContent,/connect it later from Business Setup/);
+  assert.doesNotMatch(saved.el('finish-message').textContent,/Your information and services are now in Business Setup/);
+  assert.doesNotMatch(saved.el('finish-message').textContent,/Your business information is saved/);
   assert.doesNotMatch(saved.el('finish-message').textContent,/Connect your product workspaces when ready/);
 });

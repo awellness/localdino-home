@@ -70,7 +70,7 @@ test('mobile menu opens, closes with Escape, and closes after choosing a link', 
 
 test('audit consent checkbox and label have 44px tap targets', () => {
   const html = read('audit.html');
-  assert.match(html, /<label class="consent"><input type="checkbox" id="consent" name="consent">/);
+  assert.match(html, /<label class="consent"><input type="checkbox" id="consent" name="consent" required>/);
   for (const selector of ['.consent', '.consent input', '.consent span']) {
     const rules = [...html.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1].trim() === selector);
     assert.ok(rules.some(m => /min-height:44px/.test(m[2]) && /min-width:44px/.test(m[2])), selector);

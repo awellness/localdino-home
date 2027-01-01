@@ -44,7 +44,7 @@
      const empty=el('div',undefined,'note media-empty');
      empty.append(el('p','No photos yet. Photos you add for this business will appear here.'));
      if(canUpload)empty.append(el('p','Use Upload photo above to add photos to this library.'));else if(reviewProPlan===true){const add=el('a','Add photos in Review Dino','text-link');add.href='https://review.localdino.com/google.html';empty.append(add);}
-     else if(hasReview){empty.append(el('p','Photo uploads are included with Review Dino Pro','media-empty-upgrade'));const plans=el('a','View plans','text-link media-empty-upgrade');plans.href='/pricing';empty.append(plans);}
+     else if(hasReview){empty.append(el('p','Photo uploads are included with Review Dino Pro','media-empty-upgrade'));const plans=el('a','View plans','text-link media-empty-upgrade media-plans-link');plans.href='/pricing';empty.append(plans);}
      grid.append(empty);
     }else grid.append(el('p','No matching assets.','note'));
    }
@@ -62,10 +62,10 @@
     for(const name of [...new Set(assets.flatMap(a=>a.services))].sort())service.append(option(name,name));
     const counts=[assets.filter(a=>a.type==='photo').length+' photos',assets.filter(a=>a.type==='video').length+' videos',assets.filter(a=>a.type==='audio').length+' audio'];
     status.textContent=assets.length+' unique assets · '+counts.join(' · ')+(data.socialError?' · Social source unavailable, showing Review photos only.':!data.mapped?' · No Social Dino workspace linked for this business.':'');
-    if(canUpload){const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);}if(canEdit){if(mapped){for(const [kind,label] of [['broll','Upload B-roll / video'],['recording','Upload or record voice / video']]){const b=el('button',label,'secondary');b.onclick=()=>uploadMedia(kind);links.append(b);}}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review&&reviewProPlan===true)addLink('Use photos in Review Dino','review','posts');else if(data.permissions.review){const note=el('p','Photo uploads are included with Review Dino Pro. ','note media-upgrade-note');const plans=el('a','View plans','text-link');plans.href='/pricing';note.append(plans);links.append(note);}
+    if(canUpload){const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);}if(canEdit){if(mapped){for(const [kind,label] of [['broll','Upload B-roll / video'],['recording','Upload or record voice / video']]){const b=el('button',label,'secondary');b.onclick=()=>uploadMedia(kind);links.append(b);}}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review&&reviewProPlan===true)addLink('Use photos in Review Dino','review','posts');else if(data.permissions.review){const note=el('p','Photo uploads are included with Review Dino Pro. ','note media-upgrade-note');const plans=el('a','View plans','text-link media-plans-link');plans.href='/pricing';note.append(plans);links.append(note);}
     if(data.profileReady!==false&&data.permissions.social&&data.mapped)addLink('Open Social Dino media / editing','social','media');
     if(data.profileReady===false){const note=el('p','Social Dino editing unlocks after shared setup. ','note');const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';note.append(setup);links.append(note);}
-    else if(!data.permissions.social){const a=el('a','🔒 Video editing, B-roll & voice tools','secondary');a.href='/pricing';links.append(a);}
+    else if(!data.permissions.social){const note=el('p',"Social Dino isn't on your plan yet. ",'note media-plan-note');const plans=el('a','See plans','text-link media-plans-link');plans.href='/pricing';note.append(plans);links.append(note);}
     else if(!data.permissions.edit)links.append(el('span','Editing requires an owner or manager role.','note'));
     render();
    }catch(e){if(token===serial){status.textContent=e.message;if(/setup incomplete|shared setup/i.test(e.message)){const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';links.append(setup);}}}
