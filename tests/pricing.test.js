@@ -23,7 +23,7 @@ test('Social has live creative features and explicit rollout / development state
  for(const s of ['Set-it-and-forget-it Autopilot','Automated content:','Automated SEO blogs','Your own AI agent','AI research &amp; original hooks','AI-assisted videos','Smart video editor','Ask Dino','Blog Dino','competitor ad discovery','In rollout','In development'])assert.ok(social.includes(s),s);
  assert.ok(html.includes('no unlimited AI renders'));
  assert.ok(social.includes('for your approval'));
- assert.ok(html.includes('finished media generation and publishing follow applicable approval and provider controls'));
+ assert.ok(html.includes("finished media generation and publishing require your approval and follow each platform's rules"));
  assert.ok(!html.includes('Each higher plan includes'));
 });
 test('comparison table contains all 4 plan columns and accurately distinguishes rollout rows',()=>{
