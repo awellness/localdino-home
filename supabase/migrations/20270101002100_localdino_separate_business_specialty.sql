@@ -35,7 +35,7 @@ begin
  insert into public.local_dino_hub_profiles(business_id,account_id,ready,profile,product_baselines,updated_by)
  values(v_business,v_account,true,p_profile||jsonb_build_object('specialty',coalesce(trim(p_profile->>'specialty'),''),'brand_color',v_color,'logoAssetId',null),jsonb_build_object('review',v_baseline),p_user);
  return jsonb_build_object('state','created','businessId',v_business,'accountId',v_account,'socialConnection','not_connected','plan',state->>'plan');
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.ld_hub_commit(p_user uuid, p_business uuid, p_account uuid, p_revision text, p_changes jsonb)
  RETURNS jsonb
