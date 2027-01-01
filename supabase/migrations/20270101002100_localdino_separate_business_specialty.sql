@@ -22,7 +22,7 @@ begin
  or jsonb_typeof(p_profile->'services') is distinct from 'array'
  then return jsonb_build_object('error','invalid');end if;
  if jsonb_array_length(p_profile->'services') not between 1 and 200 then return jsonb_build_object('error','invalid');end if;
- if exists(select 1 from jsonb_array_elements(p_profile->'services') s where jsonb_typeof(s) is distinct from 'object' or coalesce(length(trim(s->>'name')),0) not between 1 and 200 or coalesce(length(s->>'description'),0)>3000 or coalesce(s->>'id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then return jsonb_build_object('error','invalid');end if;
+ if exists(select 1 from jsonb_array_elements(p_profile->'services') s where jsonb_typeof(s) is distinct from 'object' or coalesce(length(trim(s->>'name')),0) not between 1 and 200 or coalesce(length(s->>'description'),0)>3000 or coalesce(s->>'id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$') then return jsonb_build_object('error','invalid');end if;
  if (select count(distinct lower(trim(s->>'name'))) from jsonb_array_elements(p_profile->'services') s)<>jsonb_array_length(p_profile->'services') or (select count(distinct s->>'id') from jsonb_array_elements(p_profile->'services') s)<>jsonb_array_length(p_profile->'services') then return jsonb_build_object('error','invalid');end if;
  v_city:=coalesce(trim(p_profile->>'location'),''); v_industry:=trim(p_profile->>'industry');v_color:=coalesce(nullif(p_profile->>'brand_color',''),'#059669');
  if v_color !~ '^#[0-9a-fA-F]{6}$' then return jsonb_build_object('error','invalid');end if;
@@ -70,7 +70,7 @@ begin
  end if;
  if p_changes ? 'logoAssetId' and p_changes->'logoAssetId' <> 'null'::jsonb then
    v_asset:=p_changes->>'logoAssetId';
-   perform 1 from public.local_dino_hub_logo_refs l where l.id=v_asset and l.business_id=p_business and l.account_id=p_account and l.eligible for share;
+   perform 1 from public.local_dino_hub_logo_refs l where l.id::text=v_asset and l.business_id=p_business and l.account_id=p_account and l.eligible for share;
    if not found then return jsonb_build_object('error','forbidden'); end if;
  end if;
  -- Pilot: don't permit later writes to overtake incomplete outbox work. Resolve the earlier revision first.
