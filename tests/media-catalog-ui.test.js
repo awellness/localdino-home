@@ -26,7 +26,7 @@ function textOf(n){
   return [n.textContent,n.href,...(n.children||[]).map(textOf)].join(' ');
 }
 
-async function mountCatalog({businesses,catalog}){
+async function mountCatalog({businesses,catalog,reviewPro,session}={}){
   const root=node('div');
   root.isConnected=true;
   const document={
@@ -38,14 +38,21 @@ async function mountCatalog({businesses,catalog}){
   const fetch=async url=>{
     if(String(url).includes('/api/business-hub/businesses'))return {ok:true,json:async()=>({businesses})};
     if(String(url).includes('/api/media-catalog'))return catalog;
+    if(String(url).includes('/api/auth/me'))return {ok:true,json:async()=>session||{signedIn:true,entitlements:{verified:true,plan:reviewPro?'review_pro':'review_basic',modules:{review:true,advanced:!!reviewPro}}}};
     throw Error('unexpected '+url);
   };
   vm.runInNewContext(source,{document,window,fetch,console,URL,crypto:{subtle:{digest:async()=>new ArrayBuffer(32)}}});
-  window.LocalDinoMediaCatalog.mount(root,{linkFor:()=>'/review'});
-  await new Promise(r=>setImmediate(r));
-  await new Promise(r=>setImmediate(r));
-  await new Promise(r=>setImmediate(r));
+  const options={linkFor:()=>'/review'};
+  if(typeof reviewPro==='boolean')options.reviewPro=reviewPro;
+  window.LocalDinoMediaCatalog.mount(root,options);
+  for(let i=0;i<6;i++)await new Promise(r=>setImmediate(r));
   return root;
+}
+
+function find(root,pred){
+  if(pred(root))return root;
+  for(const child of root.children||[]){const hit=find(child,pred);if(hit)return hit;}
+  return null;
 }
 
 test('media library lists a granted not-ready business and keeps Social editing locked',async()=>{
@@ -67,4 +74,43 @@ test('media library still asks to finish setup when no business grant exists',as
   const text=textOf(root);
   assert.match(text,/Finish Business Setup before opening the library/);
   assert.match(text,/\/dashboard#business/);
+});
+
+const emptyCatalog=plan=>({ok:true,json:async()=>({businessId:pendingId,permissions:{review:true,social:false,edit:false},mapped:false,profileReady:true,assets:[]})});
+const readyBusiness=[{businessId:pendingId,name:'Maple',profileReady:true,socialLinked:false}];
+
+test('empty media library shows a first-photo message and plan-specific next step',async()=>{
+  const pro=await mountCatalog({businesses:readyBusiness,catalog:emptyCatalog(),reviewPro:true});
+  const proText=textOf(pro);
+  assert.match(proText,/No photos yet\. Photos you add for this business will appear here\./);
+  assert.match(proText,/Add photos in Review Dino/);
+  assert.match(proText,/https:\/\/review\.localdino\.com\/google\.html/);
+  assert.match(proText,/Use photos in Review Dino/);
+  assert.doesNotMatch(proText,/No matching assets/);
+  assert.doesNotMatch(proText,/Photo uploads are included with Review Dino Pro/);
+
+  const basic=await mountCatalog({businesses:readyBusiness,catalog:emptyCatalog(),reviewPro:false});
+  const basicText=textOf(basic);
+  assert.match(basicText,/No photos yet\. Photos you add for this business will appear here\./);
+  assert.match(basicText,/Photo uploads are included with Review Dino Pro/);
+  assert.match(basicText,/\/pricing/);
+  assert.doesNotMatch(basicText,/google\.html/);
+  assert.doesNotMatch(basicText,/Add photos in Review Dino/);
+  assert.doesNotMatch(basicText,/Use photos in Review Dino/);
+  assert.doesNotMatch(basicText,/Tidecast|Tidy/);
+});
+
+test('empty search or filter results keep the matching-assets message',async()=>{
+  const root=await mountCatalog({
+    businesses:readyBusiness,
+    reviewPro:true,
+    catalog:{ok:true,json:async()=>({businessId:pendingId,permissions:{review:true,social:false,edit:false},mapped:false,profileReady:true,assets:[{id:'review:eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',title:'Storefront',type:'photo',origin:'unknown',services:[],libraries:['Review Dino'],preview:null,native:'review'}]})}
+  });
+  const search=find(root,n=>n.attrs&&n.attrs['aria-label']==='Search assets');
+  assert.ok(search);
+  search.value='no-such-photo';
+  search.oninput();
+  const text=textOf(root);
+  assert.match(text,/No matching assets/);
+  assert.doesNotMatch(text,/No photos yet/);
 });

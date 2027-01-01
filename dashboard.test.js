@@ -16,7 +16,7 @@ const vm=require('node:vm');const fs=require('node:fs');const path=require('node
 const source=fs.readFileSync(path.join(__dirname,'dashboard.js'),'utf8');
 function harness(response,search='',hub){
   const elements=new Map(), handlers={};
-  function el(id){if(!elements.has(id)){const attrs={};const classes=new Set();elements.set(id,{hidden:false,textContent:'',innerHTML:'',dataset:{},classList:{remove:k=>classes.delete(k),toggle:k=>classes.has(k)?(classes.delete(k),false):(classes.add(k),true)},setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k],addEventListener:()=>{},focus:()=>{},querySelector:()=>null});}return elements.get(id);}
+  function el(id){if(!elements.has(id)){const attrs={};const classes=new Set();elements.set(id,{hidden:false,textContent:'',innerHTML:'',dataset:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return !!on;}},setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],removeAttribute:k=>delete attrs[k],addEventListener:()=>{},focus:()=>{},querySelector:()=>null});}return elements.get(id);}
   const location={hash:'#overview',search,replace:target=>{location.redirect=target;}};
   const document={getElementById:el,querySelectorAll:()=>[],addEventListener:()=>{}};
   const window={addEventListener:(event,fn)=>handlers[event]=fn,scrollTo:()=>{}};

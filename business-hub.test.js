@@ -1,7 +1,9 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {normalize,patchFor,validate,createController,SECTIONS}=require('./business-hub');
+const {normalize,patchFor,validate,createController,SECTIONS,INDUSTRY_LABELS,industryChoices,industryLabel}=require('./business-hub');
+const fs=require('node:fs');
+const path=require('node:path');
 const fixture=()=>({accountId:'account-test',businessId:'business-test',revision:'r1',canEdit:true,profile:{name:'Maple Plumbing',website:'https://example.test',services:[{id:'s1',name:'Drain cleaning',description:'Existing description'},{id:'s2',name:'Drain Cleaning',description:'Intentional distinct name'}],posting_schedule:{do_not_copy:true}},connections:[{label:'Google',status:'Connected',token:'secret-fixture'}]});
 test('six sections and allowed fields only; service IDs and exact names preserved',()=>{
  const s=normalize(fixture());assert.equal(SECTIONS.length,6);assert.equal(s.profile.services[1].name,'Drain Cleaning');assert.equal(s.profile.services[0].id,'s1');assert.equal(s.profile.posting_schedule,undefined);assert.equal(s.connections[0].token,undefined);
@@ -39,3 +41,16 @@ test('HTTP adapter rejects response for wrong selected business and reports unav
  const f=fixture();const adapter=createHttpAdapter(async()=>({ok:true,json:async()=>f}));adapter.select({businessId:'other',accountId:f.accountId});await assert.rejects(adapter.load(),/did not match/);
  const disabled=createHttpAdapter(async()=>({ok:false,status:503,json:async()=>({error:'Not connected'})}));await assert.rejects(disabled.list(),{status:503});
 });
+test('industry labels match onboarding and preserve custom stored values',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'onboarding.js'),'utf8');
+ const presets=source.match(/const presets=(\{.*?\});/s);
+ assert.ok(presets);
+ const parsed=Function('return ('+presets[1]+')')();
+ for(const [key,entry] of Object.entries(parsed))assert.equal(INDUSTRY_LABELS[key],entry.label,key);
+ assert.equal(industryLabel('home'),'Home services / contractor');
+ assert.equal(industryLabel('Wellness studio'),'Wellness studio');
+ assert.deepEqual(industryChoices('home').find(([value])=>value==='home'),['home','Home services / contractor']);
+ assert.deepEqual(industryChoices('Wellness studio').at(-1),['Wellness studio','Wellness studio']);
+ assert.equal(industryChoices('home').some(([value])=>value==='Wellness studio'),false);
+});
+

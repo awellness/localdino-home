@@ -104,6 +104,72 @@ test('anchor targets clear every sticky site header', () => {
   assert.match(home, /@media\(max-width:800px\)\{:root\{--sticky-header-height:63px\}\}/);
 });
 
+test('dashboard mobile menu is collapsed by default and toggles with an accessible button', () => {
+  const html = read('dashboard.html');
+  const css = read('dashboard.css');
+  const js = read('dashboard.js');
+  assert.match(html, /<button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="workspace-nav" aria-label="Menu">Menu<\/button>/);
+  assert.match(html, /<aside class="side" id="workspace-nav"/);
+  assert.match(css, /\.nav-toggle\{display:none;min-width:44px;min-height:44px/);
+  assert.match(css, /@media\(max-width:650px\)\{[\s\S]*\.nav-toggle\{display:inline-flex/);
+  assert.match(css, /\.side\{display:none/);
+  assert.match(css, /\.side\.is-open\{display:block\}/);
+  assert.match(js, /aria-expanded/);
+  assert.match(js, /setNavOpen\(false\)/);
+
+  const attrs = {'aria-expanded':'false','aria-label':'Menu'};
+  const classes = new Set();
+  const handlers = {};
+  const toggle = {
+    dataset:{},
+    getAttribute:k=>attrs[k],
+    setAttribute:(k,v)=>{attrs[k]=v;},
+    addEventListener:(type,fn)=>{handlers['toggle-'+type]=fn;},
+    focus(){this.focused=true;}
+  };
+  const nav = {
+    classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)},
+    addEventListener:(type,fn)=>{handlers['nav-'+type]=fn;}
+  };
+  const documentHandlers = {};
+  const windowHandlers = {};
+  const elements = {
+    'nav-toggle': toggle,
+    'workspace-nav': nav,
+    loading:{hidden:false},
+    'auth-error':{hidden:true},
+    workspace:{hidden:true},
+    navigation:{innerHTML:''},
+    'main-content':{innerHTML:'',focus(){},},
+    retry:{addEventListener(){}},
+    'header-avatar':{textContent:''}
+  };
+  const document = {
+    getElementById:id=>elements[id]||(elements[id]={hidden:false,textContent:'',innerHTML:'',dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},getAttribute(){},removeAttribute(){},addEventListener(){},focus(){}}),
+    querySelectorAll:()=>[],
+    addEventListener:(type,fn)=>{documentHandlers[type]=fn;}
+  };
+  const window = {innerWidth:390,addEventListener:(type,fn)=>{windowHandlers[type]=fn;},scrollTo(){}};
+  const location = {hash:'#overview',search:'',replace(){}};
+  vm.runInNewContext(js,{
+    document,window,location,console,
+    fetch:async()=>({status:200,ok:true,json:async()=>({signedIn:true,email:'demo@example.test'})})
+  });
+  return new Promise(async resolve=>{
+    await new Promise(r=>setImmediate(r));
+    await new Promise(r=>setImmediate(r));
+    assert.equal(attrs['aria-expanded'],'false');
+    assert.equal(classes.has('is-open'),false);
+    handlers['toggle-click']();
+    assert.equal(attrs['aria-expanded'],'true');
+    assert.equal(classes.has('is-open'),true);
+    documentHandlers.keydown({key:'Escape'});
+    assert.equal(attrs['aria-expanded'],'false');
+    assert.equal(classes.has('is-open'),false);
+    resolve();
+  });
+});
+
 test('Home Services mobile header separates the brand and action button', () => {
   const html = read('homeservices.html');
   assert.match(html, /<header id="hs-header"/);

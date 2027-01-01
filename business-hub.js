@@ -9,9 +9,27 @@
     ['connections','Connections','Google, social and website'],
     ['automation','Automation','Posting and approvals']
   ];
+  const INDUSTRY_LABELS = {
+    medical:'Medical / wellness clinic', medspa:'Med spa / aesthetics', dental:'Dental office',
+    chiro:'Chiropractic / physical therapy', salon:'Salon / barber / beauty', restaurant:'Restaurant / cafe',
+    plumbing:'Plumbing', roofing:'Roofing', hvac:'Heating & air conditioning (HVAC)', electrical:'Electrician',
+    landscaping:'Landscaping & lawn care', home:'Home services / contractor', auto:'Auto service / dealership',
+    fitness:'Gym / fitness / yoga', advertising:'Marketing / advertising agency',
+    professional:'Legal / financial / professional', realestate:'Real estate', retail:'Retail / shop', other:'Other'
+  };
+  function industryChoices(current) {
+    const value = string(current);
+    const choices = Object.entries(INDUSTRY_LABELS);
+    if (value && !Object.hasOwn(INDUSTRY_LABELS, value)) choices.push([value, value]);
+    return choices;
+  }
+  function industryLabel(value) {
+    const key = string(value);
+    return Object.hasOwn(INDUSTRY_LABELS, key) ? INDUSTRY_LABELS[key] : key;
+  }
   const FIELDS = {
     info: [
-      ['name','Business name','text'], ['industry','Industry','text'],
+      ['name','Business name','text'], ['industry','Industry','select'],
       ['website','Website','url'], ['phone','Public phone','tel'],
       ['contact_email','Public contact email','email'], ['location','Location / service area','text'],
       ['description','Business description','textarea']
@@ -159,10 +177,18 @@
         for(const [key,label,type] of FIELDS[selected]){
           const wrap=add(grid,'label',type==='textarea'?'hub-field wide':'hub-field');
           add(wrap,'span','',label);
-          const input=add(wrap,type==='textarea'?'textarea':'input');
-          if(type!=='textarea')input.type=type;else input.rows=3;
-          input.disabled=!editable;input.value=profile[key]||'';
-          input.addEventListener('input',()=>{profile[key]=input.value;refreshSave();});
+          if(key==='industry'){
+            const input=add(wrap,'select');
+            const blank=add(input,'option','','Choose an industry');blank.value='';
+            for(const [value,text] of industryChoices(profile[key])){const option=add(input,'option','',text);option.value=value;}
+            input.disabled=!editable;input.value=profile[key]||'';
+            input.addEventListener('change',()=>{profile[key]=input.value;refreshSave();});
+          }else{
+            const input=add(wrap,type==='textarea'?'textarea':'input');
+            if(type!=='textarea')input.type=type;else input.rows=3;
+            input.disabled=!editable;input.value=profile[key]||'';
+            input.addEventListener('input',()=>{profile[key]=input.value;refreshSave();});
+          }
         }
         if(selected==='brand'){
           const logo=add(panel,'div','hub-block');
@@ -195,7 +221,7 @@
         add(panel,'p','note','Keep real business assets, AI-generated media and stock separate, with service tags and usage rights.');
         const list=add(panel,'div','hub-resource-list');
         for(const label of ['Business photos & video','B-roll & recordings','Stock & AI-generated assets'])add(list,'div','hub-resource',label);
-        link(panel,'Open existing media library','social','media');
+        const library=add(panel,'a','secondary','Open Media Library');library.href='/dashboard#media';
       }else if(selected==='connections'){
         add(panel,'p','note','Connect accounts from their existing secure setup screens. No credentials are displayed here.');
         for(const c of ctl?.snapshot?.connections||[]){const row=add(panel,'div','account-field');add(row,'span','',c.label);add(row,'strong','',c.status);}
@@ -228,7 +254,7 @@
     dispose.canLeave=()=>!ctl?.busy&&(!ctl?.dirty||global.confirm('Discard unsaved business changes?'));
     return dispose;
   }
-  const api={SECTIONS,normalize,patchFor,validate,createController,createHttpAdapter,mount,setupView,codeFromFailure};
+  const api={SECTIONS,INDUSTRY_LABELS,industryChoices,industryLabel,normalize,patchFor,validate,createController,createHttpAdapter,mount,setupView,codeFromFailure};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.LocalDinoBusinessHub=api;
 })(typeof window==='undefined'?globalThis:window);
