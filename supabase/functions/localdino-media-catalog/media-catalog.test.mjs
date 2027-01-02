@@ -59,3 +59,5 @@ test('DD-24: Review Pro can upload photos; Basic cannot; classify and crop stay 
  const basicList=await request({plan:'review_basic',mapped:false});assert.equal(basicList.body.permissions.upload,false);
  const socialList=await request({plan:'agency'});assert.equal(socialList.body.permissions.upload,true);assert.equal(socialList.body.permissions.edit,true);
 });
+
+test('only linked editors receive the scoped native uploader destination',async()=>{const a=await request();assert.equal(a.body.socialBusinessId,socialId);for(const opts of [{plan:'review_pro'},{mapped:false},{role:'member'},{ready:false}]){const r=await request(opts);assert.equal(r.body.socialBusinessId,null);}});

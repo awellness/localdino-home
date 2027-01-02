@@ -26,7 +26,7 @@ function textOf(n){
   return [n.textContent,n.href,...(n.children||[]).map(textOf)].join(' ');
 }
 
-async function mountCatalog({businesses,catalog,reviewPro,session}={}){
+async function mountCatalog({businesses,catalog,reviewPro,session,initialBusinessId,initialUpload,launchNative}={}){
   const root=node('div');
   root.isConnected=true;
   const document={
@@ -42,7 +42,7 @@ async function mountCatalog({businesses,catalog,reviewPro,session}={}){
     throw Error('unexpected '+url);
   };
   vm.runInNewContext(source,{document,window,fetch,console,URL,crypto:{subtle:{digest:async()=>new ArrayBuffer(32)}}});
-  const options={linkFor:()=>'/review'};
+  const options={linkFor:()=>'/review',initialBusinessId,initialUpload,launchNative};
   if(typeof reviewPro==='boolean')options.reviewPro=reviewPro;
   window.LocalDinoMediaCatalog.mount(root,options);
   for(let i=0;i<6;i++)await new Promise(r=>setImmediate(r));
@@ -89,8 +89,8 @@ test('empty media library shows a first-photo message and plan-specific next ste
   const pro=await mountCatalog({businesses:readyBusiness,catalog:emptyCatalog(),reviewPro:true});
   const proText=textOf(pro);
   assert.match(proText,/No photos yet\. Photos you add for this business will appear here\./);
-  assert.match(proText,/Add photos in Review Dino/);
-  assert.match(proText,/https:\/\/review\.localdino\.com\/google\.html/);
+  assert.match(proText,/Finish Business Setup to enable uploads/);
+  assert.match(proText,/\/dashboard#business/);
   assert.match(proText,/Use photos in Review Dino/);
   assert.doesNotMatch(proText,/No matching assets/);
   assert.doesNotMatch(proText,/Photo uploads are included with Review Dino Pro/);
@@ -153,7 +153,9 @@ test('Media Library polish keeps one Basic upgrade note, full-width empty state,
   assert.match(css,/a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible\{outline:3px solid #42a99b;outline-offset:4px\}/);
   assert.match(html,/id="main-content"[^>]*tabindex="-1"/);
   assert.match(html,/dashboard\.css\?v=12/);
-  assert.match(html,/media-catalog\.js\?v=7/);
+  assert.match(html,/media-catalog\.js\?v=8/);
   assert.match(css,/\.media-plans-link\{white-space:nowrap/);
   assert.match(css,/#media-catalog>\.note\{margin:0 0 12px\}/);
 });
+
+test('upload deep link selects only the requested authorized business and opens the native form',async()=>{const social='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',other='cccccccc-cccc-cccc-cccc-cccccccccccc';let launched='';const businesses=[{businessId:other,name:'Other',profileReady:true,socialLinked:true},...readyBusiness];const catalog={ok:true,json:async()=>({businessId:pendingId,permissions:{review:true,social:true,edit:true,upload:true},mapped:true,socialBusinessId:social,profileReady:true,assets:[]})};const root=await mountCatalog({businesses,catalog,reviewPro:true,initialBusinessId:pendingId,initialUpload:true,launchNative:x=>launched=x});assert.equal(launched,'/api/auth/go?product=social&view=mediaupload&businessId='+social);assert.match(textOf(root),/Upload media/);launched='';const mismatch=await mountCatalog({businesses,catalog,reviewPro:true,initialBusinessId:'dddddddd-dddd-dddd-dddd-dddddddddddd',initialUpload:true,launchNative:x=>launched=x});assert.equal(launched,'');assert.match(textOf(mismatch),/not available in your Local Dino account/);});

@@ -10,7 +10,8 @@
   if(e.modules&&typeof e.modules.advanced==='boolean')return e.modules.advanced;
   return ['review_pro','complete','agency'].includes(e.plan);
  }
- function mount(root,{linkFor,reviewPro}={}){
+ function mount(root,{linkFor,reviewPro,initialBusinessId='',initialUpload=false,launchNative=(href)=>window.location.replace(href)}={}){
+  let uploadRequested=initialUpload===true;
   let serial=0,assets=[],offset=0,canEdit=false,canUpload=false,nativeUploadPath=false,mapped=false,selected=new Set(),batchButton,hasReview=false,reviewProPlan=reviewPro===true,planReady=typeof reviewPro==='boolean'?Promise.resolve(reviewPro===true):null;
   const toolbar=el('div',undefined,'media-toolbar'), business=select('Business'), type=select('Media type'), service=select('Service'), library=select('Source library'), origin=select('Asset origin'), search=el('input'), status=el('p','Loading businesses…','note'), links=el('div',undefined,'actions'), grid=el('div',undefined,'media-grid'), more=el('button','Show more','secondary');
   const libraryFiltered=()=>!!(search.value.trim()||type.value||service.value||library.value||origin.value);
@@ -43,7 +44,7 @@
     if(!assets.length&&!libraryFiltered()){
      const empty=el('div',undefined,'note media-empty');
      empty.append(el('p','No photos yet. Photos you add for this business will appear here.'));
-     if(canUpload)empty.append(el('p','Use Upload photo above to add photos to this library.'));else if(reviewProPlan===true){const add=el('a','Add photos in Review Dino','text-link');add.href='https://review.localdino.com/google.html';empty.append(add);}
+     if(canUpload)empty.append(el('p',nativeUploadPath?'Use Upload media above to add assets to this library.':'Use Upload photo above to add photos to this library.'));else if(reviewProPlan===true){const add=el('a','Finish Business Setup to enable uploads','text-link');add.href='/dashboard#business';empty.append(add);}
      else if(hasReview){empty.append(el('p','Photo uploads are included with Review Dino Pro','media-empty-upgrade'));const plans=el('a','View plans','text-link media-empty-upgrade media-plans-link');plans.href='/pricing';empty.append(plans);}
      grid.append(empty);
     }else grid.append(el('p','No matching assets.','note'));
@@ -59,15 +60,25 @@
     if(token!==serial||!root.isConnected)return;
     if(data.businessId!==chosen||!Array.isArray(data.assets))throw Error('Media response did not match your business.');
     assets=data.assets;canEdit=data.permissions.edit===true;canUpload=data.permissions.upload===true||canEdit;mapped=data.mapped===true;nativeUploadPath=mapped&&canEdit;hasReview=data.permissions.review===true;reviewProPlan=await planReady;
+    if(token!==serial||!root.isConnected)return;
     for(const name of [...new Set(assets.flatMap(a=>a.services))].sort())service.append(option(name,name));
     const counts=[assets.filter(a=>a.type==='photo').length+' photos',assets.filter(a=>a.type==='video').length+' videos',assets.filter(a=>a.type==='audio').length+' audio'];
     status.textContent=assets.length+' unique assets · '+counts.join(' · ')+(data.socialError?' · Social source unavailable, showing Review photos only.':!data.mapped?' · No Social Dino workspace linked for this business.':'');
-    if(canUpload){const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);}if(canEdit){if(mapped){for(const [kind,label] of [['broll','Upload B-roll / video'],['recording','Upload or record voice / video']]){const b=el('button',label,'secondary');b.onclick=()=>uploadMedia(kind);links.append(b);}}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review&&reviewProPlan===true)addLink('Use photos in Review Dino','review','posts');else if(data.permissions.review){const note=el('p','Photo uploads are included with Review Dino Pro. ','note media-upgrade-note');const plans=el('a','View plans','text-link media-plans-link');plans.href='/pricing';note.append(plans);links.append(note);}
+    const nativeId=nativeUploadPath&&typeof data.socialBusinessId==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.socialBusinessId)?data.socialBusinessId:null;
+    const nativeHref=nativeId?'/api/auth/go?product=social&view=mediaupload&businessId='+encodeURIComponent(nativeId):null;
+    if(canUpload){
+     if(nativeUploadPath){
+      if(nativeHref){const upload=el('a','Upload media','primary');upload.href=nativeHref;links.append(upload);}
+      else links.append(el('p','Shared upload is temporarily unavailable. Reopen the library after the workspace link is ready.','note'));
+     }else{const upload=el('button','Upload photo','primary');upload.onclick=()=>uploadPhoto();links.append(upload);}
+    }
+    if(canEdit){if(nativeHref){const b=el('button','Record voice','secondary');b.onclick=()=>uploadMedia('recording');links.append(b);}batchButton=el('button','Classify selected (0)','secondary');batchButton.onclick=()=>batchClassify();links.append(batchButton);updateBatch();}if(data.permissions.review&&reviewProPlan===true)addLink('Use photos in Review Dino','review','posts');else if(data.permissions.review){const note=el('p','Photo uploads are included with Review Dino Pro. ','note media-upgrade-note');const plans=el('a','View plans','text-link media-plans-link');plans.href='/pricing';note.append(plans);links.append(note);}
     if(data.profileReady!==false&&data.permissions.social&&data.mapped)addLink('Open Social Dino media / editing','social','media');
     if(data.profileReady===false){const note=el('p','Social Dino editing unlocks after shared setup. ','note');const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';note.append(setup);links.append(note);}
     else if(!data.permissions.social){const note=el('p',"Social Dino isn't on your plan yet. ",'note media-plan-note');const plans=el('a','See plans','text-link media-plans-link');plans.href='/pricing';note.append(plans);links.append(note);}
     else if(!data.permissions.edit)links.append(el('span','Editing requires an owner or manager role.','note'));
     render();
+    if(uploadRequested){uploadRequested=false;if(canUpload&&nativeHref)launchNative(nativeHref);else if(canUpload&&!nativeUploadPath)uploadPhoto();}
    }catch(e){if(token===serial){status.textContent=e.message;if(/setup incomplete|shared setup/i.test(e.message)){const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';links.append(setup);}}}
   }
  
@@ -109,13 +120,16 @@
  const presets={'Facebook landscape 1200 × 630':[1200,630],'Facebook square 1080 × 1080':[1080,1080],'Instagram portrait 1080 × 1350':[1080,1350],'Instagram square 1080 × 1080':[1080,1080],'Instagram Reels / TikTok 1080 × 1920':[1080,1920],'Google landscape 1200 × 900':[1200,900],'Google square 1080 × 1080':[1080,1080]};
  const p=field(d,'Platform format',select('Platform format'));for(const k of Object.keys(presets))p.append(option(k,k));const mode=field(d,'Fit / crop',select('Fit or crop'));mode.append(option('crop','Fill (center crop)'),option('fit','Fit (white padding)'));const area=el('div');d.append(area);let canvas;const draw=()=>{canvas=renderCanvas(img,...presets[p.value],mode.value);canvas.style.cssText='max-width:100%;max-height:340px;object-fit:contain;display:block;margin:auto';area.replaceChildren(canvas);};p.onchange=mode.onchange=draw;draw();
  const download=el('button','Download JPEG','secondary');download.onclick=()=>{const link=el('a');link.download=p.value.replace(/[^a-z0-9]+/gi,'-')+'.jpg';link.href='data:image/jpeg;base64,'+jpeg(canvas);link.click();};d.append(download);const c=consent(d),n=checkBox(d,'No identifiable people are shown (ready for creative use).'),save=el('button','Save resized copy to library','primary');d.append(save);save.onclick=async()=>{save.disabled=true;try{if(chosen!==business.value)throw Error('Business changed.');const result=await saveCanvas(canvas,a.origin,a.services[0]||'',c,n,chosen,'Resized-'+Date.now()+'.jpg');msg.textContent=result;load();}catch(e){msg.textContent=e.message;save.disabled=false;}};}catch(e){msg.textContent=e.message;}}
- business.addEventListener('change',load);
+ business.addEventListener('change',()=>{uploadRequested=false;load();});
   if(!planReady)planReady=request('/api/auth/me').then(reviewProFromSession).catch(()=>false);
   request('/api/business-hub/businesses').then(d=>{
    if(!root.isConnected)return;
    const choices=(d.businesses||[]).filter(b=>b&&typeof b.businessId==='string'&&typeof b.name==='string');
    for(const b of choices)business.append(option(b.businessId,b.name));
-   if(choices.length){business.value=(choices.find(b=>b.profileReady===true&&b.socialLinked)||choices.find(b=>b.profileReady===true)||choices[0]).businessId;load();}
+   if(choices.length){
+    if(initialBusinessId&&!choices.some(b=>b.businessId===initialBusinessId)){uploadRequested=false;business.value='';status.textContent='This business is not available in your Local Dino account. Choose a business to continue.';return;}
+    business.value=initialBusinessId||(choices.find(b=>b.profileReady===true&&b.socialLinked)||choices.find(b=>b.profileReady===true)||choices[0]).businessId;load();
+   }
    else{status.textContent='Finish Business Setup before opening the library.';const setup=el('a','Finish shared setup','text-link');setup.href='/dashboard#business';links.append(setup);}
   }).catch(e=>{status.textContent=e.message;});
  }
